@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 185 separates the monastery into individually perched buildings and irregular cliff ledges.">
-<title>Paro Taktsang — Architectural Composition Study v185.0</title>
+<title>Paro Taktsang — Architectural Composition Study v186.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 185.0 · Independent building volumes, staggered elevations and separate cliff ledges.</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 186.0 · Reference-led comma-shaped Taktsang settlement composition.</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V185.0 · SEPARATE BUILDING COMPOSITION</div>
+<div id="status" aria-live="polite">V186.0 · TAKTSANG ARCHITECTURAL COMPOSITION</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V185.0 · DISTINCT BUILDING COMPOSITION';
+status.textContent='V186.0 · DISTINCT BUILDING COMPOSITION';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -199,19 +199,19 @@ function cliffSurface(){
  // V182: terrace slabs are lowered so their finished cap sits just beneath
  // each building's plinth instead of burying the lower storey in the rock shelf.
  const shelves=[
- // Separate irregular ledges; each shelf belongs to one building footprint.
- [-7.80,17.15,6.20,3.8,3.1],
- [-1.10,14.75,8.80,6.4,5.1],
- [6.50,18.05,5.60,4.2,3.4],
- [9.00,13.55,8.00,5.2,3.9],
- [-10.00,12.95,9.00,3.5,2.9],
- [-4.80,10.35,5.40,5.4,4.0],
- [3.40,11.45,6.50,3.7,3.0],
- [9.50,9.25,10.20,4.2,3.1]
+ // Independent, irregular rock seats follow the rising comma-shaped settlement.
+ [-5.35,11.80,8.35,3.25,2.75],
+ [-2.15,13.90,8.05,5.65,4.55],
+ [-.10,11.40,6.55,3.75,3.05],
+ [1.65,15.10,7.05,3.65,3.05],
+ [2.65,16.70,5.65,3.10,2.55],
+ [4.65,17.20,5.05,3.25,2.65],
+ [6.15,19.10,4.05,3.15,2.55],
+ [4.15,18.60,3.55,3.30,2.70]
 ];
- // V185: no shared platform. The monastery is carried by separate ledges
+ // V186: no shared platform. The monastery is carried by separate ledges
  // whose spacing and elevation follow the individual building footprints.
-  shelves.forEach((d,i)=>{let [x,y,z,w,dep]=d;const sh=new THREE.Shape(),pts=[];for(let q=0;q<13;q++){let a=q/13*Math.PI*2,r=.76+seeded(i*20+q)*.3;pts.push([Math.cos(a)*w*.5*r,Math.sin(a)*dep*.5*r])}sh.moveTo(...pts[0]);pts.slice(1).forEach(p=>sh.lineTo(...p));sh.closePath();let eg=new THREE.ExtrudeGeometry(sh,{depth:.55,bevelEnabled:true,bevelSegments:2,bevelSize:.16,bevelThickness:.12});let m=add(eg,rock[(i+1)%rock.length],group);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);let cap=add(new THREE.ShapeGeometry(sh,2),grass,group,false);cap.rotation.x=-Math.PI/2;cap.position.set(x,y+.42,z)});
+  shelves.forEach((d,i)=>{let [x,y,z,w,dep]=d;const rot=plan[i][4],sh=new THREE.Shape(),pts=[];for(let q=0;q<13;q++){let a=q/13*Math.PI*2,r=.76+seeded(i*20+q)*.3;pts.push([Math.cos(a)*w*.5*r,Math.sin(a)*dep*.5*r])}sh.moveTo(...pts[0]);pts.slice(1).forEach(p=>sh.lineTo(...p));sh.closePath();let eg=new THREE.ExtrudeGeometry(sh,{depth:.55,bevelEnabled:true,bevelSegments:2,bevelSize:.16,bevelThickness:.12});let m=add(eg,rock[(i+1)%rock.length],group);m.rotation.set(-Math.PI/2,0,rot);m.position.set(x,y,z);let cap=add(new THREE.ShapeGeometry(sh,2),grass,group,false);cap.rotation.set(-Math.PI/2,0,rot);cap.position.set(x,y+.42,z)});
  for(let k=0;k<58;k++){const v0=.16+seeded(k+610)*.68,u0=.025+seeded(k+630)*.91,len=.045+seeded(k+650)*.16;const pts=[];for(let q=0;q<5;q++){const t=q/4,u=Math.min(.97,u0+len*t),v=Math.max(.12,Math.min(.91,v0+Math.sin(t*Math.PI*1.7+k)*.012));const p0=point(u,v);pts.push(new THREE.Vector3(p0[0],p0[1],p0[2]+.10))}const curve=new THREE.CatmullRomCurve3(pts);add(new THREE.TubeGeometry(curve,10,.026+seeded(k+670)*.018,4,false),rock[(k+3)%rock.length],group,false)}
  for(let k=0;k<72;k++){const u=.035+seeded(k+700)*.93,v=.22+seeded(k+730)*.64,p0=point(u,v);const plate=add(new THREE.DodecahedronGeometry(1,1),rock[(k+2)%rock.length],group,false);plate.position.set(p0[0],p0[1],p0[2]+.10);const s=.28+seeded(k+760)*.48;plate.scale.set(s*.95,s*1.15,.20+seeded(k+790)*.22);plate.rotation.set(seeded(k+810)*.5,seeded(k+830)*.8,(seeded(k+850)-.5)*.6)}
  for(let i=0;i<34;i++){let x=-20+seeded(i+70)*40,z=2+seeded(i+90)*9,y=-1+seeded(i+110)*2.5;let b=add(new THREE.IcosahedronGeometry(1,1),rock[i%rock.length],group);b.position.set(x,y,z);b.scale.set(.9+seeded(i+130)*2,.7+seeded(i+150)*1.4,.7+seeded(i+170)*1.6);b.rotation.set(seeded(i+190),seeded(i+210),seeded(i+230))}
@@ -484,26 +484,27 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
  return root;
 }
 const complex=new THREE.Group();scene.add(complex);
-// V182 architectural layout: one dominant central sanctuary, an upper-right shrine,
-// flanking chapels, and smaller lower wings stepping down the exposed cliff.
-// Coordinates are deliberate site positions, not a uniform row of building blocks.
+// V186 — reference-led Taktsang composition.
+// The core reads as a rising comma: a fuller lower/head cluster, a dominant
+// three-level sanctuary, then a tighter sequence of shrines climbing uphill.
+// Coordinates describe a cliffside settlement, not a row or a shared podium.
 const plan=[
- // Upper west shrine: independently perched, rotated toward the central court.
- [-7.80,17.60,6.20,.82,-.20,1],
- // Principal sanctuary: dominant, but not a continuous spine for the other buildings.
- [-1.10,15.20,8.80,1.28,-.03,0],
- // Upper east temple: set back and raised, with its own roof silhouette.
- [6.50,18.50,5.60,.92,.18,1],
- // East middle temple: lower and forward, separated from the upper shrine.
- [9.00,14.00,8.00,.92,.26,2],
- // West middle chapel: offset in depth rather than aligned on the same facade.
- [-10.00,13.40,9.00,.76,-.28,1],
- // Lower west temple: a distinct lower tier.
- [-4.80,10.80,5.40,.95,-.14,2],
- // Lower east shrine: separated by an open court and a change in elevation.
- [3.40,11.90,6.50,.80,.15,1],
- // Far lower-east building: partly tucked around the rock shoulder.
- [9.50,9.70,10.20,.72,.28,2]
+ // Lower head: Langchen Pelgye Tsengay shrine, tucked against the rock.
+ [-5.35,12.25,8.35,.78,-.24,1],
+ // Principal three-level sanctuary: dominant mass on the opposite side of the lower court.
+ [-2.15,14.35,8.05,1.22,-.08,0],
+ // Lower court-side hall: compact, offset forward and down from the principal sanctuary.
+ [-.10,11.85,6.55,.82,.16,2],
+ // Central Drolo shrine: the composition turns inward and begins climbing.
+ [1.65,15.55,7.05,.86,.20,1],
+ // Small connecting hall: set behind the central shrine, not on its facade line.
+ [2.65,17.15,5.65,.68,-.16,2],
+ // Butter-lamp hall: narrow upper landing, closer to the rock overhang.
+ [4.65,17.65,5.05,.72,.14,1],
+ // Namsey Lhakhang: narrow uppermost building at the exposed uphill end.
+ [6.15,19.55,4.05,.70,.24,1],
+ // Tshepamed Lhakhang: connected behind Namsey, forming the hooked comma tip.
+ [4.15,19.05,3.55,.76,-.12,1]
 ];
 
 const buildingRoots=plan.map(p=>building(complex,...p));
@@ -863,9 +864,11 @@ plan.forEach((p,i)=>{
 // Low retaining parapets and stone landings clarify the circulation between
 // the existing galleries and the lower approach stair.
 const circulation=new THREE.Group();complex.add(circulation);
+// Small landings trace the curved ascent between the individual shrine ledges.
 const landings=[
- [-8.1,10.35,9.55,2.5,1.35],[-3.0,11.25,9.15,2.7,1.25],
- [2.2,10.55,8.85,2.5,1.20],[5.7,8.65,8.10,2.0,1.15]
+ [-4.05,12.95,7.55,1.65,1.10],[-1.00,13.35,7.10,1.45,1.00],
+ [1.10,14.75,6.45,1.40,.95],[2.70,16.35,5.55,1.30,.90],
+ [4.20,17.95,4.75,1.25,.85],[5.45,18.85,4.05,1.15,.82]
 ];
 landings.forEach((v,i)=>{
  const [x,y,z,w,d]=v;
@@ -878,9 +881,23 @@ landings.forEach((v,i)=>{
 });
 
 function gallery(a,b,width=.82){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A),len=d.length(),g=new THREE.Group();complex.add(g);g.position.copy(A).add(B).multiplyScalar(.5);g.rotation.y=Math.atan2(d.x,d.z);box(g,len,.16,width,wood,0,.22,0);box(g,len,.48,.12,wall2,0,.49,-width*.42);box(g,len,.48,.12,wall2,0,.49,width*.42);const n=Math.max(3,Math.floor(len/.85));for(let i=0;i<=n;i++){const x=-len/2+i*len/n;box(g,.12,1.55,.12,wood,x,.92,-width*.46);box(g,.12,1.55,.12,wood,x,.92,width*.46)}const q=[-len/2,1.65,-width*.62,len/2,1.65,-width*.62,0,2.12,0,-len/2,1.65,width*.62,len/2,1.65,width*.62],gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(q,3));gg.setIndex([0,1,2,1,4,2,4,3,2,3,0,2]);gg.computeVertexNormals();add(gg,new THREE.MeshStandardMaterial({color:0x754035,roughness:.88,side:THREE.DoubleSide}),g);box(g,len+.18,.12,.14,roofDark,0,1.63,-width*.62);box(g,len+.18,.12,.14,roofDark,0,1.63,width*.62);box(g,len+.12,.035,.045,roofTrim,0,1.70,-width*.62);box(g,len+.12,.035,.045,roofTrim,0,1.70,width*.62)}
-[[[-3.65,16.75,8.55],[-2.05,17.0,8.55]],[[1.10,16.85,8.5],[2.70,16.15,8.3]],[[-4.25,13.15,8.05],[-2.55,12.95,7.85]],[[-.55,13.1,7.65],[1.0,12.2,7.35]],[[2.55,12.0,7.2],[3.65,10.65,6.95]]].forEach(a=>gallery(a[0],a[1]));
-const walls=[[-4.0,15.15,9.65,3.8],[-.3,15.85,9.85,4.2],[3.7,14.75,9.45,3.6],[5.5,12.15,9.0,3.0],[-5.0,11.45,9.1,3.5],[-1.6,11.65,8.7,3.8],[2.2,10.45,8.15,3.2]];
-walls.forEach((w,i)=>{const [x,y,z,len]=w,m=box(complex,len,.82,.68,rock[(i+1)%rock.length],x,y,z);m.rotation.z=(i%2?-.035:.025);box(complex,len*.96,.12,.72,wall2,x,y+.44,z);for(let k=0;k<Math.floor(len/.72);k++)box(complex,.05,.62,.68,wood2,x-len*.45+k*.72,y,z+.03)});
+// Narrow, stepped links follow the comma's bend; they join landings rather than
+// turning the separate halls into one continuous building or horizontal gallery.
+[
+ [[-4.25,13.10,7.70],[-2.95,13.65,7.35]],
+ [[-.75,13.25,7.10],[.55,14.45,6.65]],
+ [[1.95,15.95,6.50],[2.35,16.75,5.95]],
+ [[2.95,17.45,5.45],[4.05,17.75,5.05]],
+ [[4.95,18.05,4.65],[5.65,19.05,4.25]],
+ [[5.85,19.45,3.95],[4.85,19.25,3.75]]
+].forEach(a=>gallery(a[0],a[1],.62));
+const walls=[
+ [-5.05,11.95,9.10,2.45],[-2.15,13.95,8.85,3.75],
+ [-.10,11.55,6.95,2.65],[1.65,15.15,7.55,2.35],
+ [2.65,16.75,6.05,1.95],[4.65,17.25,5.45,2.05],
+ [6.15,19.05,4.45,1.95],[4.15,18.55,3.95,2.10]
+];
+walls.forEach((w,i)=>{const [x,y,z,len]=w,m=box(complex,len,.48,.48,rock[(i+1)%rock.length],x,y,z);m.rotation.z=(i%2?-.055:.035);box(complex,len*.94,.10,.52,wall2,x,y+.27,z);});
 for(let i=0;i<25;i++){const t=i/24,x=-12+t*6.5,y=3.1+t*7,z=10.9-t*2,st=box(complex,.72,.18,.62,rock[(i+2)%rock.length],x,y,z);st.rotation.y=-.22;st.rotation.z=-.08}
 for(let i=0;i<5;i++){const t=i/4,x=-6.4+t*2.8,y=9.9+t*.65,z=8.8-t*.25;box(complex,.82,.12,.72,wood,x,y,z);box(complex,.09,.62,.09,wood2,x-.36,y+.34,z);box(complex,.09,.62,.09,wood2,x+.36,y+.34,z)}
 const greens=[0x405b45,0x526b4d,0x647654,0x3c5545],greenMats=greens.map(c=>mat(c)),canopyMats=[0x53694b,0x667653,0x75805a,0x4c634a].map(c=>mat(c)),shrubMats=[mat(0x65704f),mat(0x7a795d)];
@@ -1230,7 +1247,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V185.0 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V186.0 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1279,7 +1296,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V185.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V186.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
