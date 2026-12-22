@@ -29,7 +29,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 187.0 · Reference-led comma-shaped Taktsang settlement composition.</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 188.0 · Distinct tapered upper shrine</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
 <div id="status" aria-live="polite">V186.0 · TAKTSANG ARCHITECTURAL COMPOSITION</div>
 <div id="controls">
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V187.0 · CLIFF-INTEGRATED ARCHITECTURE';
+status.textContent='V188.0 · TAPERED UPPER SHRINE';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -509,6 +509,40 @@ const complex=new THREE.Group();scene.add(complex);
 
 
 const buildingRoots=plan.map(p=>building(complex,...p));
+
+// V188 — preserve the distinctive exposed upper-end architecture.
+// The Namsey Lhakhang is described as a narrow, two-level tapered structure
+// at the precipice, with Tshepamed set close behind it. Keep the original
+// eight-building plan intact; give the seventh building a separate, slender
+// tapered upper-end mass rather than turning it into another broad chapel.
+{
+ const namsey=buildingRoots[6];
+ const tower=new THREE.Group();
+ tower.position.set(1.05,.48,-.42);
+ tower.rotation.z=-.085;
+ namsey.add(tower);
+ const lower=add(new THREE.CylinderGeometry(.43,.63,1.72,4,1),wall,tower);
+ lower.rotation.y=Math.PI/4;
+ lower.position.y=.92;
+ // Two timber storey bands make the taper read as a small two-level shrine.
+ const belt=add(new THREE.CylinderGeometry(.48,.58,.12,4,1),wood2,tower);
+ belt.rotation.y=Math.PI/4;belt.position.y=.94;
+ const eave=add(new THREE.CylinderGeometry(.55,.66,.12,4,1),wood2,tower);
+ eave.rotation.y=Math.PI/4;eave.position.y=1.78;
+ // Narrow dark window openings and timber surrounds on the exposed face.
+ for(const yy of [.48,1.30]){
+  const pane=box(tower,.28,.38,.055,maroon,0,yy,.455);
+  const jambL=box(tower,.055,.46,.075,wood2,-.19,yy,.49);
+  const jambR=box(tower,.055,.46,.075,wood2,.19,yy,.49);
+  box(tower,.42,.055,.075,wood2,0,yy+.23,.49);
+  box(tower,.42,.055,.075,wood2,0,yy-.23,.49);
+ }
+ const crown=add(new THREE.ConeGeometry(.72,.48,4),roof,tower);
+ crown.rotation.y=Math.PI/4;crown.position.y=2.08;
+ const ridge=add(new THREE.CylinderGeometry(.045,.07,.30,6),gold,tower);
+ ridge.position.y=2.48;
+}
+
 // V40 architectural identity pass. These additions are local to each original
 // building group, so the eight-building plan, individual scales and rotations remain unchanged.
 buildingRoots.forEach((root,i)=>{
