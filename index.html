@@ -165,7 +165,11 @@ function cliffSurface(){
   const brow=5.2*Math.exp(-Math.pow((v-.075)/.105,2))*(0.72+.28*Math.cos(u*6));
   const spur=2.2*Math.exp(-Math.pow((u-.20)/.12,2))*smooth(.22,.75,v)+2.5*Math.exp(-Math.pow((u-.79)/.13,2))*smooth(.25,.8,v);
   const cleft=1.65*Math.exp(-Math.pow((u-.52)/.09,2))*smooth(.18,.62,v);
-  let z=(backSide?-11.8:5.1)+brow+spur-cleft+Math.sin(u*11+v*4)*.68+Math.sin(u*27-v*8)*.34+Math.sin(u*53+v*19)*.12+noise(x*.48,v*10)*.42-v*2.1;\n   // V192: a broad, irregular rock shoulder rises behind the monastery cluster.\n   // This embeds rear wall lines into the cliff instead of leaving the buildings\n   // perched several metres in front of a flat vertical backdrop.\n   if(!backSide) z+=2.05*Math.exp(-Math.pow((u-.52)/.34,2))*Math.exp(-Math.pow((v-.57)/.28,2));
+  let z=(backSide?-11.8:5.1)+brow+spur-cleft+Math.sin(u*11+v*4)*.68+Math.sin(u*27-v*8)*.34+Math.sin(u*53+v*19)*.12+noise(x*.48,v*10)*.42-v*2.1;
+   // V192: a broad, irregular rock shoulder rises behind the monastery cluster.
+   // This embeds rear wall lines into the cliff instead of leaving the buildings
+   // perched several metres in front of a flat vertical backdrop.
+   if(!backSide) z+=2.05*Math.exp(-Math.pow((u-.52)/.34,2))*Math.exp(-Math.pow((v-.57)/.28,2));
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);let strata=.5+.5*Math.sin(v*39+Math.sin(u*29)*2.2);let c=new THREE.Color(0x5a574d).lerp(new THREE.Color(0x978a73),strata*.32+(1-v)*.19);colors.push(c.r,c.g,c.b)}}
@@ -1157,7 +1161,11 @@ const structuralLayer=new THREE.Group();geologyDetails.add(structuralLayer);
 const loadBearingRibs=new THREE.Group();structuralLayer.add(loadBearingRibs);
 // V182 placement correction: seat the complete monastery and its linked support
 // network closer into the cliff face, rather than leaving it cantilevered in open air.
-// V184: keep the monastery and cliffSurface terrace shelves\n// in the same site coordinate system. The V182 -2.15 offset separated buildings\n// from their own platforms, causing visible floating / mis-seated construction.\ncomplex.position.z=0;\nstructuralLayer.position.z=0;
+// V184: keep the monastery and cliffSurface terrace shelves
+// in the same site coordinate system. The V182 -2.15 offset separated buildings
+// from their own platforms, causing visible floating / mis-seated construction.
+complex.position.z=0;
+structuralLayer.position.z=0;
 const structuralStone=[rock[0],rock[1],rock[3],rock[4],rock[5]];
 function stoneLink(a,b,rA,rB,material,parent=loadBearingRibs){
  const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(B,A);
