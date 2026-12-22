@@ -1,0 +1,111 @@
+name: Visual inspection
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/visual-inspection.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Capture the live GitHub Pages scene
+        env:
+          SITE_URL: https://rjr12-blip.github.io/taksang-3D/index.html?visual-check=${{ github.run_id }}
+        run: |
+          mkdir -p inspection
+          cat > inspection/capture.cjs <<'EOF'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+
+          (async () => {
+            const browser = await chromium.launch({
+              headless: true,
+              args: [
+                '--enable-webgl',
+                '--ignore-gpu-blocklist',
+                '--use-gl=angle',
+                '--use-angle=swiftshader',
+                '--enable-unsafe-swiftshader'
+              ]
+            });
+            const page = await browser.newPage({
+              viewport: { width: 1440, height: 1000 },
+              deviceScaleFactor: 1
+            });
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            page.on('console', message => {
+              if (message.type() === 'error') errors.push(message.text());
+            });
+            let navigationError = null;
+            try {
+              await page.goto(process.env.SITE_URL, {
+                waitUntil: 'domcontentloaded',
+                timeout: 90000
+              });
+              await page.waitForTimeout(25000);
+              await page.screenshot({
+                path: 'inspection/taktsang-desktop.png',
+                fullPage: false,
+                animations: 'disabled'
+              });
+              const report = await page.evaluate(() => ({
+                title: document.title,
+                url: location.href,
+                heading: document.body.innerText.slice(0, 5000),
+                canvas: [...document.querySelectorAll('canvas')].map(c => ({
+                  width: c.width,
+                  height: c.height,
+                  clientWidth: c.clientWidth,
+                  clientHeight: c.clientHeight
+                })),
+                webgl: [...document.querySelectorAll('canvas')].map(c => {
+                  const gl = c.getContext('webgl2') || c.getContext('webgl');
+                  return gl ? gl.getParameter(gl.VERSION) : 'WebGL context unavailable';
+                })
+              }));
+              fs.writeFileSync('inspection/report.json',
+                JSON.stringify({ ...report, errors, navigationError }, null, 2));
+              console.log(JSON.stringify({ ...report, errors }, null, 2));
+            } catch (error) {
+              navigationError = error.message;
+              fs.writeFileSync('inspection/report.json',
+                JSON.stringify({ errors, navigationError }, null, 2));
+              throw error;
+            } finally {
+              await browser.close();
+            }
+          })();
+          EOF
+          node inspection/capture.cjs
+
+      - name: Upload visual inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taktsang-visual-inspection
+          path: inspection/
+          if-no-files-found: warn
+          retention-days: 14
