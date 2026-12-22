@@ -3,7 +3,7 @@ name: Visual inspection
 on:
   workflow_dispatch:
   push:
-    branches: [main, v182-architecture-placement, v187-reference-architecture]
+    branches: [main, v182-architecture-placement, v187-reference-architecture, v188-upper-shrine]
     paths:
       - 'index.html'
       - '.github/workflows/visual-inspection.yml'
