@@ -71,10 +71,23 @@ jobs:
               });
               await page.waitForTimeout(25000);
               await page.screenshot({
-                path: 'inspection/taktsang-desktop.png',
+                path: 'inspection/taktsang-overview.png',
                 fullPage: false,
                 animations: 'disabled'
               });
+              // Capture independent camera presets so architecture, cliff seating,
+              // circulation and the overall settlement can be inspected separately.
+              for (const view of ['architecture','monastery','courtyard','supports','base','cliff']) {
+                await page.locator('[data-view="' + view + '"]').click();
+                await page.waitForTimeout(1700);
+                await page.screenshot({
+                  path: 'inspection/taktsang-' + view + '.png',
+                  fullPage: false,
+                  animations: 'disabled'
+                });
+              }
+              await page.locator('[data-view="overview"]').click();
+              await page.waitForTimeout(1700);
               const report = await page.evaluate(() => ({
                 title: document.title,
                 url: location.href,
