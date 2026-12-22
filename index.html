@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 180 replaces generic wall blocks with distinct Bhutanese architectural footprints and stepped monastery massing.">
-<title>Paro Taktsang — Cliffside Reconstruction v180.0</title>
+<title>Paro Taktsang — Cliffside Architectural Massing Study v181.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 180.0 · Structural monastery architecture, cliff integration and distinct building silhouettes.</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 181.0 · Architectural massing study: eight separate buildings arranged across stepped cliff elevations.</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V180.0 · ARCHITECTURE & DISTANCE REFINEMENT</div>
+<div id="status" aria-live="polite">V181.0 · ARCHITECTURE & DISTANCE REFINEMENT</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V180.0 · STRUCTURAL ARCHITECTURE MILESTONE';
+status.textContent='V181.0 · STRUCTURAL ARCHITECTURE MILESTONE';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -197,7 +197,7 @@ function cliffSurface(){
   cap.scale.set(s*1.35,s*.58,s*.72);cap.rotation.set(seeded(k+3350)*.22,seeded(k+3400),seeded(k+3450)*.18);
  }
  for(let k=0;k<58;k++){let u=.02+k*.029,x=-18+u*36,v=.24+seeded(k+10)*.53,y=29*(1-v)-2.2*v,z=5+Math.sin(u*11)*.5;let rib=add(new THREE.DodecahedronGeometry(1,1),rock[k%rock.length],group);rib.position.set(x,y,z);rib.scale.set(.35+seeded(k+20)*.5,1.2+seeded(k+30)*2.8,.42);rib.rotation.z=(seeded(k+40)-.5)*.2}
- const shelves=[[-4.1,16.4,8.0,6.2,4.5],[-.3,17.2,8.2,6.5,4.8],[3.7,16.0,8.0,5.5,4.5],[5.7,13.3,7.8,4.7,4.0],[-5.2,12.6,7.9,5.2,4.0],[-1.6,12.8,7.5,5.6,4.2],[2.2,11.6,7.1,4.8,4.0]];
+ const shelves=[[-9.2,9.0,8.4,4.5,3.7],[-6.8,10.9,8.3,4.8,3.9],[-4.4,13.4,8.2,5.2,4.1],[-.5,13.9,8.25,7.5,5.1],[4.0,16.6,7.8,5.1,4.1],[7.6,18.2,7.2,4.5,3.8],[4.6,11.5,7.6,4.8,3.8],[8.7,9.3,7.0,4.3,3.5]];
  shelves.forEach((d,i)=>{let [x,y,z,w,dep]=d;const sh=new THREE.Shape(),pts=[];for(let q=0;q<13;q++){let a=q/13*Math.PI*2,r=.76+seeded(i*20+q)*.3;pts.push([Math.cos(a)*w*.5*r,Math.sin(a)*dep*.5*r])}sh.moveTo(...pts[0]);pts.slice(1).forEach(p=>sh.lineTo(...p));sh.closePath();let eg=new THREE.ExtrudeGeometry(sh,{depth:1.65,bevelEnabled:true,bevelSegments:2,bevelSize:.28,bevelThickness:.25});let m=add(eg,rock[(i+1)%rock.length],group);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);let cap=add(new THREE.ShapeGeometry(sh,2),grass,group,false);cap.rotation.x=-Math.PI/2;cap.position.set(x,y+1.38,z)});
  for(let k=0;k<58;k++){const v0=.16+seeded(k+610)*.68,u0=.025+seeded(k+630)*.91,len=.045+seeded(k+650)*.16;const pts=[];for(let q=0;q<5;q++){const t=q/4,u=Math.min(.97,u0+len*t),v=Math.max(.12,Math.min(.91,v0+Math.sin(t*Math.PI*1.7+k)*.012));const p0=point(u,v);pts.push(new THREE.Vector3(p0[0],p0[1],p0[2]+.10))}const curve=new THREE.CatmullRomCurve3(pts);add(new THREE.TubeGeometry(curve,10,.026+seeded(k+670)*.018,4,false),rock[(k+3)%rock.length],group,false)}
  for(let k=0;k<72;k++){const u=.035+seeded(k+700)*.93,v=.22+seeded(k+730)*.64,p0=point(u,v);const plate=add(new THREE.DodecahedronGeometry(1,1),rock[(k+2)%rock.length],group,false);plate.position.set(p0[0],p0[1],p0[2]+.10);const s=.28+seeded(k+760)*.48;plate.scale.set(s*.95,s*1.15,.20+seeded(k+790)*.22);plate.rotation.set(seeded(k+810)*.5,seeded(k+830)*.8,(seeded(k+850)-.5)*.6)}
@@ -271,213 +271,51 @@ function wallPrism(parent,points,height,material,bottom){
  mesh.position.set(0,bottom+height,0);
  return mesh;
 }
+// V181 architectural massing study: keep each monastery structure as an independent,
+ // replaceable volume. No façade decoration is generated in this study.
+const MASSING_ONLY=true;
+function massingRoof(parent,w,d,baseY,rise,material){
+ const e=w*.66,half=d*.66,ridge=w*.24;
+ const positions=[-e,baseY,-half,e,baseY,-half,e,baseY,half,-e,baseY,half,-ridge,baseY+rise,0,ridge,baseY+rise,0];
+ const indices=[0,1,5,0,5,4,1,2,5,2,3,4,2,4,5,3,0,4];
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geometry.setIndex(indices);geometry.computeVertexNormals();
+ add(geometry,material,parent,true);
+ // The eaves are represented as a single structural fascia, not applied trim.
+ box(parent,w*1.32,.16,.16,roofDark,0,baseY-.08,0);
+}
 function building(parent,x,y,z,s=1,rot=0,type=0){
- const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=rot;root.scale.setScalar(s);parent.add(root);
- const baseW=type===0?4.25:type===1?3.55:4.65,baseD=type===0?3.35:type===1?2.75:3.15;
- const w=baseW*(type===0?.852:type===1?.86:.84),d=baseD*(type===0?.701:type===1?.72:.74);
- const h=type===0?4.15:type===1?2.42:2.58,baseY=.62;
- const mainLowerH=2.48,mainUpperH=h-mainLowerH,mainUpperW=w*.84,mainUpperD=d*.84;
- box(root,baseW,.62,baseD,rock[1],0,.31,0);
+ const root=new THREE.Group();
+ root.position.set(x,y,z);root.rotation.y=rot;root.scale.setScalar(s);parent.add(root);
+ const baseW=type===0?5.35:type===1?3.95:4.45;
+ const baseD=type===0?4.05:type===1?3.25:3.35;
+ const plinthH=.52,wallMat=wall,roofMat=type===0?roof:roofDark;
+ box(root,baseW,plinthH,baseD,rock[1],0,plinthH*.5,0);
  if(type===0){
-  // The principal hall is now two real, stepped masonry storeys rather than
-  // one tall rectangular wall with a decorative belt painted across it.
-  wallPrism(root,[[-w*.43,-d*.50],[w*.43,-d*.50],[w*.50,-d*.40],[w*.50,d*.40],[w*.43,d*.50],[-w*.43,d*.50],[-w*.50,d*.40],[-w*.50,-d*.40]],mainLowerH,wall,baseY);
-  wallPrism(root,[[-mainUpperW*.42,-mainUpperD*.50],[mainUpperW*.42,-mainUpperD*.50],[mainUpperW*.50,-mainUpperD*.38],[mainUpperW*.50,mainUpperD*.38],[mainUpperW*.42,mainUpperD*.50],[-mainUpperW*.42,mainUpperD*.50],[-mainUpperW*.50,mainUpperD*.38],[-mainUpperW*.50,-mainUpperD*.38]],mainUpperH,wall,baseY+mainLowerH);
-  for(const xx of [-w*.48,w*.48])for(const zz of [-d*.48,d*.48])box(root,.17,mainLowerH+.10,.17,wood,xx,baseY+mainLowerH/2,zz);
-  for(const xx of [-mainUpperW*.48,mainUpperW*.48])for(const zz of [-mainUpperD*.48,mainUpperD*.48])box(root,.15,mainUpperH+.10,.15,wood,xx,baseY+mainLowerH+mainUpperH/2,zz);
-  // A substantial timber floor band marks the actual storey transition.
-  box(root,w+.22,.20,.19,wood2,0,baseY+mainLowerH,d/2+.015);box(root,w+.22,.20,.19,wood2,0,baseY+mainLowerH,-d/2-.015);
-  box(root,.19,.20,d+.22,wood2,w/2+.015,baseY+mainLowerH,0);box(root,.19,.20,d+.22,wood2,-w/2-.015,baseY+mainLowerH,0);
+  const lowerH=2.75,upperH=1.55,upperW=baseW*.78,upperD=baseD*.78;
+  box(root,baseW*.96,lowerH,baseD*.94,wallMat,0,plinthH+lowerH*.5,0);
+  box(root,upperW,upperH,upperD,wallMat,0,plinthH+lowerH+upperH*.5,0);
+  massingRoof(root,baseW*1.03,baseD*1.02,plinthH+lowerH+.05,.82,roofMat);
+  const pavilionY=plinthH+lowerH+upperH;
+  box(root,upperW*.56,.82,upperD*.56,wall2,0,pavilionY+.41,0);
+  massingRoof(root,upperW*.70,upperD*.70,pavilionY+.82,.72,gold);
  }else{
-  if(type===1){wallPrism(root,[[-w*.36,-d*.50],[w*.36,-d*.50],[w*.50,-d*.32],[w*.50,d*.32],[w*.36,d*.50],[-w*.36,d*.50],[-w*.50,d*.32],[-w*.50,-d*.32]],h,wall,baseY)}else{wallPrism(root,[[-w*.50,-d*.50],[w*.50,-d*.50],[w*.50,d*.50],[w*.22,d*.50],[w*.22,d*.10],[-w*.22,d*.10],[-w*.22,d*.50],[-w*.50,d*.50]],h,wall,baseY)}
-  for(const xx of [-w*.48,w*.48])for(const zz of [-d*.48,d*.48])box(root,.17,h+.12,.17,wood,xx,baseY+h/2,zz);
+  const wallH=type===1?2.85:2.05;
+  const bodyW=baseW*(type===1?.88:.94),bodyD=baseD*(type===1?.88:.94);
+  box(root,bodyW,wallH,bodyD,wallMat,0,plinthH+wallH*.5,0);
+  massingRoof(root,baseW*1.04,baseD*1.04,plinthH+wallH+.04,type===1?.82:.58,roofMat);
  }
- for(const yy of [baseY+.16,baseY+.42,baseY+h-.16]){
-  const upper=type===0&&yy>baseY+mainLowerH;
-  const fw=upper?mainUpperW:w,fd=upper?mainUpperD:d;
-  box(root,fw+.08,.14,.14,wood,0,yy,-fd/2-.015);box(root,fw+.08,.14,.14,wood,0,yy,fd/2+.015);
-  box(root,.14,.14,fd+.08,wood,-fw/2-.015,yy,0);box(root,.14,.14,fd+.08,wood,fw/2+.015,yy,0);
- }
- function windowBay(axis,side,cx,cy,width=.62,height=.92){const zFace=axis==='z',depth=.105,upper=type===0&&cy>baseY+mainLowerH,fw=upper?mainUpperW:w,fd=upper?mainUpperD:d,face=(zFace?fd/2:fw/2)*side;if(zFace){box(root,width,height,depth,wood,cx,cy,face);box(root,width*.76,height*.78,.035,dark,cx,cy,face+side*.065);box(root,.065,height*.76,.045,wood2,cx,cy,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy-height*.27,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy+height*.27,face+side*.09);box(root,.045,height*.64,.045,wood2,cx-width*.23,cy,face+side*.09);box(root,.045,height*.64,.045,wood2,cx+width*.23,cy,face+side*.09)}else{box(root,depth,height,width,wood,face,cy,cx);box(root,.035,height*.78,width*.76,dark,face+side*.065,cy,cx);box(root,.045,height*.76,.065,wood2,face+side*.09,cy,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy-height*.27,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy+height*.27,cx);box(root,.045,height*.64,.045,wood2,face+side*.09,cy,cx-width*.23);box(root,.045,height*.64,.045,wood2,face+side*.09,cy,cx+width*.23)}}
- const winY=type===0?baseY+1.42:baseY+1.58;
- for(const side of [-1,1]){for(let i=0;i<3;i++){const cx=(i-1)*.98;if(!(side===1&&i===1))windowBay('z',side,cx,winY,type===1?.56:.64,type===0?1.02:.9)}for(let i=0;i<2;i++)windowBay('x',side,(i-.5)*.82,winY,.58,.88)}
- // V60: the principal hall is modelled as a three-level volume, distinct from
- // the smaller one- and two-level chapels. Upper openings and a timber floor
- // belt make the added storey legible from the distant composition view.
- if(type===0){
-  const upperY=baseY+2.48+.82;
-  for(const side of [-1,1]){
-   for(let i=0;i<3;i++)windowBay('z',side,(i-1)*.82,upperY,.52,.72);
-   for(let i=0;i<2;i++)windowBay('x',side,(i-.5)*.68,upperY,.46,.68);
-   box(root,w+.16,.14,.16,wood2,0,baseY+mainLowerH,side*(d/2+.025));
-   box(root,.16,.14,d+.16,wood2,side*(w/2+.025),baseY+mainLowerH,0);
-   box(root,w+.08,.055,.10,roofTrim,0,baseY+mainLowerH+.10,side*(d/2+.04));
-   box(root,.10,.055,d+.08,roofTrim,side*(w/2+.04),baseY+mainLowerH+.10,0);
-  }
- }
- const doorW=type===0?1.02:.82,doorH=1.82,doorY=baseY+doorH*.5;
- box(root,doorW+.34,doorH+.28,.16,wood,0,doorY,d/2+.035);box(root,doorW,doorH,.075,maroon,0,doorY,d/2+.13);box(root,doorW*.42,doorH*.88,.035,wood2,0,doorY,d/2+.18);box(root,.055,doorH*.9,.04,gold,0,doorY,d/2+.205);box(root,doorW+.48,.13,.22,wood2,0,baseY+doorH+.14,d/2+.09);box(root,doorW+.62,.10,.30,roofTrim,0,baseY+doorH+.27,d/2+.08);
- for(let q=0;q<3;q++)box(root,doorW+.48-q*.12,.12,.28,rock[2],0,.10+q*.12,d/2+.32+q*.23);
- const e=baseW*.68,half=baseD*.68,base=baseY+h+.18,peak=base+(type===0?1.72:type===1?1.28:1.48),ridge=baseW*(type===0?.27:type===1?.23:.27);
- const friezeY=base-.39,friezeH=type===1?.23:.30;
- box(root,w+.05,friezeH,.075,maroon,0,friezeY,-d/2-.018);box(root,w+.05,friezeH,.075,maroon,0,friezeY,d/2+.018);box(root,.075,friezeH,d+.05,maroon,-w/2-.018,friezeY,0);box(root,.075,friezeH,d+.05,maroon,w/2+.018,friezeY,0);
- if(type!==1)for(const side of [-1,1])for(const xx of [-1.12,0,1.12]){const med=cylinder(root,.105,.105,.035,roofTrim,xx,friezeY,side*(d/2+.065),12);med.rotation.x=Math.PI/2;const core=cylinder(root,.047,.047,.042,gold,xx,friezeY,side*(d/2+.087),10);core.rotation.x=Math.PI/2}
- const roofPalettes=[[0x743d32,0x85483a,0x6b382f,0x794238],[0x804538,0x8b4b3c,0x713b32,0x7c4035],[0x773f34,0x824638,0x6d392f,0x784137]],roofPalette=roofPalettes[type]||roofPalettes[0];
- const roofMats=roofPalette.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.84,metalness:.025,side:THREE.DoubleSide}));
- const vv=[-e,base,-half,e,base,-half,e,base,half,-e,base,half,-ridge,peak,0,ridge,peak,0],ii=[0,1,5,0,5,4,1,2,5,2,3,4,2,4,5,3,0,4];
- const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(vv,3));rg.setIndex(ii);const faceMats=[0,0,1,2,2,3];for(let f=0;f<faceMats.length;f++)rg.addGroup(f*3,3,faceMats[f]);rg.computeVertexNormals();add(rg,roofMats,root);
- for(const zz of [-half,half]){box(root,baseW*1.28,.19,.19,roofDark,0,base-.08,zz);box(root,baseW*1.18,.065,.105,wood2,0,base-.205,zz);box(root,baseW*1.20,.038,.045,roofTrim,0,base+.015,zz)}
- for(const xx of [-e,e]){box(root,.19,.19,baseD*1.22,roofDark,xx,base-.08,0);box(root,.045,.038,baseD*1.18,roofTrim,xx,base+.015,0)}
- for(const zz of [-half*.94,half*.94]){box(root,baseW*1.12,.075,.13,wood2,0,base-.31,zz);box(root,baseW*1.08,.045,.075,roofTrim,0,base-.365,zz)}
- for(const xx of [-e*.72,e*.72])box(root,.10,.34,.10,wood2,xx,base-.30,0);
- function hipBeam(a,b,r,material){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(B,A);const beam=add(new THREE.CylinderGeometry(r,r,delta.length(),6),material,root,false);beam.position.copy(A).add(B).multiplyScalar(.5);beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize())}
- hipBeam([-e,base,-half],[-ridge,peak,0],.045,wood2);hipBeam([e,base,-half],[ridge,peak,0],.045,wood2);hipBeam([e,base,half],[ridge,peak,0],.045,wood2);hipBeam([-e,base,half],[-ridge,peak,0],.045,wood2);
- box(root,ridge*2+.34,.14,.22,roofDark,0,peak-.045,0);box(root,ridge*2+.22,.035,.08,roofTrim,0,peak+.035,0);
- for(const xx of [-e*.88,e*.88])for(const zz of [-half*.88,half*.88])cylinder(root,.048,.024,.22,gold,xx,base+.015,zz,6);
- for(const side of [-1,1])for(let i=0;i<7;i++){const xx=-w*.43+i*w*.143,bracket=box(root,.13,.36,.19,wood,xx,base-.28,side*d*.48);bracket.rotation.z=i%2?.12:-.12;box(root,.18,.08,.18,wood2,xx,base-.47,side*d*.49)}
- if(type===0){
-  box(root,w*.68,.42,d*.66,wall2,0,base+.34,0);for(const xx of [-w*.25,w*.25])for(const zz of [-d*.28,d*.28])box(root,.13,.58,.13,wood,xx,base+.34,zz);
-  const topY=base+.68,topW=w*.76,topD=d*.72;box(root,topW,.13,topD,roofDark,0,topY,0);const topPeak=topY+.88;
-  const q=[-topW*.55,topY+.06,-topD*.55,topW*.55,topY+.06,-topD*.55,topW*.55,topY+.06,topD*.55,-topW*.55,topY+.06,topD*.55,-topW*.23,topPeak,0,topW*.23,topPeak,0];
-  const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(q,3));gg.setIndex(ii);
-  const pavilionRoofMats=[new THREE.MeshStandardMaterial({color:0xb18a45,roughness:.72,metalness:.18,side:THREE.DoubleSide}),new THREE.MeshStandardMaterial({color:0xc39a50,roughness:.72,metalness:.18,side:THREE.DoubleSide}),new THREE.MeshStandardMaterial({color:0x96713b,roughness:.76,metalness:.14,side:THREE.DoubleSide}),new THREE.MeshStandardMaterial({color:0xa77e3f,roughness:.76,metalness:.14,side:THREE.DoubleSide})];
-  const pavilionFaceMats=[0,0,1,2,2,3];for(let f=0;f<pavilionFaceMats.length;f++)gg.addGroup(f*3,3,pavilionFaceMats[f]);gg.computeVertexNormals();add(gg,pavilionRoofMats,root);
-  box(root,topW*.64,.08,topD*.64,roofDark,0,topY+.13,0);box(root,topW*.58,.035,topD*.58,roofTrim,0,topY+.19,0);cylinder(root,.15,.035,.58,gold,0,topPeak+.25,0,8);cylinder(root,.035,.018,.28,gold,0,topPeak+.65,0,8);
- }else if(type===1){
-  box(root,w*.56,.30,d*.52,wall2,0,base+.22,0);for(const xx of [-w*.20,w*.20])box(root,.11,.46,.11,wood,xx,base+.42,0);
-  const ly=base+.61,lw=w*.58,ld=d*.54;box(root,lw,.10,ld,roofDark,0,ly,0);const lg=new THREE.BufferGeometry();
-  lg.setAttribute('position',new THREE.Float32BufferAttribute([-lw*.58,ly,-ld*.58,lw*.58,ly,-ld*.58,lw*.58,ly,ld*.58,-lw*.58,ly,ld*.58,0,ly+.62,0],3));lg.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);lg.computeVertexNormals();add(lg,roofMats[1],root);
- }else{
-  box(root,w*.78,.14,.72,wood,0,1.02,d*.68);for(let i=0;i<7;i++){const xx=-w*.34+i*w*.113;box(root,.065,.62,.065,wood2,xx,1.36,d*.88)}box(root,w*.82,.09,.10,wood,0,1.66,d*.88);
- }
-
- // V15 architectural finish: layered timber eaves, entry canopy, corner
- // joinery and a restrained roof crest. Details remain scaled with each building.
- const eaveY=base-.10;
- for(const side of [-1,1]){
-  // Continuous dark timber fascia with a narrow warm trim line.
-  box(root,w*1.10,.075,.12,wood,0,eaveY,side*(d*.51));
-  box(root,w*1.06,.028,.045,roofTrim,0,eaveY-.055,side*(d*.51+.025));
-  box(root,.12,.075,d*1.08,wood,side*(w*.51),eaveY,0);
-  box(root,.045,.028,d*1.04,roofTrim,side*(w*.51+.025),eaveY-.055,0);
-  // Small carved-looking corbels articulate the eave rather than leaving a flat edge.
-  for(let j=0;j<5;j++){
-   const xx=(j-2)*w*.205;
-   const corbel=box(root,.105,.25,.16,wood2,xx,eaveY-.20,side*(d*.49));
-   corbel.rotation.z=(j%2?-.16:.16);
-   box(root,.17,.055,.19,wood,xx,eaveY-.34,side*(d*.49));
-  }
- }
- // Exposed corner posts and capped joints strengthen the timber frame.
- for(const sx of [-1,1])for(const sz of [-1,1]){
-  box(root,.13,.30,.13,wood2,sx*w*.49,eaveY-.18,sz*d*.49);
-  cylinder(root,.085,.055,.13,gold,sx*w*.49,eaveY+.02,sz*d*.49,8);
- }
- // A shallow pitched entrance canopy, with two brackets and a visible fascia.
- const canopyY=baseY+doorH+.48,canopyW=doorW+.72,canopyD=.92,canopyZ=d*.5+.34;
- box(root,canopyW,.11,canopyD,roofDark,0,canopyY,canopyZ);
- box(root,canopyW+.10,.075,.10,roofTrim,0,canopyY-.07,canopyZ+canopyD*.48);
- box(root,.11,.42,.11,wood2,-canopyW*.42,canopyY-.28,canopyZ-canopyD*.30);
- box(root,.11,.42,.11,wood2,canopyW*.42,canopyY-.28,canopyZ-canopyD*.30);
- for(const sx of [-1,1]){
-  const brace=box(root,.11,.36,.12,wood,sx*canopyW*.39,canopyY-.27,canopyZ-canopyD*.22);
-  brace.rotation.z=sx*.48;
- }
- // Type-specific silhouette cues: the principal hall receives a taller crest;
- // chapels stay compact; veranda buildings gain a proper open balustrade.
- if(type===0){
-  cylinder(root,.11,.055,.34,gold,0,peak+.20,0,8);
-  cylinder(root,.055,.018,.22,gold,0,peak+.46,0,8);
-  for(const sx of [-1,1]){
-   const fin=cylinder(root,.055,.025,.20,gold,sx*e*.91,base+.02,0,7);
-   fin.rotation.z=sx*.10;
-  }
- }else if(type===1){
-  for(const sx of [-1,1]){
-   const fin=cylinder(root,.045,.02,.15,roofTrim,sx*e*.88,base+.02,0,7);
-   fin.rotation.z=sx*.08;
-  }
- }else{
-  const railY=1.18,frontZ=d*.68+.03;
-  box(root,w*.72,.075,.075,wood2,0,railY+.28,frontZ);
-  box(root,w*.72,.055,.075,roofTrim,0,railY+.34,frontZ);
-  for(let j=0;j<7;j++){
-   const xx=(j-3)*w*.105;
-   box(root,.065,.34,.065,wood2,xx,railY+.10,frontZ);
-  }
-  for(const sx of [-1,1]){
-   box(root,.075,.38,.075,wood2,sx*w*.38,railY+.08,frontZ);
-  }
- }
- // Fine window lintels and sills add depth to the repeated timber openings.
- for(const side of [-1,1]){
-  for(let j=0;j<3;j++){
-   const xx=(j-1)*.98;
-   if(side===1&&j===1)continue;
-   box(root,type===1?.68:.76,.065,.12,wood2,xx,winY+.51,side*(d*.5+.04));
-   box(root,type===1?.68:.76,.055,.12,wood2,xx,winY-.51,side*(d*.5+.04));
-  }
- }
-
- // V16 architectural refinement: make the building read as assembled masonry
- // and timber construction, rather than a smooth block with applied decoration.
- // A restrained stone plinth course articulates the base without changing its footprint.
- const plinthY=.33,plinthH=.24,blockW=.56;
- for(const side of [-1,1]){
-  const count=Math.max(4,Math.ceil(baseW/blockW));
-  for(let k=0;k<count;k++){
-   const xx=-baseW*.46+(k/(count-1))*baseW*.92;
-   const block=box(root,blockW*.94,plinthH,.10,rock[(k+(type*2))%rock.length],xx,plinthY,side*(baseD*.5+.025));
-   block.rotation.y=(k%2?-.012:.012);
-  }
-  const sideCount=Math.max(3,Math.ceil(baseD/blockW));
-  for(let k=0;k<sideCount;k++){
-   const zz=-baseD*.42+(k/(sideCount-1))*baseD*.84;
-   box(root,.10,plinthH,blockW*.92,rock[(k+type+3)%rock.length],side*(baseW*.5+.025),plinthY,zz);
-  }
- }
- // Two thin horizontal courses distinguish the limewashed wall mass from its
- // timber frame; these sit just proud of the wall and remain within the eaves.
- for(const side of [-1,1]){
-  box(root,w+.025,.055,.075,wall2,0,baseY+.23,side*(d*.5+.018));
-  box(root,w+.025,.045,.075,wall2,0,baseY+h-.28,side*(d*.5+.018));
-  box(root,.075,.055,d+.025,wall2,side*(w*.5+.018),baseY+.23,0);
-  box(root,.075,.045,d+.025,wall2,side*(w*.5+.018),baseY+h-.28,0);
- }
- // Roof course lines follow the four actual hip planes. They are fine raised
- // seams, not a flat grid, so the roof silhouette and underlying roof mesh stay intact.
- for(const side of [-1,1]){
-  for(const t of [.20,.38,.56,.74]){
-   const yCourse=base+(peak-base)*t;
-   const x0=-e+(e-ridge)*t,x1=e-(e-ridge)*t,zCourse=side*half*(1-t);
-   hipBeam([x0,yCourse+.018,zCourse],[x1,yCourse+.018,zCourse],.018,roofTrim);
-   const xCourse=side*(e-(e-ridge)*t),z0=-half*(1-t),z1=half*(1-t);
-   hipBeam([xCourse,yCourse+.018,z0],[xCourse,yCourse+.018,z1],.018,roofTrim);
-  }
- }
- // A small, readable timber tie beneath each gable edge gives the eaves a
- // structural transition into the wall instead of an unsupported overhang.
- for(const side of [-1,1]){
-  for(const xx of [-w*.34,0,w*.34]){
-   const tie=box(root,.10,.38,.12,wood2,xx,base-.48,side*(d*.48));
-   tie.rotation.z=xx===0?0:(xx<0?.10:-.10);
-  }
- }
- // Entrance threshold and side jambs clarify the change from exterior stone to door.
- box(root,doorW+.30,.12,.34,rock[2],0,.16,d*.5+.30);
- for(const sx of [-1,1]){
-  box(root,.10,doorH+.10,.12,wood2,sx*(doorW*.5+.10),doorY,d*.5+.17);
-  box(root,.18,.10,.18,roofTrim,sx*(doorW*.5+.10),baseY+doorH+.28,d*.5+.18);
- }
+ root.userData.massing=true;
  return root;
 }
 const complex=new THREE.Group();scene.add(complex);
-const plan=[[-4.15,16.25,8.15,.94,-.10,1],[-.35,17.05,8.55,1.34,.02,0],[3.65,15.95,8.20,.98,.10,1],[5.65,13.25,8.00,.82,.18,2],[-5.25,12.55,8.05,.86,-.16,1],[-1.65,12.75,7.65,1.04,-.04,2],[2.15,11.55,7.25,.84,.10,1],[4.55,9.45,6.75,.76,-.20,2]];
+const plan=[[-9.2,9.2,8.4,.78,-.12,2],[-6.8,11.1,8.3,.88,-.10,1],[-4.4,13.6,8.2,.94,-.08,1],[-.5,14.1,8.25,1.35,0,0],[4.0,16.8,7.8,.96,.08,1],[7.6,18.4,7.2,.82,.14,1],[4.6,11.7,7.6,.86,.12,2],[8.7,9.5,7.0,.74,.18,2]];
 
 const buildingRoots=plan.map(p=>building(complex,...p));
 // V40 architectural identity pass. These additions are local to each original
 // building group, so the eight-building plan, individual scales and rotations remain unchanged.
-buildingRoots.forEach((root,i)=>{
+buildingRoots.forEach((root,i)=>{if(MASSING_ONLY)return;
  const [, , ,scale,,type]=plan[i];
  const baseW=(type===0?4.25:type===1?3.55:4.65),baseD=(type===0?3.35:type===1?2.75:3.15);
  const w=baseW*(type===0?.852:type===1?.86:.84),d=baseD*(type===0?.701:type===1?.72:.74);
@@ -527,7 +365,7 @@ buildingRoots.forEach((root,i)=>{
 
 // V70 — architectural legibility pass. These details are deliberately shallow
 // and attached to the existing building groups: no building is moved or resized.
-buildingRoots.forEach((root,i)=>{
+buildingRoots.forEach((root,i)=>{if(MASSING_ONLY)return;
  const [, , ,scale,,type]=plan[i];
  const bw=type===0?4.25:type===1?3.55:4.65;
  const bd=type===0?3.35:type===1?2.75:3.15;
@@ -569,7 +407,7 @@ buildingRoots.forEach((root,i)=>{
 // V151 — revised architectural massing and cliff anchoring.
 // All additions are attached to the existing building groups. The eight original
 // building transforms and the cliff/terrace layout are deliberately untouched.
-buildingRoots.forEach((root,i)=>{
+buildingRoots.forEach((root,i)=>{if(MASSING_ONLY)return;
  const type=plan[i][5];
  const bw=type===0?4.25:type===1?3.55:4.65;
  const bd=type===0?3.35:type===1?2.75:3.15;
@@ -658,7 +496,7 @@ buildingRoots.forEach((root,i)=>{
 // These are load-bearing forms, not surface decoration. They make the main hall's
 // stepped two-storey profile legible and give exposed building corners visible support.
 const architecturalSupports=new THREE.Group();complex.add(architecturalSupports);
-buildingRoots.forEach((root,i)=>{
+buildingRoots.forEach((root,i)=>{if(MASSING_ONLY)return;
  const type=plan[i][5],bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;
  const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
  // Four stepped stone plinths widen at the base and visually seat each building.
@@ -683,7 +521,7 @@ buildingRoots.forEach((root,i)=>{
 // sharpens the real architectural cues visible in Taktsang references: deep timber
 // eaves, layered roof edges, carved window joinery, limewashed wall panels and
 // restrained gilded roof details. All additions are local to the existing buildings.
-buildingRoots.forEach((root,i)=>{
+buildingRoots.forEach((root,i)=>{if(MASSING_ONLY)return;
  const type=plan[i][5],bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;
  const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
  const bodyH=type===0?4.15:type===1?2.42:2.58,baseY=.62;
@@ -760,7 +598,7 @@ buildingRoots.forEach((root,i)=>{
 const v180RoofMat=new THREE.MeshStandardMaterial({color:0x713e32,roughness:.84,side:THREE.DoubleSide});
 // This pass changes the silhouette and the way each building meets its ledge;
 // it is deliberately not another surface-decoration pass.
-buildingRoots.forEach((root,i)=>{
+buildingRoots.forEach((root,i)=>{if(MASSING_ONLY)return;
  const type=plan[i][5],bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;
  const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
  const bodyH=type===0?4.15:type===1?2.42:2.58,baseY=.62;
@@ -1204,7 +1042,7 @@ prayerFlags([-14,8.5,12.2],[-8.2,11.6,9.9],18);
 prayerFlags([-8.2,11.6,9.9],[-4.4,14.3,8.8],14);
 prayerFlags([-17,5.1,12.4],[-12,8.3,10.9],15);
 
-// V180 sequence: assemble the supporting site, raise the eight buildings in order,
+// V181 sequence: assemble the supporting site, raise the eight independent building masses in order,
 // then grow individual tree trunks and canopy tiers before the distant instanced forest.
 // The original building plan and cliff-side support network remain intact.
 const assemblyRoots=[...complex.children.filter(o=>!buildingRoots.includes(o)),geologyDetails];
@@ -1220,7 +1058,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V180.0 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V181.0 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1247,9 +1085,9 @@ function updateSequence(now){
 }
 document.getElementById('build').addEventListener('click',()=>startSequence('build'));document.getElementById('grow').addEventListener('click',()=>startSequence('grow'));document.getElementById('fullSequence').addEventListener('click',()=>startSequence('full'));document.getElementById('showAll').addEventListener('click',showCompleteScene);
 
-// V180 — architectural character, distance clarity and atmosphere refinement. Original monastery plan, scene controls,
+// V181 — architectural massing study. Eight separate building volumes establish the cliffside composition before detailed architecture. Original scene controls,
 // camera presets, cliff construction and WebGL recovery remain intact.
-// Terrain grounding uses terrainHeight(); V150 rebuilds the principal hall massing and adds visible masonry supports while preserving the established plan coordinates.
+// Terrain grounding uses terrainHeight(); V181 establishes the monastery's separate building volumes and stepped site layout.
 // V40 — final camera composition and stability consolidation. Preserve the existing camera interaction model.
 // Camera transitions are cancellable: direct user orbit/zoom input takes control immediately.
 const views={overview:{p:[27,25,49],t:[0,14.2,7]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[1,17,42],t:[0,14,6]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[42,33,70],t:[0,9,-12]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-42,35,72],t:[0,12,-4]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[27,31,54],t:[0,16.5,8]}};
@@ -1269,7 +1107,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V180.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V181.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
