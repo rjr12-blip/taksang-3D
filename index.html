@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
-<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 185 separates the monastery into individually perched buildings and irregular cliff ledges.">
+<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 186 studies the rising comma-shaped arrangement of distinct Taktsang buildings along the cliff.">
 <title>Paro Taktsang — Architectural Composition Study v186.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
@@ -139,6 +139,24 @@ function terrain(){
   }
  }
 }
+const plan=[
+ // Lower head: Langchen Pelgye Tsengay shrine, tucked against the rock.
+ [-5.35,12.25,8.35,.78,-.24,1],
+ // Principal three-level sanctuary: dominant mass on the opposite side of the lower court.
+ [-2.15,14.35,8.05,1.22,-.08,0],
+ // Lower court-side hall: compact, offset forward and down from the principal sanctuary.
+ [-.10,11.85,6.55,.82,.16,2],
+ // Central Drolo shrine: the composition turns inward and begins climbing.
+ [1.65,15.55,7.05,.86,.20,1],
+ // Small connecting hall: set behind the central shrine, not on its facade line.
+ [2.65,17.15,5.65,.68,-.16,2],
+ // Butter-lamp hall: narrow upper landing, closer to the rock overhang.
+ [4.65,17.65,5.05,.72,.14,1],
+ // Namsey Lhakhang: narrow uppermost building at the exposed uphill end.
+ [6.15,19.55,4.05,.70,.24,1],
+ // Tshepamed Lhakhang: connected behind Namsey, forming the hooked comma tip.
+ [4.15,19.05,3.55,.76,-.12,1]
+];
 terrain();
 function cliffSurface(){
  const group=new THREE.Group();scene.add(group);
@@ -488,24 +506,7 @@ const complex=new THREE.Group();scene.add(complex);
 // The core reads as a rising comma: a fuller lower/head cluster, a dominant
 // three-level sanctuary, then a tighter sequence of shrines climbing uphill.
 // Coordinates describe a cliffside settlement, not a row or a shared podium.
-const plan=[
- // Lower head: Langchen Pelgye Tsengay shrine, tucked against the rock.
- [-5.35,12.25,8.35,.78,-.24,1],
- // Principal three-level sanctuary: dominant mass on the opposite side of the lower court.
- [-2.15,14.35,8.05,1.22,-.08,0],
- // Lower court-side hall: compact, offset forward and down from the principal sanctuary.
- [-.10,11.85,6.55,.82,.16,2],
- // Central Drolo shrine: the composition turns inward and begins climbing.
- [1.65,15.55,7.05,.86,.20,1],
- // Small connecting hall: set behind the central shrine, not on its facade line.
- [2.65,17.15,5.65,.68,-.16,2],
- // Butter-lamp hall: narrow upper landing, closer to the rock overhang.
- [4.65,17.65,5.05,.72,.14,1],
- // Namsey Lhakhang: narrow uppermost building at the exposed uphill end.
- [6.15,19.55,4.05,.70,.24,1],
- // Tshepamed Lhakhang: connected behind Namsey, forming the hooked comma tip.
- [4.15,19.05,3.55,.76,-.12,1]
-];
+
 
 const buildingRoots=plan.map(p=>building(complex,...p));
 // V40 architectural identity pass. These additions are local to each original
