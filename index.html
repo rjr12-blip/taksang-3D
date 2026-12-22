@@ -29,7 +29,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 186.0 · Reference-led comma-shaped Taktsang settlement composition.</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 187.0 · Reference-led comma-shaped Taktsang settlement composition.</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
 <div id="status" aria-live="polite">V186.0 · TAKTSANG ARCHITECTURAL COMPOSITION</div>
 <div id="controls">
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V186.0 · DISTINCT BUILDING COMPOSITION';
+status.textContent='V187.0 · CLIFF-INTEGRATED ARCHITECTURE';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -942,20 +942,31 @@ treeRoots.push(v40Forest);
 
 const ground=add(new THREE.PlaneGeometry(180,180),earth);ground.rotation.x=-Math.PI/2;ground.position.y=-2.5;ground.castShadow=false;
 
-// V14: tie the monastery shelves into the cliff with visible load-bearing rock ribs
-// and stepped retaining masonry. These are placed below/along the existing terraces.
+// V187: the old vertical cylindrical buttresses read as artificial stilts.
+// Replace them with irregular cliff-connected rock shoulders. These masses are
+// deliberately low, broad, partly embedded and discontinuous; they do not form
+// a row of columns beneath the monastery.
 const geologyDetails=new THREE.Group();scene.add(geologyDetails);
 const buttressMat=[rock[0],rock[1],rock[3],rock[5]];
-[
- [-9.0,7.0,8.0,1.05,7.2],[-6.8,5.6,8.4,.82,5.5],
- [-2.9,7.3,8.5,.88,6.8],[1.1,6.0,8.1,.92,5.4],
- [5.7,6.4,7.7,.86,6.1],[9.0,4.5,7.0,1.0,4.5]
-].forEach((v,i)=>{
- const [x,y,z,r,h]=v;
- const rib=cylinder(geologyDetails,r*.55,r,h,buttressMat[i%buttressMat.length],x,y-h*.40,z,7);
- rib.rotation.z=(i%2?-.10:.08);
- const cap=add(new THREE.DodecahedronGeometry(1,1),buttressMat[(i+2)%4],geologyDetails);
- cap.position.set(x,y+h*.10,z+.05);cap.scale.set(r*1.18,.62,r*.9);
+const cliffShoulders=[
+ [-10.2,4.9,7.35,2.8,1.55,1.55,-.20],
+ [-7.4,6.1,8.05,2.5,1.35,1.75,.16],
+ [-4.1,5.4,7.65,3.0,1.65,1.65,-.12],
+ [-.5,6.4,7.25,2.7,1.35,1.8,.14],
+ [3.2,5.5,7.05,3.1,1.55,1.7,-.18],
+ [7.1,4.7,6.65,2.8,1.35,1.75,.12],
+ [10.0,3.6,6.2,2.5,1.25,1.6,-.14]
+];
+cliffShoulders.forEach((v,i)=>{
+ const [x,y,z,w,h,d,tilt]=v;
+ const mass=add(new THREE.DodecahedronGeometry(1,2),buttressMat[i%buttressMat.length],geologyDetails);
+ mass.position.set(x,y,z);
+ mass.scale.set(w*.58,h*.58,d*.62);
+ mass.rotation.set(.10*(i%3-1),i*.61,tilt);
+ const toe=add(new THREE.DodecahedronGeometry(1,1),buttressMat[(i+2)%4],geologyDetails);
+ toe.position.set(x+tilt*1.7,y-.48,z-.18);
+ toe.scale.set(w*.48,h*.36,d*.72);
+ toe.rotation.set(.16,i*.37,-tilt*.7);
 });
 const terraceRuns=[
  {a:[-10.6,8.2,10.1],b:[-7.0,9.3,9.3],n:7},
