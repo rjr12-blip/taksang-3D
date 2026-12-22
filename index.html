@@ -537,7 +537,7 @@ const buildingRoots=plan.map(p=>building(complex,...p));
   box(tower,.42,.055,.075,wood2,0,yy+.23,.49);
   box(tower,.42,.055,.075,wood2,0,yy-.23,.49);
  }
- const crown=add(new THREE.ConeGeometry(.72,.48,4),roof,tower);
+ const crown=add(new THREE.ConeGeometry(.72,.48,4),roofTrim,tower);
  crown.rotation.y=Math.PI/4;crown.position.y=2.08;
  const ridge=add(new THREE.CylinderGeometry(.045,.07,.30,6),gold,tower);
  ridge.position.y=2.48;
