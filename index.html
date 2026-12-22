@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 190.0 · Recognisable Taktsang silhouette and connected cliff paths</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 192.0 · Cliff-embedded Taktsang settlement</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V190.0 · REFERENCE-LED TAKTSANG SILHOUETTE</div>
+<div id="status" aria-live="polite">V192.0 · CLIFF-EMBEDDED TAKTSANG SETTLEMENT</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -165,7 +165,7 @@ function cliffSurface(){
   const brow=5.2*Math.exp(-Math.pow((v-.075)/.105,2))*(0.72+.28*Math.cos(u*6));
   const spur=2.2*Math.exp(-Math.pow((u-.20)/.12,2))*smooth(.22,.75,v)+2.5*Math.exp(-Math.pow((u-.79)/.13,2))*smooth(.25,.8,v);
   const cleft=1.65*Math.exp(-Math.pow((u-.52)/.09,2))*smooth(.18,.62,v);
-  let z=(backSide?-11.8:5.1)+brow+spur-cleft+Math.sin(u*11+v*4)*.68+Math.sin(u*27-v*8)*.34+Math.sin(u*53+v*19)*.12+noise(x*.48,v*10)*.42-v*2.1;
+  let z=(backSide?-11.8:5.1)+brow+spur-cleft+Math.sin(u*11+v*4)*.68+Math.sin(u*27-v*8)*.34+Math.sin(u*53+v*19)*.12+noise(x*.48,v*10)*.42-v*2.1;\n   // V192: a broad, irregular rock shoulder rises behind the monastery cluster.\n   // This embeds rear wall lines into the cliff instead of leaving the buildings\n   // perched several metres in front of a flat vertical backdrop.\n   if(!backSide) z+=2.05*Math.exp(-Math.pow((u-.52)/.34,2))*Math.exp(-Math.pow((v-.57)/.28,2));
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);let strata=.5+.5*Math.sin(v*39+Math.sin(u*29)*2.2);let c=new THREE.Color(0x5a574d).lerp(new THREE.Color(0x978a73),strata*.32+(1-v)*.19);colors.push(c.r,c.g,c.b)}}
@@ -950,46 +950,37 @@ const ground=add(new THREE.PlaneGeometry(180,180),earth);ground.rotation.x=-Math
 const geologyDetails=new THREE.Group();scene.add(geologyDetails);
 const buttressMat=[rock[0],rock[1],rock[3],rock[5]];
 const cliffShoulders=[
- [-10.2,4.9,7.35,2.8,1.55,1.55,-.20],
- [-7.4,6.1,8.05,2.5,1.35,1.75,.16],
- [-4.1,5.4,7.65,3.0,1.65,1.65,-.12],
- [-.5,6.4,7.25,2.7,1.35,1.8,.14],
- [3.2,5.5,7.05,3.1,1.55,1.7,-.18],
- [7.1,4.7,6.65,2.8,1.35,1.75,.12],
- [10.0,3.6,6.2,2.5,1.25,1.6,-.14]
-];
+ // Broad, overlapping rock shoulders are tucked behind the individual shrine ledges.
+ [-11.0,8.7,6.25,3.5,1.8,2.5,-.20],
+ [-7.2,10.1,6.55,3.4,1.65,2.65,.16],
+ [-4.0,10.0,6.45,3.8,1.9,2.6,-.12],
+ [-.2,10.4,6.15,3.6,1.7,2.45,.14],
+ [3.5,9.6,5.95,3.8,1.8,2.5,-.18],
+ [7.2,8.8,5.75,3.5,1.55,2.3,.12],
+ [10.3,7.9,5.55,3.0,1.45,2.1,-.14]
+ ];
 cliffShoulders.forEach((v,i)=>{
  const [x,y,z,w,h,d,tilt]=v;
  const mass=add(new THREE.DodecahedronGeometry(1,2),buttressMat[i%buttressMat.length],geologyDetails);
- mass.position.set(x,y,z);
- mass.scale.set(w*.58,h*.58,d*.62);
+ mass.position.set(x,y,z);mass.scale.set(w*.72,h*.68,d*.72);
  mass.rotation.set(.10*(i%3-1),i*.61,tilt);
- const toe=add(new THREE.DodecahedronGeometry(1,1),buttressMat[(i+2)%4],geologyDetails);
- toe.position.set(x+tilt*1.7,y-.48,z-.18);
- toe.scale.set(w*.48,h*.36,d*.72);
- toe.rotation.set(.16,i*.37,-tilt*.7);
 });
-const terraceRuns=[
- {a:[-10.6,8.2,10.1],b:[-7.0,9.3,9.3],n:7},
- {a:[-7.0,9.3,9.3],b:[-3.4,10.4,8.9],n:7},
- {a:[-3.2,9.6,9.6],b:[.4,10.0,9.2],n:7},
- {a:[1.0,8.8,9.0],b:[4.7,9.0,8.6],n:7},
- {a:[5.1,7.6,8.7],b:[7.8,8.0,8.2],n:6}
-];
-terraceRuns.forEach((run,ri)=>{
- const A=new THREE.Vector3(...run.a),B=new THREE.Vector3(...run.b);
- const d=new THREE.Vector3().subVectors(B,A),len=d.length();
- const wallRun=box(geologyDetails,len,.48,.48,buttressMat[(ri+1)%4],(A.x+B.x)/2,(A.y+B.y)/2-.22,(A.z+B.z)/2);
- wallRun.rotation.y=Math.atan2(d.x,d.z);wallRun.rotation.z=Math.atan2(d.y,d.x);
- const cap=box(geologyDetails,len+.08,.12,.58,wall2,(A.x+B.x)/2,(A.y+B.y)/2+.06,(A.z+B.z)/2);
- cap.rotation.y=wallRun.rotation.y;cap.rotation.z=wallRun.rotation.z;
- for(let k=0;k<run.n;k++){
-  const t=(k+.5)/run.n,p=A.clone().lerp(B,t);
-  const seam=box(geologyDetails,.045,.34,.50,wood2,p.x,p.y-.22,p.z);
-  seam.rotation.y=wallRun.rotation.y;seam.rotation.z=wallRun.rotation.z;
- }
+ // V192: individually seated rock shelves. Each shelf sits behind its building
+ // footprint and rises into the cliff, avoiding a single continuous platform.
+const shrineShelves=new THREE.Group();geologyDetails.add(shrineShelves);
+plan.forEach((p,i)=>{
+ const [x,y,z,scale,rot,type]=p;
+ const width=(type===0?4.2:type===1?3.55:4.45)*scale;
+ const depth=(type===0?3.1:type===1?2.65:3.0)*scale;
+ const shelf=add(new THREE.DodecahedronGeometry(1,2),buttressMat[(i+1)%4],shrineShelves);
+ shelf.position.set(x,y-.48,z-depth*.42);
+ shelf.scale.set(width*.72,.48,depth*.78);
+ shelf.rotation.set(.08,rot,-.035);
+ const rear=add(new THREE.DodecahedronGeometry(1,1),buttressMat[(i+2)%4],shrineShelves);
+ rear.position.set(x,y+.15,z-depth*.78);
+ rear.scale.set(width*.55,.82,depth*.50);
+ rear.rotation.set(.12,rot,.04);
 });
-
 // V189 — continuous, entrance-aligned route replaces disconnected platform fragments.
 forecourts.visible=false;circulation.visible=false;v180Ledges.visible=false;
 const taktsangRoute=new THREE.Group();complex.add(taktsangRoute);
