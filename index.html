@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
-<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 161 improves long-distance visibility while preserving natural Himalayan atmospheric depth.">
-<title>Paro Taktsang — Cliffside Reconstruction v160.0</title>
+<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 162 refines the Taktsang monastery architecture, distant legibility and natural Himalayan atmosphere.">
+<title>Paro Taktsang — Cliffside Reconstruction v162.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 161.0 · Clearer distant views with restrained Himalayan atmosphere.</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 162.0 · Refined Bhutanese architecture and clearer distant composition.</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V161.0 · CLEAR DISTANCE RECONSTRUCTION</div>
+<div id="status" aria-live="polite">V162.0 · ARCHITECTURE & DISTANCE REFINEMENT</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -48,21 +48,21 @@ function showError(e){
 try{
 const THREE=await import('https://esm.sh/three@0.180.0');
 const {OrbitControls}=await import('https://esm.sh/three@0.180.0/examples/jsm/controls/OrbitControls.js');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xb4b2a5);scene.fog=new THREE.FogExp2(0xb4b2a5,.0042);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb4b2a5);scene.fog=new THREE.FogExp2(0xb4b2a5,.0028);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,500);camera.position.set(30,22,48);
 const mobile=matchMedia('(max-width:700px)').matches;
-const renderer=new THREE.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 const renderDPR=()=>Math.min(devicePixelRatio||1,matchMedia('(max-width:700px)').matches?1.25:1.6);
 renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V160.0 · REFERENCE-LED RECONSTRUCTION';
+status.textContent='V162.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
-scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.72));
-const sun=new THREE.DirectionalLight(0xffd39b,3.15);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
-const fill=new THREE.DirectionalLight(0xb9c7c5,.72);fill.position.set(30,20,-30);scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
+const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xb9c7c5,.42);fill.position.set(30,20,-30);scene.add(fill);
 const mat=(color,rough=1)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const rock=[mat(0x625f53),mat(0x777365),mat(0x817d6d),mat(0x514f48),mat(0x918976),mat(0x6c6a5d)];
 const earth=mat(0x4e5949),grass=mat(0x68765a),wall=mat(0xe2d7c2),wall2=mat(0xc9b99b),wood=mat(0x49352a),wood2=mat(0x71503a),roof=mat(0x713e32),roofDark=mat(0x4a2c27),gold=mat(0xb18b4d),dark=mat(0x2c2925),maroon=mat(0x71372f),roofTrim=new THREE.MeshStandardMaterial({color:0x987443,roughness:.62,metalness:.16});
@@ -664,6 +664,86 @@ buildingRoots.forEach((root,i)=>{
  }
 });
 
+// V162 — reference-led Bhutanese architectural character pass.
+// The existing seven/eight-building cliffside composition is retained. This pass
+// sharpens the real architectural cues visible in Taktsang references: deep timber
+// eaves, layered roof edges, carved window joinery, limewashed wall panels and
+// restrained gilded roof details. All additions are local to the existing buildings.
+buildingRoots.forEach((root,i)=>{
+ const type=plan[i][5],bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;
+ const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
+ const bodyH=type===0?4.15:type===1?2.42:2.58,baseY=.62;
+ const wallTop=baseY+bodyH,front=d*.5+.16;
+ // Recessed, timber-framed window grilles: finer mullions improve the facade at
+ // close range while the dark openings remain readable from the overview camera.
+ const windowY=type===0?baseY+1.42:baseY+1.58;
+ for(const side of [-1,1]){
+  for(let j=0;j<3;j++){
+   if(side===1&&j===1)continue;
+   const x=(j-1)*.98,ww=type===1?.56:.64,hh=type===0?1.02:.90,z=side*(d*.5+.17);
+   box(root,.035,hh*.72,.045,wood2,x-ww*.22,windowY,z);
+   box(root,.035,hh*.72,.045,wood2,x+ww*.22,windowY,z);
+   box(root,ww*.76,.035,.045,wood2,x,windowY-hh*.22,z);
+   box(root,ww*.76,.035,.045,wood2,x,windowY+hh*.22,z);
+   // Short carved-looking side shutters, kept narrow so they do not cover glazing.
+   for(const sx of [-1,1]){
+    const shutter=box(root,.09,hh*.78,.055,wood,sx*(ww*.5+.045)+x,windowY,z-side*.035);
+    shutter.rotation.y=side*.04;
+   }
+  }
+  // A continuous upper timber cornice separates wall and roof in the same way
+  // as the dark horizontal bands seen on traditional Bhutanese monastery halls.
+  box(root,w+.18,.105,.16,wood2,0,wallTop-.12,side*(d*.5+.06));
+  box(root,w+.10,.035,.18,roofTrim,0,wallTop-.19,side*(d*.5+.07));
+ }
+ // Deep eaves and visible timber outriggers give each roof a more substantial,
+ // traditional silhouette instead of the thin, generic pyramid profile.
+ const eaveY=baseY+bodyH+.02;
+ for(const sx of [-1,1]){
+  for(const sz of [-1,1]){
+   const corner=box(root,.14,.13,.82,wood2,sx*(bw*.66),eaveY,sz*(bd*.66));
+   corner.rotation.x=sz*.12;
+   corner.rotation.z=-sx*.10;
+   const tip=box(root,.22,.10,.18,roofTrim,sx*(bw*.66),eaveY+.07,sz*(bd*.66));
+   tip.rotation.z=-sx*.12;
+  }
+  // Exposed rafter ends under the long eaves.
+  for(let j=0;j<5;j++){
+   const x=(j-2)*bw*.22;
+   const rafter=box(root,.10,.24,.16,wood2,x,eaveY-.17,sz*(bd*.56));
+   rafter.rotation.z=(j%2?-.10:.10);
+  }
+ }
+ // Main sanctuary: a distinct ceremonial upper tier and gold sertog remain
+ // the strongest roof accent; lesser shrines use smaller, quieter finials.
+ if(type===0){
+  const roofBase=baseY+bodyH+1.55;
+  for(const sx of [-1,1]){
+   const support=box(root,.13,.34,.13,wood2,sx*w*.28,roofBase-.28,0);
+   support.rotation.z=sx*.08;
+  }
+  const finialBase=baseY+bodyH+2.55;
+  cylinder(root,.13,.065,.24,gold,0,finialBase,0,10);
+  cylinder(root,.065,.025,.25,gold,0,finialBase+.23,0,10);
+  const orb=add(new THREE.SphereGeometry(.085,10,8),gold,root,false);
+  orb.position.set(0,finialBase+.40,0);
+ }else if(type===1){
+  for(const sx of [-1,1]){
+   const fin=cylinder(root,.038,.018,.16,roofTrim,sx*bw*.31,baseY+bodyH+1.35,0,7);
+   fin.rotation.z=sx*.08;
+  }
+ }
+ // Traditional veranda buildings retain an open front, but gain a stronger
+ // dark timber lintel and clearly separated balustrade rails.
+ if(type===2){
+  const railZ=d*.5+.82,railY=1.48;
+  box(root,w*.78,.085,.10,wood2,0,railY+.28,railZ);
+  box(root,w*.78,.035,.12,roofTrim,0,railY+.34,railZ);
+ }
+});
+
+// V162 visibility and material balance: preserve the mountain atmosphere while
+// restoring readable value separation between pale walls, dark timber and red roofs.
 // V15: modest forecourts make the separate halls read as one connected monastery
 // complex. Each court is aligned to its building's existing entrance (+Z face).
 const forecourts=new THREE.Group();complex.add(forecourts);
@@ -722,7 +802,7 @@ for(let i=0;i<68;i++){const x=-36+seeded(i+300)*72,z=-34+seeded(i+400)*36;if(x>-
 const shrubRoots=[];
 for(let i=0;i<54;i++){const x=-31+seeded(i+700)*62,z=10+seeded(i+800)*18,scaleX=.5+seeded(i+1000),scaleY=.4+seeded(i+1100)*.6,scaleZ=.5+seeded(i+1200),s=add(new THREE.IcosahedronGeometry(1,1),shrubMats[i%2]);shrubRoots.push(s);s.position.set(x,terrainHeight(x,z)+scaleY*.30,z);s.scale.set(scaleX,scaleY,scaleZ)}
 const clouds=[];
-for(let i=0;i<6;i++){const c=add(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:0xe0e3da,transparent:true,opacity:.055,roughness:1,depthWrite:false}),scene,false);c.position.set(-28+i*10,9+Math.sin(i)*3,-20-i*3);c.userData.base=c.position.clone();c.scale.set(13,2.3,5);clouds.push(c)}
+for(let i=0;i<6;i++){const c=add(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:0xe0e3da,transparent:true,opacity:.035,roughness:1,depthWrite:false}),scene,false);c.position.set(-28+i*10,9+Math.sin(i)*3,-20-i*3);c.userData.base=c.position.clone();c.scale.set(13,2.3,5);clouds.push(c)}
 
 // V40 forest ecosystem: an instanced upper-canopy belt adds depth without
 // multiplying hundreds of independent draw calls on mobile devices.
@@ -896,7 +976,7 @@ for(let side of [-1,1]){
 // Layered cloud puffs create a softer valley atmosphere while remaining subtle.
 for(let i=0;i<3;i++){
  const cloudGroup=new THREE.Group();scene.add(cloudGroup);
- const puffMat=new THREE.MeshStandardMaterial({color:0xe4e5df,transparent:true,opacity:.045,roughness:1,depthWrite:false});
+ const puffMat=new THREE.MeshStandardMaterial({color:0xe4e5df,transparent:true,opacity:.025,roughness:1,depthWrite:false});
  for(let j=0;j<4;j++){
   const puff=add(new THREE.SphereGeometry(1,12,8),puffMat,cloudGroup,false);
   puff.position.set((j-1.5)*3.4,Math.sin(j*1.7)*.55,(j%2)*1.5);
@@ -1016,7 +1096,7 @@ for(let i=0;i<24;i++){
 }
 
 // A thin high-valley haze layer gives the distant ridge more depth without obscuring the temple.
-const hazeMat=new THREE.MeshBasicMaterial({color:0xe2e2d7,transparent:true,opacity:.035,depthWrite:false,side:THREE.DoubleSide});
+const hazeMat=new THREE.MeshBasicMaterial({color:0xe2e2d7,transparent:true,opacity:.022,depthWrite:false,side:THREE.DoubleSide});
 const hazeBands=[];
 for(let i=0;i<3;i++){
  const haze=add(new THREE.PlaneGeometry(145,12+i*3),hazeMat,scene,false);
@@ -1036,7 +1116,7 @@ prayerFlags([-14,8.5,12.2],[-8.2,11.6,9.9],18);
 prayerFlags([-8.2,11.6,9.9],[-4.4,14.3,8.8],14);
 prayerFlags([-17,5.1,12.4],[-12,8.3,10.9],15);
 
-// V161 sequence: assemble the supporting site, raise the eight buildings in order,
+// V162 sequence: assemble the supporting site, raise the eight buildings in order,
 // then grow individual tree trunks and canopy tiers before the distant instanced forest.
 // The original building plan and cliff-side support network remain intact.
 const assemblyRoots=[...complex.children.filter(o=>!buildingRoots.includes(o)),geologyDetails];
@@ -1052,7 +1132,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V161.0 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V162.0 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1079,12 +1159,12 @@ function updateSequence(now){
 }
 document.getElementById('build').addEventListener('click',()=>startSequence('build'));document.getElementById('grow').addEventListener('click',()=>startSequence('grow'));document.getElementById('fullSequence').addEventListener('click',()=>startSequence('full'));document.getElementById('showAll').addEventListener('click',showCompleteScene);
 
-// V161 — clearer long-distance visibility. Original monastery plan, scene controls,
+// V162 — architectural character, distance clarity and atmosphere refinement. Original monastery plan, scene controls,
 // camera presets, cliff construction and WebGL recovery remain intact.
 // Terrain grounding uses terrainHeight(); V150 rebuilds the principal hall massing and adds visible masonry supports while preserving the established plan coordinates.
 // V40 — final camera composition and stability consolidation. Preserve the existing camera interaction model.
 // Camera transitions are cancellable: direct user orbit/zoom input takes control immediately.
-const views={overview:{p:[31,29,58],t:[0,13.5,3]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[1,17,42],t:[0,14,6]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[42,33,70],t:[0,9,-12]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-42,35,72],t:[0,12,-4]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[27,31,54],t:[0,16.5,8]}};
+const views={overview:{p:[27,25,49],t:[0,14.2,7]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[1,17,42],t:[0,14,6]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[42,33,70],t:[0,9,-12]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-42,35,72],t:[0,12,-4]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[27,31,54],t:[0,16.5,8]}};
 let move=null;
 function setView(name){const v=views[name];if(!v)return;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));if(viewSelect)viewSelect.value=name;controls.enabled=false;move={start:performance.now(),duration:1150,fromP:camera.position.clone(),toP:new THREE.Vector3(...v.p),fromT:controls.target.clone(),toT:new THREE.Vector3(...v.t)}}
 function cancelCameraMove(){if(move){move=null;controls.enabled=true;controls.update()}}
@@ -1101,7 +1181,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V160.0 · REFERENCE-LED RECONSTRUCTION'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V162.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
