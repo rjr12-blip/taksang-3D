@@ -707,8 +707,8 @@ buildingRoots.forEach((root,i)=>{
    const tip=box(root,.22,.10,.18,roofTrim,sx*(bw*.66),eaveY+.07,sz*(bd*.66));
    tip.rotation.z=-sx*.12;
   }
-  // Exposed rafter ends under the long eaves.
-  for(let j=0;j<5;j++){
+  // Exposed rafter ends under both long eaves.
+  for(const sz of [-1,1])for(let j=0;j<5;j++){
    const x=(j-2)*bw*.22;
    const rafter=box(root,.10,.24,.16,wood2,x,eaveY-.17,sz*(bd*.56));
    rafter.rotation.z=(j%2?-.10:.10);
