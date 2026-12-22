@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
-<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 180 replaces generic wall blocks with distinct Bhutanese architectural footprints and stepped monastery massing.">
-<title>Paro Taktsang — Cliffside Reconstruction v180.0</title>
+<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 182 restores the detailed Bhutanese building system and corrects the eight-building cliffside composition and terrace seating.">
+<title>Paro Taktsang — Architectural Placement Study v182.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 180.0 · Structural monastery architecture, cliff integration and distinct building silhouettes.</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 182.0 · Restored Bhutanese architecture with corrected building hierarchy, placement and cliffside terraces.</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V180.0 · ARCHITECTURE & DISTANCE REFINEMENT</div>
+<div id="status" aria-live="polite">V182.0 · ARCHITECTURE & DISTANCE REFINEMENT</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V180.0 · STRUCTURAL ARCHITECTURE MILESTONE';
+status.textContent='V182.0 · STRUCTURAL ARCHITECTURE MILESTONE';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -197,7 +197,9 @@ function cliffSurface(){
   cap.scale.set(s*1.35,s*.58,s*.72);cap.rotation.set(seeded(k+3350)*.22,seeded(k+3400),seeded(k+3450)*.18);
  }
  for(let k=0;k<58;k++){let u=.02+k*.029,x=-18+u*36,v=.24+seeded(k+10)*.53,y=29*(1-v)-2.2*v,z=5+Math.sin(u*11)*.5;let rib=add(new THREE.DodecahedronGeometry(1,1),rock[k%rock.length],group);rib.position.set(x,y,z);rib.scale.set(.35+seeded(k+20)*.5,1.2+seeded(k+30)*2.8,.42);rib.rotation.z=(seeded(k+40)-.5)*.2}
- const shelves=[[-4.1,16.4,8.0,6.2,4.5],[-.3,17.2,8.2,6.5,4.8],[3.7,16.0,8.0,5.5,4.5],[5.7,13.3,7.8,4.7,4.0],[-5.2,12.6,7.9,5.2,4.0],[-1.6,12.8,7.5,5.6,4.2],[2.2,11.6,7.1,4.8,4.0]];
+ // V182: terrace slabs are lowered so their finished cap sits just beneath
+ // each building's plinth instead of burying the lower storey in the rock shelf.
+ const shelves=[[-4.35,13.75,8.35,4.8,3.8],[-.35,13.55,8.62,7.0,5.1],[4.05,14.85,7.98,5.0,4.0],[5.45,11.95,7.82,4.7,3.8],[-5.20,10.95,8.02,4.4,3.6],[-1.65,11.28,7.58,5.8,4.3],[2.25,10.05,7.22,4.4,3.6],[4.95,7.95,6.78,4.2,3.4]];
  shelves.forEach((d,i)=>{let [x,y,z,w,dep]=d;const sh=new THREE.Shape(),pts=[];for(let q=0;q<13;q++){let a=q/13*Math.PI*2,r=.76+seeded(i*20+q)*.3;pts.push([Math.cos(a)*w*.5*r,Math.sin(a)*dep*.5*r])}sh.moveTo(...pts[0]);pts.slice(1).forEach(p=>sh.lineTo(...p));sh.closePath();let eg=new THREE.ExtrudeGeometry(sh,{depth:1.65,bevelEnabled:true,bevelSegments:2,bevelSize:.28,bevelThickness:.25});let m=add(eg,rock[(i+1)%rock.length],group);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);let cap=add(new THREE.ShapeGeometry(sh,2),grass,group,false);cap.rotation.x=-Math.PI/2;cap.position.set(x,y+1.38,z)});
  for(let k=0;k<58;k++){const v0=.16+seeded(k+610)*.68,u0=.025+seeded(k+630)*.91,len=.045+seeded(k+650)*.16;const pts=[];for(let q=0;q<5;q++){const t=q/4,u=Math.min(.97,u0+len*t),v=Math.max(.12,Math.min(.91,v0+Math.sin(t*Math.PI*1.7+k)*.012));const p0=point(u,v);pts.push(new THREE.Vector3(p0[0],p0[1],p0[2]+.10))}const curve=new THREE.CatmullRomCurve3(pts);add(new THREE.TubeGeometry(curve,10,.026+seeded(k+670)*.018,4,false),rock[(k+3)%rock.length],group,false)}
  for(let k=0;k<72;k++){const u=.035+seeded(k+700)*.93,v=.22+seeded(k+730)*.64,p0=point(u,v);const plate=add(new THREE.DodecahedronGeometry(1,1),rock[(k+2)%rock.length],group,false);plate.position.set(p0[0],p0[1],p0[2]+.10);const s=.28+seeded(k+760)*.48;plate.scale.set(s*.95,s*1.15,.20+seeded(k+790)*.22);plate.rotation.set(seeded(k+810)*.5,seeded(k+830)*.8,(seeded(k+850)-.5)*.6)}
@@ -472,7 +474,10 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
  return root;
 }
 const complex=new THREE.Group();scene.add(complex);
-const plan=[[-4.15,16.25,8.15,.94,-.10,1],[-.35,17.05,8.55,1.34,.02,0],[3.65,15.95,8.20,.98,.10,1],[5.65,13.25,8.00,.82,.18,2],[-5.25,12.55,8.05,.86,-.16,1],[-1.65,12.75,7.65,1.04,-.04,2],[2.15,11.55,7.25,.84,.10,1],[4.55,9.45,6.75,.76,-.20,2]];
+// V182 architectural layout: one dominant central sanctuary, an upper-right shrine,
+// flanking chapels, and smaller lower wings stepping down the exposed cliff.
+// Coordinates are deliberate site positions, not a uniform row of building blocks.
+const plan=[[-4.35,15.25,8.35,.86,-.10,1],[-.35,15.05,8.62,1.34,.02,0],[4.05,16.35,7.98,1.02,.12,1],[5.45,13.45,7.82,.86,.18,2],[-5.20,12.45,8.02,.80,-.16,1],[-1.65,12.78,7.58,1.02,-.04,2],[2.25,11.55,7.22,.82,.10,1],[4.95,9.45,6.78,.74,-.20,2]];
 
 const buildingRoots=plan.map(p=>building(complex,...p));
 // V40 architectural identity pass. These additions are local to each original
@@ -1220,7 +1225,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V180.0 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V182.0 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1252,7 +1257,7 @@ document.getElementById('build').addEventListener('click',()=>startSequence('bui
 // Terrain grounding uses terrainHeight(); V150 rebuilds the principal hall massing and adds visible masonry supports while preserving the established plan coordinates.
 // V40 — final camera composition and stability consolidation. Preserve the existing camera interaction model.
 // Camera transitions are cancellable: direct user orbit/zoom input takes control immediately.
-const views={overview:{p:[27,25,49],t:[0,14.2,7]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[1,17,42],t:[0,14,6]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[42,33,70],t:[0,9,-12]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-42,35,72],t:[0,12,-4]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[27,31,54],t:[0,16.5,8]}};
+const views={overview:{p:[29,25,52],t:[0,14.1,7.8]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[1,17,42],t:[0,14,6]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[42,33,70],t:[0,9,-12]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-42,35,72],t:[0,12,-4]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[27,31,54],t:[0,16.5,8]}};
 let move=null;
 function setView(name){const v=views[name];if(!v)return;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));if(viewSelect)viewSelect.value=name;controls.enabled=false;move={start:performance.now(),duration:1150,fromP:camera.position.clone(),toP:new THREE.Vector3(...v.p),fromT:controls.target.clone(),toT:new THREE.Vector3(...v.t)}}
 function cancelCameraMove(){if(move){move=null;controls.enabled=true;controls.update()}}
@@ -1269,7 +1274,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V180.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V182.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
