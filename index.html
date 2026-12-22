@@ -743,6 +743,7 @@ buildingRoots.forEach((root,i)=>{
 });
 
 // V170 — structural architecture milestone.
+const v170RoofMat=new THREE.MeshStandardMaterial({color:0x713e32,roughness:.84,side:THREE.DoubleSide});
 // This pass changes the silhouette and the way each building meets its ledge;
 // it is deliberately not another surface-decoration pass.
 buildingRoots.forEach((root,i)=>{
@@ -773,7 +774,7 @@ buildingRoots.forEach((root,i)=>{
   const hw=tw*.62,hd=td*.62,ry=towerTop+.13,rise=.54;
   const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute([-hw,ry,-hd,hw,ry,-hd,hw,ry,hd,-hw,ry,hd,0,ry+rise,0],3));
-  g.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);g.computeVertexNormals();add(g,roof,root);
+  g.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);g.computeVertexNormals();add(g,v170RoofMat,root);
   cylinder(root,.045,.018,.22,gold,0,ry+rise+.10,0,7);
  }else if(type===2){
   // Veranda wings receive a projecting, open-sided timber porch roof.
