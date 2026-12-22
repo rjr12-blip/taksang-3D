@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
-<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 184 removes isolated support piers and integrates the monastery into a continuous cliff ledge.">
-<title>Paro Taktsang — Architectural Placement Study v184.0</title>
+<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 185 separates the monastery into individually perched buildings and irregular cliff ledges.">
+<title>Paro Taktsang — Architectural Composition Study v185.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 184.0 · Integrated cliff ledge and simplified building supports.</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 185.0 · Independent building volumes, staggered elevations and separate cliff ledges.</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V183.0 · TERRACE ALIGNMENT & CLIFF SILHOUETTE</div>
+<div id="status" aria-live="polite">V185.0 · SEPARATE BUILDING COMPOSITION</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V183.0 · STRUCTURAL ARCHITECTURE MILESTONE';
+status.textContent='V185.0 · DISTINCT BUILDING COMPOSITION';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -198,14 +198,19 @@ function cliffSurface(){
  }
  // V182: terrace slabs are lowered so their finished cap sits just beneath
  // each building's plinth instead of burying the lower storey in the rock shelf.
- const shelves=[[-5.50,15.25,8.35,4.6,3.5],[-.50,14.45,8.62,6.8,4.8],[6.00,16.65,7.98,4.8,3.8],[7.40,13.05,7.82,4.6,3.6],[-7.00,12.05,8.02,4.2,3.4],[-1.90,11.90,7.58,5.2,4.0],[3.40,10.95,7.22,4.2,3.4],[7.80,8.90,6.78,4.0,3.2]];
- // V184: one broad, fractured parent ledge joins the smaller terraces to the cliff.
-  const spineShape=new THREE.Shape();
-  [[-12.2,-4.0],[-10.8,-3.2],[-8.1,-3.5],[-5.4,-2.8],[-2.2,-3.4],[1.1,-2.9],[4.0,-3.6],[7.0,-3.0],[9.8,-3.8],[11.8,-4.7],[11.1,-8.1],[9.2,-10.8],[6.0,-11.8],[2.8,-11.1],[-.5,-12.0],[-4.0,-11.3],[-7.3,-11.8],[-10.4,-10.5],[-12.0,-7.8]].forEach((p,i)=>i?spineShape.lineTo(p[0],p[1]):spineShape.moveTo(p[0],p[1]));
-  spineShape.closePath();
-  const spineGeo=new THREE.ExtrudeGeometry(spineShape,{depth:1.05,bevelEnabled:true,bevelSegments:3,bevelSize:.24,bevelThickness:.18});
-  const spine=add(spineGeo,rock[1],group);spine.rotation.x=-Math.PI/2;spine.position.set(0,5.7,0);
-  const spineCap=add(new THREE.ShapeGeometry(spineShape,3),rock[2],group,false);spineCap.rotation.x=-Math.PI/2;spineCap.position.set(0,6.78,0);
+ const shelves=[
+ // Separate irregular ledges; each shelf belongs to one building footprint.
+ [-7.80,17.15,6.20,3.8,3.1],
+ [-1.10,14.75,8.80,6.4,5.1],
+ [6.50,18.05,5.60,4.2,3.4],
+ [9.00,13.55,8.00,5.2,3.9],
+ [-10.00,12.95,9.00,3.5,2.9],
+ [-4.80,10.35,5.40,5.4,4.0],
+ [3.40,11.45,6.50,3.7,3.0],
+ [9.50,9.25,10.20,4.2,3.1]
+];
+ // V185: no shared platform. The monastery is carried by separate ledges
+ // whose spacing and elevation follow the individual building footprints.
   shelves.forEach((d,i)=>{let [x,y,z,w,dep]=d;const sh=new THREE.Shape(),pts=[];for(let q=0;q<13;q++){let a=q/13*Math.PI*2,r=.76+seeded(i*20+q)*.3;pts.push([Math.cos(a)*w*.5*r,Math.sin(a)*dep*.5*r])}sh.moveTo(...pts[0]);pts.slice(1).forEach(p=>sh.lineTo(...p));sh.closePath();let eg=new THREE.ExtrudeGeometry(sh,{depth:.55,bevelEnabled:true,bevelSegments:2,bevelSize:.16,bevelThickness:.12});let m=add(eg,rock[(i+1)%rock.length],group);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);let cap=add(new THREE.ShapeGeometry(sh,2),grass,group,false);cap.rotation.x=-Math.PI/2;cap.position.set(x,y+.42,z)});
  for(let k=0;k<58;k++){const v0=.16+seeded(k+610)*.68,u0=.025+seeded(k+630)*.91,len=.045+seeded(k+650)*.16;const pts=[];for(let q=0;q<5;q++){const t=q/4,u=Math.min(.97,u0+len*t),v=Math.max(.12,Math.min(.91,v0+Math.sin(t*Math.PI*1.7+k)*.012));const p0=point(u,v);pts.push(new THREE.Vector3(p0[0],p0[1],p0[2]+.10))}const curve=new THREE.CatmullRomCurve3(pts);add(new THREE.TubeGeometry(curve,10,.026+seeded(k+670)*.018,4,false),rock[(k+3)%rock.length],group,false)}
  for(let k=0;k<72;k++){const u=.035+seeded(k+700)*.93,v=.22+seeded(k+730)*.64,p0=point(u,v);const plate=add(new THREE.DodecahedronGeometry(1,1),rock[(k+2)%rock.length],group,false);plate.position.set(p0[0],p0[1],p0[2]+.10);const s=.28+seeded(k+760)*.48;plate.scale.set(s*.95,s*1.15,.20+seeded(k+790)*.22);plate.rotation.set(seeded(k+810)*.5,seeded(k+830)*.8,(seeded(k+850)-.5)*.6)}
@@ -482,7 +487,24 @@ const complex=new THREE.Group();scene.add(complex);
 // V182 architectural layout: one dominant central sanctuary, an upper-right shrine,
 // flanking chapels, and smaller lower wings stepping down the exposed cliff.
 // Coordinates are deliberate site positions, not a uniform row of building blocks.
-const plan=[[-5.50,15.70,8.35,.88,-.12,1],[-.50,14.90,8.62,1.42,.02,0],[6.00,17.10,7.98,1.04,.12,1],[7.40,13.50,7.82,.88,.18,2],[-7.00,12.50,8.02,.80,-.16,1],[-1.90,12.35,7.58,1.02,-.04,2],[3.40,11.40,7.22,.84,.10,1],[7.80,9.35,6.78,.74,-.20,2]];
+const plan=[
+ // Upper west shrine: independently perched, rotated toward the central court.
+ [-7.80,17.60,6.20,.82,-.20,1],
+ // Principal sanctuary: dominant, but not a continuous spine for the other buildings.
+ [-1.10,15.20,8.80,1.28,-.03,0],
+ // Upper east temple: set back and raised, with its own roof silhouette.
+ [6.50,18.50,5.60,.92,.18,1],
+ // East middle temple: lower and forward, separated from the upper shrine.
+ [9.00,14.00,8.00,.92,.26,2],
+ // West middle chapel: offset in depth rather than aligned on the same facade.
+ [-10.00,13.40,9.00,.76,-.28,1],
+ // Lower west temple: a distinct lower tier.
+ [-4.80,10.80,5.40,.95,-.14,2],
+ // Lower east shrine: separated by an open court and a change in elevation.
+ [3.40,11.90,6.50,.80,.15,1],
+ // Far lower-east building: partly tucked around the rock shoulder.
+ [9.50,9.70,10.20,.72,.28,2]
+];
 
 const buildingRoots=plan.map(p=>building(complex,...p));
 // V40 architectural identity pass. These additions are local to each original
@@ -1208,7 +1230,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V182.0 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V185.0 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1257,7 +1279,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V183.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V185.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
