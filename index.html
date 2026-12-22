@@ -196,7 +196,7 @@ function cliffSurface(){
   cap.position.set(p0[0],p0[1]+.28,p0[2]+(seeded(k+3300)-.5)*1.35);
   cap.scale.set(s*1.35,s*.58,s*.72);cap.rotation.set(seeded(k+3350)*.22,seeded(k+3400),seeded(k+3450)*.18);
  }
- for(let k=0;k<58;k++){let u=.02+k*.029,x=-18+u*36,v=.24+seeded(k+10)*.53,y=29*(1-v)-2.2*v,z=5+Math.sin(u*11)*.5;let rib=add(new THREE.DodecahedronGeometry(1,1),rock[k%rock.length],group);rib.position.set(x,y,z);rib.scale.set(.35+seeded(k+20)*.5,1.2+seeded(k+30)*2.8,.42);rib.rotation.z=(seeded(k+40)-.5)*.2}
+ for(let k=0;k<58;k++){let u=.02+k*.029,x=-18+u*36,v=.24+seeded(k+10)*.53,y=29*(1-v)-2.2*v,z=5+Math.sin(u*11)*.5;let rib=add(new THREE.DodecahedronGeometry(1,1),rock[k%rock.length],group);rib.position.set(x,y,z);rib.scale.set(.28+seeded(k+20)*.28,.45+seeded(k+30)*1.0,.24);rib.rotation.z=(seeded(k+40)-.5)*.2}
  // V182: terrace slabs are lowered so their finished cap sits just beneath
  // each building's plinth instead of burying the lower storey in the rock shelf.
  const shelves=[[-5.50,15.25,8.35,4.6,3.5],[-.50,14.45,8.62,6.8,4.8],[6.00,16.65,7.98,4.8,3.8],[7.40,13.05,7.82,4.6,3.6],[-7.00,12.05,8.02,4.2,3.4],[-1.90,11.90,7.58,5.2,4.0],[3.40,10.95,7.22,4.2,3.4],[7.80,8.90,6.78,4.0,3.2]];
@@ -1265,7 +1265,7 @@ document.getElementById('build').addEventListener('click',()=>startSequence('bui
 // Terrain grounding uses terrainHeight(); V150 rebuilds the principal hall massing and adds visible masonry supports while preserving the established plan coordinates.
 // V40 — final camera composition and stability consolidation. Preserve the existing camera interaction model.
 // Camera transitions are cancellable: direct user orbit/zoom input takes control immediately.
-const views={overview:{p:[19,23,48],t:[0,14.0,5.9]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[1,17,42],t:[0,14,6]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[42,33,70],t:[0,9,-12]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-42,35,72],t:[0,12,-4]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[27,31,54],t:[0,16.5,8]}};
+const views={overview:{p:[22,25,57],t:[0,14.0,5.9]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[1,17,42],t:[0,14,6]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[42,33,70],t:[0,9,-12]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-42,35,72],t:[0,12,-4]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[27,31,54],t:[0,16.5,8]}};
 let move=null;
 function setView(name){const v=views[name];if(!v)return;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));if(viewSelect)viewSelect.value=name;controls.enabled=false;move={start:performance.now(),duration:1150,fromP:camera.position.clone(),toP:new THREE.Vector3(...v.p),fromT:controls.target.clone(),toT:new THREE.Vector3(...v.t)}}
 function cancelCameraMove(){if(move){move=null;controls.enabled=true;controls.update()}}
