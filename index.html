@@ -199,7 +199,7 @@ function cliffSurface(){
  for(let k=0;k<58;k++){let u=.02+k*.029,x=-18+u*36,v=.24+seeded(k+10)*.53,y=29*(1-v)-2.2*v,z=5+Math.sin(u*11)*.5;let rib=add(new THREE.DodecahedronGeometry(1,1),rock[k%rock.length],group);rib.position.set(x,y,z);rib.scale.set(.35+seeded(k+20)*.5,1.2+seeded(k+30)*2.8,.42);rib.rotation.z=(seeded(k+40)-.5)*.2}
  // V182: terrace slabs are lowered so their finished cap sits just beneath
  // each building's plinth instead of burying the lower storey in the rock shelf.
- const shelves=[[-4.35,14.80,8.35,4.8,3.8],[-.35,14.60,8.62,7.0,5.1],[4.05,15.90,7.98,5.0,4.0],[5.45,13.00,7.82,4.7,3.8],[-5.20,12.00,8.02,4.4,3.6],[-1.65,12.33,7.58,5.8,4.3],[2.25,11.10,7.22,4.4,3.6],[4.95,9.00,6.78,4.2,3.4]];
+ const shelves=[[-5.50,15.25,8.35,4.6,3.5],[-.50,14.45,8.62,6.8,4.8],[6.00,16.65,7.98,4.8,3.8],[7.40,13.05,7.82,4.6,3.6],[-7.00,12.05,8.02,4.2,3.4],[-1.90,11.90,7.58,5.2,4.0],[3.40,10.95,7.22,4.2,3.4],[7.80,8.90,6.78,4.0,3.2]];
  shelves.forEach((d,i)=>{let [x,y,z,w,dep]=d;const sh=new THREE.Shape(),pts=[];for(let q=0;q<13;q++){let a=q/13*Math.PI*2,r=.76+seeded(i*20+q)*.3;pts.push([Math.cos(a)*w*.5*r,Math.sin(a)*dep*.5*r])}sh.moveTo(...pts[0]);pts.slice(1).forEach(p=>sh.lineTo(...p));sh.closePath();let eg=new THREE.ExtrudeGeometry(sh,{depth:.55,bevelEnabled:true,bevelSegments:2,bevelSize:.16,bevelThickness:.12});let m=add(eg,rock[(i+1)%rock.length],group);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);let cap=add(new THREE.ShapeGeometry(sh,2),grass,group,false);cap.rotation.x=-Math.PI/2;cap.position.set(x,y+.42,z)});
  for(let k=0;k<58;k++){const v0=.16+seeded(k+610)*.68,u0=.025+seeded(k+630)*.91,len=.045+seeded(k+650)*.16;const pts=[];for(let q=0;q<5;q++){const t=q/4,u=Math.min(.97,u0+len*t),v=Math.max(.12,Math.min(.91,v0+Math.sin(t*Math.PI*1.7+k)*.012));const p0=point(u,v);pts.push(new THREE.Vector3(p0[0],p0[1],p0[2]+.10))}const curve=new THREE.CatmullRomCurve3(pts);add(new THREE.TubeGeometry(curve,10,.026+seeded(k+670)*.018,4,false),rock[(k+3)%rock.length],group,false)}
  for(let k=0;k<72;k++){const u=.035+seeded(k+700)*.93,v=.22+seeded(k+730)*.64,p0=point(u,v);const plate=add(new THREE.DodecahedronGeometry(1,1),rock[(k+2)%rock.length],group,false);plate.position.set(p0[0],p0[1],p0[2]+.10);const s=.28+seeded(k+760)*.48;plate.scale.set(s*.95,s*1.15,.20+seeded(k+790)*.22);plate.rotation.set(seeded(k+810)*.5,seeded(k+830)*.8,(seeded(k+850)-.5)*.6)}
@@ -477,7 +477,7 @@ const complex=new THREE.Group();scene.add(complex);
 // V182 architectural layout: one dominant central sanctuary, an upper-right shrine,
 // flanking chapels, and smaller lower wings stepping down the exposed cliff.
 // Coordinates are deliberate site positions, not a uniform row of building blocks.
-const plan=[[-4.35,15.25,8.35,.86,-.10,1],[-.35,15.05,8.62,1.34,.02,0],[4.05,16.35,7.98,1.02,.12,1],[5.45,13.45,7.82,.86,.18,2],[-5.20,12.45,8.02,.80,-.16,1],[-1.65,12.78,7.58,1.02,-.04,2],[2.25,11.55,7.22,.82,.10,1],[4.95,9.45,6.78,.74,-.20,2]];
+const plan=[[-5.50,15.70,8.35,.88,-.12,1],[-.50,14.90,8.62,1.42,.02,0],[6.00,17.10,7.98,1.04,.12,1],[7.40,13.50,7.82,.88,.18,2],[-7.00,12.50,8.02,.80,-.16,1],[-1.90,12.35,7.58,1.02,-.04,2],[3.40,11.40,7.22,.84,.10,1],[7.80,9.35,6.78,.74,-.20,2]];
 
 const buildingRoots=plan.map(p=>building(complex,...p));
 // V40 architectural identity pass. These additions are local to each original
@@ -1108,12 +1108,15 @@ for(let i=0;i<18;i++){
 // New elements follow the established shelf elevations and remain behind the
 // monastery footprint; they do not move or resize any of the eight buildings.
 const structuralLayer=new THREE.Group();geologyDetails.add(structuralLayer);
+// Long artificial ribs were visually reading as freestanding stilts. Keep their
+// source geometry preserved, but let the cliff and local plinths carry the complex.
+const loadBearingRibs=new THREE.Group();structuralLayer.add(loadBearingRibs);
 // V182 placement correction: seat the complete monastery and its linked support
 // network closer into the cliff face, rather than leaving it cantilevered in open air.
 complex.position.z=-2.15;
 structuralLayer.position.z=-2.15;
 const structuralStone=[rock[0],rock[1],rock[3],rock[4],rock[5]];
-function stoneLink(a,b,rA,rB,material,parent=structuralLayer){
+function stoneLink(a,b,rA,rB,material,parent=loadBearingRibs){
  const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(B,A);
  const mesh=add(new THREE.CylinderGeometry(rB,rA,delta.length(),7,1),material,parent);
  mesh.position.copy(A).add(B).multiplyScalar(.5);
@@ -1134,7 +1137,7 @@ rockRibs.forEach((v,i)=>{
  const [a,b,r0,r1]=v;
  stoneLink(a,b,r0,r1,structuralStone[i%structuralStone.length]);
  for(const [p,scale] of [[a,1.0],[b,.88]]){
-  const collar=add(new THREE.DodecahedronGeometry(1,1),structuralStone[(i+2)%structuralStone.length],structuralLayer);
+  const collar=add(new THREE.DodecahedronGeometry(1,1),structuralStone[(i+2)%structuralStone.length],loadBearingRibs);
   collar.position.set(...p);collar.scale.set(r1*1.15,r1*.78,r1*1.05);
  }
 });
@@ -1144,9 +1147,9 @@ rockRibs.forEach((v,i)=>{
  [2.0,5.4,8.15,1.8],[5.9,5.0,7.85,1.8]
 ].forEach((v,i)=>{
  const [x,y,z,w]=v;
- const tie=box(structuralLayer,w,.42,.58,structuralStone[(i+1)%structuralStone.length],x,y,z);
+ const tie=box(loadBearingRibs,w,.42,.58,structuralStone[(i+1)%structuralStone.length],x,y,z);
  tie.rotation.z=(i%2?-.07:.05);
- const cap=box(structuralLayer,w+.08,.10,.64,wall2,x,y+.25,z);
+ const cap=box(loadBearingRibs,w+.08,.10,.64,wall2,x,y+.25,z);
  cap.rotation.z=tie.rotation.z;
 });
 // Buttress piers interrupt the long retaining runs at structural intervals.
@@ -1157,13 +1160,14 @@ const pierSites=[
  [4.1,8.5,8.65,.78,1.40],[6.8,7.9,8.35,.68,1.15]
 ];
 pierSites.forEach((v,i)=>{
- const [x,y,z,w,h]=v,group=new THREE.Group();structuralLayer.add(group);
+ const [x,y,z,w,h]=v,group=new THREE.Group();loadBearingRibs.add(group);
  const foot=box(group,w,h*.24,w*.82,structuralStone[i%structuralStone.length],0,h*.12,0);
  const shaft=box(group,w*.76,h*.62,w*.68,structuralStone[(i+1)%structuralStone.length],0,h*.55,0);
  shaft.rotation.z=(i%2?-.025:.025);
  box(group,w*1.08,.16,w*.92,wall2,0,h+.08,0);
  group.position.set(x,y-h*.42,z);
 });
+loadBearingRibs.visible=false;
 // Drainage is represented as shallow, dark stone channels with intermittent
 // cover slabs. They run beside—not through—the main pedestrian stair.
 const drainMat=mat(0x343a35,.96);
@@ -1261,7 +1265,7 @@ document.getElementById('build').addEventListener('click',()=>startSequence('bui
 // Terrain grounding uses terrainHeight(); V150 rebuilds the principal hall massing and adds visible masonry supports while preserving the established plan coordinates.
 // V40 — final camera composition and stability consolidation. Preserve the existing camera interaction model.
 // Camera transitions are cancellable: direct user orbit/zoom input takes control immediately.
-const views={overview:{p:[29,25,50],t:[0,14.1,5.9]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[1,17,42],t:[0,14,6]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[42,33,70],t:[0,9,-12]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-42,35,72],t:[0,12,-4]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[27,31,54],t:[0,16.5,8]}};
+const views={overview:{p:[19,23,48],t:[0,14.0,5.9]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[1,17,42],t:[0,14,6]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[42,33,70],t:[0,9,-12]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-42,35,72],t:[0,12,-4]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[27,31,54],t:[0,16.5,8]}};
 let move=null;
 function setView(name){const v=views[name];if(!v)return;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));if(viewSelect)viewSelect.value=name;controls.enabled=false;move={start:performance.now(),duration:1150,fromP:camera.position.clone(),toP:new THREE.Vector3(...v.p),fromT:controls.target.clone(),toT:new THREE.Vector3(...v.t)}}
 function cancelCameraMove(){if(move){move=null;controls.enabled=true;controls.update()}}
