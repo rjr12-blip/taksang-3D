@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
-<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 162 refines the Taktsang monastery architecture, distant legibility and natural Himalayan atmosphere.">
-<title>Paro Taktsang — Cliffside Reconstruction v162.0</title>
+<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 170 advances the monastery building silhouettes, stepped cliff supports and connected architectural terraces.">
+<title>Paro Taktsang — Cliffside Reconstruction v170.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 162.0 · Refined Bhutanese architecture and clearer distant composition.</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 170.0 · Structural monastery architecture, cliff integration and distinct building silhouettes.</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V162.0 · ARCHITECTURE & DISTANCE REFINEMENT</div>
+<div id="status" aria-live="polite">V170.0 · ARCHITECTURE & DISTANCE REFINEMENT</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V162.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT';
+status.textContent='V170.0 · STRUCTURAL ARCHITECTURE MILESTONE';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -664,7 +664,7 @@ buildingRoots.forEach((root,i)=>{
  }
 });
 
-// V162 — reference-led Bhutanese architectural character pass.
+// V170 — reference-led Bhutanese architectural character pass.
 // The existing seven/eight-building cliffside composition is retained. This pass
 // sharpens the real architectural cues visible in Taktsang references: deep timber
 // eaves, layered roof edges, carved window joinery, limewashed wall panels and
@@ -742,7 +742,80 @@ buildingRoots.forEach((root,i)=>{
  }
 });
 
-// V162 visibility and material balance: preserve the mountain atmosphere while
+// V170 — structural architecture milestone.
+// This pass changes the silhouette and the way each building meets its ledge;
+// it is deliberately not another surface-decoration pass.
+buildingRoots.forEach((root,i)=>{
+ const type=plan[i][5],bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;
+ const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
+ const bodyH=type===0?4.15:type===1?2.42:2.58,baseY=.62;
+ // A broad, stepped stone seat makes the walls visibly bear on the cliff ledge.
+ box(root,bw*1.12,.24,bd*1.12,rock[2],0,-.08,0);
+ box(root,bw*1.04,.13,bd*1.04,rock[4],0,.075,0);
+ // Paired sloping stone piers descend from the terrace edge.
+ for(const side of [-1,1]){
+  const pier=box(root,.46,1.18,.62,rock[(i+side+8)%rock.length],side*bw*.37,-.67,bd*.18);
+  pier.rotation.z=-side*.13;
+  box(root,.62,.18,.78,rock[(i+side+3+rock.length)%rock.length],side*bw*.37,-1.30,bd*.18);
+ }
+ if(type===1){
+  // Chapels gain a compact upper shrine lantern and a second roof tier.
+  const tw=w*.43,td=d*.48,towerBottom=baseY+bodyH+.70,towerH=.64,towerTop=towerBottom+towerH;
+  box(root,tw,towerH,td,wall,0,towerBottom+towerH/2,0);
+  for(const sx of [-1,1])for(const sz of [-1,1])
+   box(root,.09,towerH+.06,.09,wood2,sx*tw*.47,towerBottom+towerH/2,sz*td*.47);
+  for(const side of [-1,1]){
+   box(root,tw*.34,towerH*.42,.045,wood,0,towerBottom+towerH*.56,side*(td*.5+.025));
+   box(root,.035,towerH*.32,.05,roofTrim,0,towerBottom+towerH*.56,side*(td*.5+.055));
+   box(root,tw+.20,.10,.14,wood2,0,towerTop,side*(td*.5+.015));
+  }
+  box(root,tw+.16,.09,td+.16,roofDark,0,towerTop+.06,0);
+  const hw=tw*.62,hd=td*.62,ry=towerTop+.13,rise=.54;
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute([-hw,ry,-hd,hw,ry,-hd,hw,ry,hd,-hw,ry,hd,0,ry+rise,0],3));
+  g.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);g.computeVertexNormals();add(g,roof,root);
+  cylinder(root,.045,.018,.22,gold,0,ry+rise+.10,0,7);
+ }else if(type===2){
+  // Veranda wings receive a projecting, open-sided timber porch roof.
+  const cw=w*.94,backZ=d*.5+.02,frontZ=d*.5+1.02,eaveY=baseY+2.02,ridgeY=eaveY+.34,midZ=(backZ+frontZ)/2;
+  for(const sx of [-1,1]){
+   box(root,.13,1.48,.13,wood2,sx*cw*.43,baseY+.98,frontZ-.04);
+   box(root,.18,.10,.18,roofTrim,sx*cw*.43,baseY+1.75,frontZ-.04);
+   const brace=box(root,.11,.54,.12,wood,sx*cw*.39,baseY+1.72,frontZ-.24);
+   brace.rotation.z=sx*.42;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute([-cw/2,eaveY,backZ,cw/2,eaveY,backZ,cw/2,eaveY,frontZ,-cw/2,eaveY,frontZ,-cw/2,ridgeY,midZ,cw/2,ridgeY,midZ],3));
+  g.setIndex([0,1,5,0,5,4,4,5,2,4,2,3]);g.computeVertexNormals();add(g,roof,root);
+  box(root,cw+.10,.10,.13,roofDark,0,eaveY,frontZ);
+  box(root,cw+.14,.045,.07,roofTrim,0,eaveY-.07,frontZ+.015);
+ }else{
+  // Strengthen the main sanctuary's upper pavilion as a timber-framed lantern tier.
+  const topY=baseY+bodyH+.18+.68,tw=w*.76,td=d*.72;
+  for(const side of [-1,1]){
+   box(root,tw*.58,.20,.045,wood2,0,topY-.13,side*(td*.5+.025));
+   box(root,tw*.58,.035,.055,roofTrim,0,topY-.23,side*(td*.5+.055));
+  }
+  for(const sx of [-1,1])for(const sz of [-1,1])
+   box(root,.10,.58,.10,wood2,sx*tw*.47,topY-.05,sz*td*.47);
+  box(root,tw+.18,.075,td+.18,roofDark,0,topY+.25,0);
+  box(root,tw+.22,.045,.08,gold,0,topY+.30,td*.5+.05);
+ }
+});
+
+// Linked stepped rock-and-stone transitions anchor all eight buildings to their ledges.
+const v170Ledges=new THREE.Group();complex.add(v170Ledges);
+plan.forEach((p,i)=>{
+ const [x,y,z,scale,rot,type]=p;
+ const bw=(type===0?4.25:type===1?3.55:4.65)*scale;
+ const bd=(type===0?3.35:type===1?2.75:3.15)*scale;
+ const ledge=box(v170Ledges,bw*1.18,.20,bd*1.12,rock[(i+2)%rock.length],x,y-.17,z);
+ ledge.rotation.y=rot;
+ const retaining=box(v170Ledges,bw*.92,.34,.22,rock[(i+4)%rock.length],x,y-.42,z+bd*.55);
+ retaining.rotation.y=rot;
+});
+
+// V170 visibility and material balance: preserve the mountain atmosphere while
 // restoring readable value separation between pale walls, dark timber and red roofs.
 // V15: modest forecourts make the separate halls read as one connected monastery
 // complex. Each court is aligned to its building's existing entrance (+Z face).
@@ -1116,7 +1189,7 @@ prayerFlags([-14,8.5,12.2],[-8.2,11.6,9.9],18);
 prayerFlags([-8.2,11.6,9.9],[-4.4,14.3,8.8],14);
 prayerFlags([-17,5.1,12.4],[-12,8.3,10.9],15);
 
-// V162 sequence: assemble the supporting site, raise the eight buildings in order,
+// V170 sequence: assemble the supporting site, raise the eight buildings in order,
 // then grow individual tree trunks and canopy tiers before the distant instanced forest.
 // The original building plan and cliff-side support network remain intact.
 const assemblyRoots=[...complex.children.filter(o=>!buildingRoots.includes(o)),geologyDetails];
@@ -1132,7 +1205,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V162.0 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V170.0 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1159,7 +1232,7 @@ function updateSequence(now){
 }
 document.getElementById('build').addEventListener('click',()=>startSequence('build'));document.getElementById('grow').addEventListener('click',()=>startSequence('grow'));document.getElementById('fullSequence').addEventListener('click',()=>startSequence('full'));document.getElementById('showAll').addEventListener('click',showCompleteScene);
 
-// V162 — architectural character, distance clarity and atmosphere refinement. Original monastery plan, scene controls,
+// V170 — architectural character, distance clarity and atmosphere refinement. Original monastery plan, scene controls,
 // camera presets, cliff construction and WebGL recovery remain intact.
 // Terrain grounding uses terrainHeight(); V150 rebuilds the principal hall massing and adds visible masonry supports while preserving the established plan coordinates.
 // V40 — final camera composition and stability consolidation. Preserve the existing camera interaction model.
@@ -1181,7 +1254,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V162.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V170.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
