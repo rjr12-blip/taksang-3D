@@ -32,7 +32,7 @@ jobs:
 
       - name: Capture the live GitHub Pages scene
         env:
-          SITE_URL: http://127.0.0.1:4173/index.html?visual-check=${{ github.run_id }}
+          SITE_URL: ${{ github.ref == 'refs/heads/main' && format('https://rjr12-blip.github.io/taksang-3D/index.html?visual-check={0}', github.run_id) || format('http://127.0.0.1:4173/index.html?visual-check={0}', github.run_id) }}
         run: |
           mkdir -p inspection
           python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/taktsang-http.log 2>&1 &
