@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 189.0 · Real Taktsang composition and connected cliff settlement</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 190.0 · Recognisable Taktsang silhouette and connected cliff paths</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V189.0 · TAKTSANG ARCHITECTURAL COMPOSITION</div>
+<div id="status" aria-live="polite">V190.0 · REFERENCE-LED TAKTSANG SILHOUETTE</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V189.0 · REAL TAKTSANG COMPOSITION';
+status.textContent='V190.0 · REAL TAKTSANG COMPOSITION';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -140,14 +140,16 @@ function terrain(){
  }
 }
 const plan=[
- [-9.15,10.95,7.85,.70,-.22,1],
- [-4.35,14.10,7.15,1.12,-.08,0],
- [-.35,11.75,8.45,.72,.16,2],
- [2.15,15.35,6.65,.78,.20,1],
- [5.10,16.95,5.55,.64,-.16,2],
- [7.05,18.25,4.65,.66,.14,1],
- [9.15,20.15,3.55,.58,.24,1],
- [7.10,19.55,2.45,.62,-.12,1]
+ // Lower-left shrine, dominant central sanctuary, lower-middle chapel,
+ // then the distinct uphill tail of the Taktsang settlement.
+ [-11.10,10.25,8.40,.78,-.22,1],
+ [-4.55,14.30,7.35,1.12,-.08,0],
+ [.25,11.55,10.00,.72,.16,2],
+ [2.85,15.35,7.00,.82,.20,1],
+ [6.15,17.15,6.10,.70,-.16,2],
+ [8.60,18.75,5.00,.72,.14,1],
+ [11.10,21.25,7.10,.84,.24,1],
+ [9.10,19.65,2.70,.70,-.12,1]
 ];
 terrain();
 function cliffSurface(){
@@ -495,7 +497,7 @@ const buildingRoots=plan.map(p=>building(complex,...p));
 // V189 — Namsey is a separate narrow, two-storey tapered shrine.
 {
  const oldNamsey=buildingRoots[6];oldNamsey.visible=false;
- const namsey=new THREE.Group();namsey.position.copy(oldNamsey.position);namsey.rotation.y=oldNamsey.rotation.y;namsey.scale.copy(oldNamsey.scale);complex.add(namsey);
+ const namsey=new THREE.Group();namsey.position.copy(oldNamsey.position);namsey.rotation.y=oldNamsey.rotation.y;namsey.scale.set(.84,1.18,.84);complex.add(namsey);
  const base=add(new THREE.BoxGeometry(1.72,.34,1.58),rock[2],namsey);base.position.y=.17;
  const lower=add(new THREE.CylinderGeometry(.64,.82,1.48,4,1),wall,namsey);lower.rotation.y=Math.PI/4;lower.position.y=1.06;
  const lowerBand=add(new THREE.CylinderGeometry(.68,.78,.13,4,1),wood2,namsey);lowerBand.rotation.y=Math.PI/4;lowerBand.position.y=1.80;
@@ -993,8 +995,8 @@ forecourts.visible=false;circulation.visible=false;v180Ledges.visible=false;
 const taktsangRoute=new THREE.Group();complex.add(taktsangRoute);
 const routeStone=[rock[1],rock[2],rock[4],rock[5]];
 const entries=plan.map((p)=>{const [x,y,z,scale,rot,type]=p,depth=(type===0?3.35:type===1?2.75:3.15)*scale,localZ=depth*.5+.50;return new THREE.Vector3(x+Math.sin(rot)*localZ,y+.22,z+Math.cos(rot)*localZ)});
-entries.forEach((entry,i)=>{const [x,y,z,scale,rot,type]=plan[i],width=(type===0?4.25:type===1?3.55:4.65)*scale,g=new THREE.Group();g.position.copy(entry);g.rotation.y=rot;taktsangRoute.add(g);box(g,Math.max(1.65,width*.72),.20,1.55,routeStone[i%4],0,0,0);box(g,Math.max(1.1,width*.50),.13,.44,wall2,0,.13,-.52);for(const side of [-1,1])box(g,.14,.40,1.28,routeStone[(i+1)%4],side*Math.max(.85,width*.39),.22,.04)});
-for(let i=0;i<entries.length-1;i++){const A=entries[i],B=entries[i+1],control=A.clone().add(B).multiplyScalar(.5);control.z+=1.15+(i%2)*.35;control.x+=(i%2===0?-.35:.35);const curve=new THREE.QuadraticBezierCurve3(A,control,B),count=Math.max(8,Math.ceil(curve.getLength()/.48));for(let k=0;k<count;k++){const t=(k+.5)/count,p=curve.getPoint(t),tan=curve.getTangent(t),yaw=Math.atan2(tan.x,tan.z),st=box(taktsangRoute,1.05,.16,.43,routeStone[(i+k)%4],p.x,p.y-.02,p.z);st.rotation.y=yaw;if(k===0||k===count-1){const n=box(taktsangRoute,1.20,.10,.52,wall2,p.x,p.y+.08,p.z);n.rotation.y=yaw}}for(const side of [-1,1])for(let k=1;k<count-1;k+=3){const p=curve.getPoint(k/count),tan=curve.getTangent(k/count),off=new THREE.Vector3(tan.z,0,-tan.x).normalize().multiplyScalar(side*.72),st=box(taktsangRoute,.52,.42,.48,routeStone[(i+k+side+8)%4],p.x+off.x,p.y-.12,p.z+off.z);st.rotation.y=Math.atan2(tan.x,tan.z)}}
+entries.forEach((entry,i)=>{const [x,y,z,scale,rot,type]=plan[i],width=(type===0?4.25:type===1?3.55:4.65)*scale,g=new THREE.Group();g.position.copy(entry);g.rotation.y=rot;taktsangRoute.add(g);box(g,Math.max(1.35,width*.56),.18,1.22,routeStone[i%4],0,0,0);box(g,Math.max(1.0,width*.42),.11,.36,routeStone[(i+1)%4],0,.12,-.42)});
+for(let i=0;i<entries.length-1;i++){const A=entries[i],B=entries[i+1],control=A.clone().add(B).multiplyScalar(.5);control.z+=1.15+(i%2)*.35;control.x+=(i%2===0?-.35:.35);const curve=new THREE.QuadraticBezierCurve3(A,control,B),count=Math.max(8,Math.ceil(curve.getLength()/.48));for(let k=0;k<count;k++){const t=(k+.5)/count,p=curve.getPoint(t),tan=curve.getTangent(t),yaw=Math.atan2(tan.x,tan.z),st=box(taktsangRoute,.78,.14,.48,routeStone[(i+k)%4],p.x,p.y-.02,p.z);st.rotation.y=yaw;if(k===0||k===count-1){const n=box(taktsangRoute,.88,.08,.50,routeStone[(i+k+1)%4],p.x,p.y+.08,p.z);n.rotation.y=yaw}}for(const side of [-1,1])for(let k=1;k<count-1;k+=3){const p=curve.getPoint(k/count),tan=curve.getTangent(k/count),off=new THREE.Vector3(tan.z,0,-tan.x).normalize().multiplyScalar(side*.72),st=box(taktsangRoute,.40,.30,.42,routeStone[(i+k+side+8)%4],p.x+off.x,p.y-.12,p.z+off.z);st.rotation.y=Math.atan2(tan.x,tan.z)}}
 entries.forEach((p,i)=>{const sh=add(new THREE.DodecahedronGeometry(1,1),routeStone[(i+2)%4],taktsangRoute,false);sh.position.set(p.x,p.y-.52,p.z-.30);sh.scale.set(1.15,.48,.88);sh.rotation.set(.12,i*.63,-.08)});
 
 // More legible stone paving on the approach: irregular slabs follow the existing stair line.
@@ -1267,7 +1269,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V189.0 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V190.0 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
