@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
-<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 160 refines architectural character, cliff integration and organic landscape growth.">
+<meta name="description" content="A reference-led interactive reconstruction study of Paro Taktsang, Bhutan. Version 161 improves long-distance visibility while preserving natural Himalayan atmospheric depth.">
 <title>Paro Taktsang — Cliffside Reconstruction v160.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 160.0 · Reference-led architectural, geological and landscape refinement.</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 161.0 · Clearer distant views with restrained Himalayan atmosphere.</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V160.0 · REFERENCE-LED RECONSTRUCTION</div>
+<div id="status" aria-live="polite">V161.0 · CLEAR DISTANCE RECONSTRUCTION</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -48,7 +48,7 @@ function showError(e){
 try{
 const THREE=await import('https://esm.sh/three@0.180.0');
 const {OrbitControls}=await import('https://esm.sh/three@0.180.0/examples/jsm/controls/OrbitControls.js');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xb4b2a5);scene.fog=new THREE.FogExp2(0xb4b2a5,.0088);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb4b2a5);scene.fog=new THREE.FogExp2(0xb4b2a5,.0042);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,500);camera.position.set(30,22,48);
 const mobile=matchMedia('(max-width:700px)').matches;
 const renderer=new THREE.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:'high-performance'});
@@ -722,7 +722,7 @@ for(let i=0;i<68;i++){const x=-36+seeded(i+300)*72,z=-34+seeded(i+400)*36;if(x>-
 const shrubRoots=[];
 for(let i=0;i<54;i++){const x=-31+seeded(i+700)*62,z=10+seeded(i+800)*18,scaleX=.5+seeded(i+1000),scaleY=.4+seeded(i+1100)*.6,scaleZ=.5+seeded(i+1200),s=add(new THREE.IcosahedronGeometry(1,1),shrubMats[i%2]);shrubRoots.push(s);s.position.set(x,terrainHeight(x,z)+scaleY*.30,z);s.scale.set(scaleX,scaleY,scaleZ)}
 const clouds=[];
-for(let i=0;i<6;i++){const c=add(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:0xe0e3da,transparent:true,opacity:.10,roughness:1,depthWrite:false}),scene,false);c.position.set(-28+i*10,9+Math.sin(i)*3,-20-i*3);c.userData.base=c.position.clone();c.scale.set(13,2.3,5);clouds.push(c)}
+for(let i=0;i<6;i++){const c=add(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:0xe0e3da,transparent:true,opacity:.055,roughness:1,depthWrite:false}),scene,false);c.position.set(-28+i*10,9+Math.sin(i)*3,-20-i*3);c.userData.base=c.position.clone();c.scale.set(13,2.3,5);clouds.push(c)}
 
 // V40 forest ecosystem: an instanced upper-canopy belt adds depth without
 // multiplying hundreds of independent draw calls on mobile devices.
@@ -896,7 +896,7 @@ for(let side of [-1,1]){
 // Layered cloud puffs create a softer valley atmosphere while remaining subtle.
 for(let i=0;i<3;i++){
  const cloudGroup=new THREE.Group();scene.add(cloudGroup);
- const puffMat=new THREE.MeshStandardMaterial({color:0xe4e5df,transparent:true,opacity:.075,roughness:1,depthWrite:false});
+ const puffMat=new THREE.MeshStandardMaterial({color:0xe4e5df,transparent:true,opacity:.045,roughness:1,depthWrite:false});
  for(let j=0;j<4;j++){
   const puff=add(new THREE.SphereGeometry(1,12,8),puffMat,cloudGroup,false);
   puff.position.set((j-1.5)*3.4,Math.sin(j*1.7)*.55,(j%2)*1.5);
@@ -1016,7 +1016,7 @@ for(let i=0;i<24;i++){
 }
 
 // A thin high-valley haze layer gives the distant ridge more depth without obscuring the temple.
-const hazeMat=new THREE.MeshBasicMaterial({color:0xe2e2d7,transparent:true,opacity:.075,depthWrite:false,side:THREE.DoubleSide});
+const hazeMat=new THREE.MeshBasicMaterial({color:0xe2e2d7,transparent:true,opacity:.035,depthWrite:false,side:THREE.DoubleSide});
 const hazeBands=[];
 for(let i=0;i<3;i++){
  const haze=add(new THREE.PlaneGeometry(145,12+i*3),hazeMat,scene,false);
@@ -1036,7 +1036,7 @@ prayerFlags([-14,8.5,12.2],[-8.2,11.6,9.9],18);
 prayerFlags([-8.2,11.6,9.9],[-4.4,14.3,8.8],14);
 prayerFlags([-17,5.1,12.4],[-12,8.3,10.9],15);
 
-// V160 sequence: assemble the supporting site, raise the eight buildings in order,
+// V161 sequence: assemble the supporting site, raise the eight buildings in order,
 // then grow individual tree trunks and canopy tiers before the distant instanced forest.
 // The original building plan and cliff-side support network remain intact.
 const assemblyRoots=[...complex.children.filter(o=>!buildingRoots.includes(o)),geologyDetails];
@@ -1052,7 +1052,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V160.0 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V161.0 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1079,7 +1079,7 @@ function updateSequence(now){
 }
 document.getElementById('build').addEventListener('click',()=>startSequence('build'));document.getElementById('grow').addEventListener('click',()=>startSequence('grow'));document.getElementById('fullSequence').addEventListener('click',()=>startSequence('full'));document.getElementById('showAll').addEventListener('click',showCompleteScene);
 
-// V160 — reference-led refinement. Original monastery plan, scene controls,
+// V161 — clearer long-distance visibility. Original monastery plan, scene controls,
 // camera presets, cliff construction and WebGL recovery remain intact.
 // Terrain grounding uses terrainHeight(); V150 rebuilds the principal hall massing and adds visible masonry supports while preserving the established plan coordinates.
 // V40 — final camera composition and stability consolidation. Preserve the existing camera interaction model.
