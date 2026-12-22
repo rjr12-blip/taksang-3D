@@ -994,22 +994,38 @@ terraceRuns.forEach((run,ri)=>{
 forecourts.visible=false;circulation.visible=false;v180Ledges.visible=false;
 const taktsangRoute=new THREE.Group();complex.add(taktsangRoute);
 const routeStone=[rock[1],rock[2],rock[4],rock[5]];
-const entries=plan.map((p)=>{const [x,y,z,scale,rot,type]=p,depth=(type===0?3.35:type===1?2.75:3.15)*scale,localZ=depth*.5+.50;return new THREE.Vector3(x+Math.sin(rot)*localZ,y+.22,z+Math.cos(rot)*localZ)});
-entries.forEach((entry,i)=>{const [x,y,z,scale,rot,type]=plan[i],width=(type===0?4.25:type===1?3.55:4.65)*scale,g=new THREE.Group();g.position.copy(entry);g.rotation.y=rot;taktsangRoute.add(g);box(g,Math.max(1.35,width*.56),.18,1.22,routeStone[i%4],0,0,0);box(g,Math.max(1.0,width*.42),.11,.36,routeStone[(i+1)%4],0,.12,-.42)});
-for(let i=0;i<entries.length-1;i++){const A=entries[i],B=entries[i+1],control=A.clone().add(B).multiplyScalar(.5);control.z+=1.15+(i%2)*.35;control.x+=(i%2===0?-.35:.35);const curve=new THREE.QuadraticBezierCurve3(A,control,B),count=Math.max(8,Math.ceil(curve.getLength()/.48));for(let k=0;k<count;k++){const t=(k+.5)/count,p=curve.getPoint(t),tan=curve.getTangent(t),yaw=Math.atan2(tan.x,tan.z),st=box(taktsangRoute,.78,.14,.48,routeStone[(i+k)%4],p.x,p.y-.02,p.z);st.rotation.y=yaw;if(k===0||k===count-1){const n=box(taktsangRoute,.88,.08,.50,routeStone[(i+k+1)%4],p.x,p.y+.08,p.z);n.rotation.y=yaw}}for(const side of [-1,1])for(let k=1;k<count-1;k+=3){const p=curve.getPoint(k/count),tan=curve.getTangent(k/count),off=new THREE.Vector3(tan.z,0,-tan.x).normalize().multiplyScalar(side*.72),st=box(taktsangRoute,.40,.30,.42,routeStone[(i+k+side+8)%4],p.x+off.x,p.y-.12,p.z+off.z);st.rotation.y=Math.atan2(tan.x,tan.z)}}
-entries.forEach((p,i)=>{const sh=add(new THREE.DodecahedronGeometry(1,1),routeStone[(i+2)%4],taktsangRoute,false);sh.position.set(p.x,p.y-.52,p.z-.30);sh.scale.set(1.15,.48,.88);sh.rotation.set(.12,i*.63,-.08)});
-
-// More legible stone paving on the approach: irregular slabs follow the existing stair line.
-const approachStones=new THREE.Group();complex.add(approachStones);
-for(let i=0;i<34;i++){
- const t=i/33,x=-14.2+t*7.8+Math.sin(i*1.7)*.10;
- const y=3.0+t*7.15,z=11.55-t*2.45+Math.sin(i*.8)*.12;
- const slab=add(new THREE.BoxGeometry(.72+(i%3)*.09,.13,.78+(i%4)*.07),buttressMat[i%4],approachStones);
- slab.position.set(x,y,z);slab.rotation.y=(i%2?-.10:.08);slab.rotation.z=-.055;
- const edge=add(new THREE.BoxGeometry(.78,.035,.83),wall2,approachStones,false);
- edge.position.set(x,y+.075,z);edge.rotation.y=slab.rotation.y;edge.rotation.z=slab.rotation.z;
+const entries=plan.map((p)=>{const [x,y,z,scale,rot,type]=p,depth=(type===0?3.35:type===1?2.75:3.15)*scale,localZ=depth*.5+.34;return new THREE.Vector3(x+Math.sin(rot)*localZ,y+.10,z+Math.cos(rot)*localZ)});
+entries.forEach((entry,i)=>{
+ const [x,y,z,scale,rot,type]=plan[i];
+ const width=(type===0?4.25:type===1?3.55:4.65)*scale;
+ const g=new THREE.Group();g.position.copy(entry);g.rotation.y=rot;taktsangRoute.add(g);
+ // Small irregular entrance landing, deliberately flush with the local rock.
+ const landing=add(new THREE.DodecahedronGeometry(1,1),routeStone[i%4],g,false);
+ landing.scale.set(Math.max(.72,width*.27),.12,.58);landing.position.y=-.04;
+});
+for(let i=0;i<entries.length-1;i++){
+ const A=entries[i],B=entries[i+1],control=A.clone().add(B).multiplyScalar(.5);
+ control.z+=.35+(i%2)*.22;control.x+=(i%2===0?-.20:.20);
+ const curve=new THREE.QuadraticBezierCurve3(A,control,B);
+ const count=Math.max(7,Math.ceil(curve.getLength()/.62));
+ for(let k=0;k<count;k++){
+  const t=(k+.5)/count,p=curve.getPoint(t),tan=curve.getTangent(t);
+  const yaw=Math.atan2(tan.x,tan.z);
+  const step=add(new THREE.DodecahedronGeometry(1,0),routeStone[(i+k)%4],taktsangRoute,false);
+  step.position.set(p.x,p.y-.13,p.z);
+  step.scale.set(.43,.105,.31);step.rotation.set(.04,yaw,.015);
+ }
 }
-
+// V191: retain the approach as a narrow, irregular stair cut into the slope.
+// Avoid paired bright edging that made the former path look like a floating bridge.
+const approachStones=new THREE.Group();complex.add(approachStones);
+for(let i=0;i<24;i++){
+ const t=i/23,x=-14.2+t*7.8+Math.sin(i*1.7)*.10;
+ const y=3.0+t*7.15,z=11.55-t*2.45+Math.sin(i*.8)*.12;
+ const slab=add(new THREE.DodecahedronGeometry(1,0),buttressMat[i%4],approachStones);
+ slab.position.set(x,y,z);slab.scale.set(.38+(i%3)*.035,.085,.36+(i%4)*.025);
+ slab.rotation.set(.02,(i%2?-.10:.08),-.055);
+}
 // V40 circulation polish: irregular edge stones and side retaining blocks
 // make the existing approach stair read as a route carved into the cliff.
 const routeStoneMats=[rock[0],rock[1],rock[2],rock[4]];
