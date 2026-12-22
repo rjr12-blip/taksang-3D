@@ -1,0 +1,3 @@
+Temporary write-access verification.
+Created by ChatGPT after the user explicitly approved a safe test.
+This file can be deleted after verification.
