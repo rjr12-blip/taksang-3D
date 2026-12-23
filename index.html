@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Sculpted open granite cleft V222</title>
+<title>Paro Taktsang — Overhanging granite escarpment V222</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -32,9 +32,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 222 · Sculpted open granite cleft</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 222 · Overhanging granite escarpment</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V222 · SCULPTED OPEN GRANITE CLEFT</div>
+<div id="status" aria-live="polite">V222 · OVERHANGING GRANITE ESCARPMENT</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -61,7 +61,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V222 · SCULPTED OPEN GRANITE CLEFT';
+status.textContent='V222 · OVERHANGING GRANITE ESCARPMENT';
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.set(0,11,3);
 controls.enableDamping=true;controls.dampingFactor=.075;
@@ -184,15 +184,12 @@ function cliffSurface(){
   const jointB=Math.pow(Math.max(0,Math.sin(x*.19-y*.12+vnoise(x*.05,y*.04))),18);
   let z=backSide?-10.0+1.05*broad+1.15*medium+.35*shoulderRib:6.0;
   z+=broad*1.05+medium*1.35+fine*.52+shoulderRib*.82;
-  z+=buttress+overhang*2.5;
-  z-=central*2.0;
+  z+=buttress+overhang*4.6; // projecting granite brow above the recessed buildings
+  z-=central*4.6; // deep recessed sanctuary alcove, carved into solid rock
   z-=verticalFracture*(backSide?.15:1.65);
   z+=horizontalBedding*.95;
   z+=ridgeA*.82+ridgeB*.58-strataCut*.42;
   z-=jointA*(.45+smooth(4,12,y)*.8)+jointB*.42;
-  // Broken granite lips frame the opening without bridging across it.
-  const openingRim=Math.exp(-Math.pow((openingSDF(x,y)-.05)/1.05,2));
-  z+=openingRim*(backSide?.25:1.35);
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,x=-24+u*48,y=38*(1-v)-26*v,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
@@ -206,67 +203,12 @@ function cliffSurface(){
   c.lerp(new THREE.Color(0x7b827e),Math.max(0,geology)*.12);
   colors.push(c.r,c.g,c.b)}}
  const count=(nx+1)*(ny+1);
- // V221: a winding, irregular through-cleft separates the monastery-bearing escarpment
- // from the outer granite buttress. It is a true empty space with variable width,
- // exposed inner rock edges and no rectangular cutout.
- function openingSDF(x,y){
-  // A tall, irregular cleft between two separate granite masses.
-  // The centreline wanders and the aperture widens unevenly like a natural fissure.
-  const centre=13.25+1.15*Math.sin((y-8.0)*.17)+.48*Math.sin(y*.57);
-  // Broader, asymmetrical aperture: the two granite masses must read as
-  // separate formations with visible valley air between them, not a narrow tunnel.
-  const halfWidth=3.45+1.55*Math.exp(-Math.pow((y-18.0)/6.2,2))+.42*Math.sin(y*.37);
-  const top=31.0+1.05*Math.sin((x-12.0)*.58)+.38*Math.sin(x*1.35);
-  const bottom=7.6+.85*Math.sin((x-12.0)*.49);
-  const horizontal=Math.abs(x-centre)-halfWidth;
-  const vertical=Math.max(bottom-y,y-top);
-  return Math.max(horizontal,vertical)-.32;
- }
- const masked=new Uint8Array(nx*ny);
+ // V223: NO through-hole. The reference shows a massive overhanging escarpment
+ // with a deep recessed alcove beneath it; the valley remains open on the right.
+ // Keep every cliff face cell and build the recess into the rock's depth profile.
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-  const k=j*nx+i,a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;
-  const cx=(front[a*3]+front[b*3]+front[c*3]+front[d*3])*.25;
-  const cy=(front[a*3+1]+front[b*3+1]+front[c*3+1]+front[d*3+1])*.25;
-  const hole=openingSDF(cx,cy)<0;
-  masked[k]=hole?1:0;
-  if(!hole)indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d);
- }
- // V222: generate a smooth marching-squares contour around the opening.
- // The previous cell-by-cell walls created the visible staircase edge. Each
- // contour segment is interpolated on the actual field, then bridged through
- // the cliff thickness with naturally varied inner granite colour.
- const rimPositions=[],rimColors=[],rimIndices=[];
- function addRimSegment(i0,i1,t0,t1){
-  const base=rimPositions.length/3;
-  const f0=[0,1,2].map(k=>front[i0*3+k]+(front[i1*3+k]-front[i0*3+k])*t0);
-  const f1=[0,1,2].map(k=>front[i0*3+k]+(front[i1*3+k]-front[i0*3+k])*t1);
-  const b0=[0,1,2].map(k=>back[i0*3+k]+(back[i1*3+k]-back[i0*3+k])*t0);
-  const b1=[0,1,2].map(k=>back[i0*3+k]+(back[i1*3+k]-back[i0*3+k])*t1);
-  rimPositions.push(...f0,...f1,...b1,...b0);
-  for(const [ia,ib,t] of [[i0,i1,t0],[i0,i1,t1],[i0,i1,t1],[i0,i1,t0]]){
-   const c=[0,1,2].map(k=>colors[ia*3+k]+(colors[ib*3+k]-colors[ia*3+k])*t);
-   const shade=.66+.08*Math.sin((rimPositions.length/3)*.71);
-   rimColors.push(c[0]*shade,c[1]*shade,c[2]*shade);
-  }
-  rimIndices.push(base,base+1,base+2,base,base+2,base+3);
- }
- const edgePairs=[[0,1],[1,2],[2,3],[3,0]];
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-  const a=j*(nx+1)+i,b=a+1,d=a+nx+2,c=d-1;
-  const ids=[a,b,d,c],vals=ids.map(q=>openingSDF(front[q*3],front[q*3+1]));
-  const cuts=[];
-  for(const [ea,eb] of edgePairs){
-   const va=vals[ea],vb=vals[eb];
-   if((va<0)!==(vb<0)){
-    const t=va/(va-vb);
-    cuts.push({a:ids[ea],b:ids[eb],t});
-   }
-  }
-  if(cuts.length===2)addRimSegment(cuts[0].a,cuts[0].b,cuts[0].t,cuts[1].t);
-  else if(cuts.length===4){
-   addRimSegment(cuts[0].a,cuts[0].b,cuts[0].t,cuts[1].t);
-   addRimSegment(cuts[2].a,cuts[2].b,cuts[2].t,cuts[3].t);
-  }
+  const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;
+  indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d);
  }
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
  if(rimPositions.length){
@@ -1310,7 +1252,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V222 · SCULPTED OPEN GRANITE CLEFT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V222 · OVERHANGING GRANITE ESCARPMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
