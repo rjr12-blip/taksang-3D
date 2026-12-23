@@ -198,7 +198,8 @@ function cliffSurface(){
   // V203: remove decorative capstone chain; the crest is defined by continuous natural rock geometry.
  // V198: one continuous deeply fractured cliff face; no detached podiums or decorative overlays. Visual-inspection capture enabled.
 // Two small cave/shrine recesses are set into the outer cliff margins.
- // No cave mouths, arches or artificial openings on the exposed cliff.\n // V198: leave the lower cliff face open so its full descent remains visible.
+ // No cave mouths, arches or artificial openings on the exposed cliff.
+ // V198: leave the lower cliff face open so its full descent remains visible.
   return group;
 }
 cliffSurface();
@@ -369,7 +370,8 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
   }
  }
 
- // Flush cliff contact: omit the projecting stone perimeter course.\n // Two thin horizontal courses distinguish the limewashed wall mass from its
+ // Flush cliff contact: omit the projecting stone perimeter course.
+ // Two thin horizontal courses distinguish the limewashed wall mass from its
  // timber frame; these sit just proud of the wall and remain within the eaves.
  for(const side of [-1,1]){
   box(root,w+.025,.055,.075,wall2,0,baseY+.23,side*(d*.5+.018));
@@ -510,7 +512,8 @@ buildingRoots.forEach((root,i)=>{
  const bd=type===0?3.35:type===1?2.75:3.15;
  const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
  const h=type===0?4.15:type===1?2.42:2.58,baseY=.16;
- // No extra perimeter plinth or platform border around the buildings.\n // Fine timber lintel and sill lines make the repeated window bays read at distance.
+ // No extra perimeter plinth or platform border around the buildings.
+ // Fine timber lintel and sill lines make the repeated window bays read at distance.
  const winY=baseY+1.58;
  for(const side of [-1,1]){
   const face=side*(d*.5+.105);
@@ -710,7 +713,8 @@ buildingRoots.forEach((root,i)=>{
  const type=plan[i][5],bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;
  const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
  const bodyH=type===0?4.15:type===1?2.42:2.58,baseY=.16;
- // No detached podium: the rear wall and thin base meet the continuous cliff.\n if(type===1){
+ // No detached podium: the rear wall and thin base meet the continuous cliff.
+ if(type===1){
   // Chapels gain a compact upper shrine lantern and a second roof tier.
   const tw=w*.43,td=d*.48,towerBottom=baseY+bodyH+.70,towerH=.64,towerTop=towerBottom+towerH;
   box(root,tw,towerH,td,wall,0,towerBottom+towerH/2,0);
@@ -887,7 +891,8 @@ const shrineShelves=new THREE.Group();geologyDetails.add(shrineShelves);
  // Older experimental courts and gallery bridges stay disabled; the new path is
  // a sequence of broad stone treads, narrow landings and short retaining cheeks.
  forecourts.visible=false;circulation.visible=false;v180Ledges.visible=false;
- // No floating stair treads, detached retaining stones or artificial landings.\n// No floating shrubs or detached rock decorations on the exposed cliff face.
+ // No floating stair treads, detached retaining stones or artificial landings.
+// No floating shrubs or detached rock decorations on the exposed cliff face.
 const cliffPlants=[];
 
 // V18 — Himalayan landscape ecology and environmental depth.
@@ -936,7 +941,8 @@ for(let batch=0;batch<underMats.length;batch++){
  }
  mesh.instanceMatrix.needsUpdate=true;understory.add(mesh);
 }
-// Keep the lower cliff foot clear: no decorative talus or boulder piles.\n// Layered cloud puffs create a softer valley atmosphere while remaining subtle.
+// Keep the lower cliff foot clear: no decorative talus or boulder piles.
+// Layered cloud puffs create a softer valley atmosphere while remaining subtle.
 for(let i=0;i<3;i++){
  const cloudGroup=new THREE.Group();scene.add(cloudGroup);
  const puffMat=new THREE.MeshStandardMaterial({color:0xe4e5df,transparent:true,opacity:.025,roughness:1,depthWrite:false});
@@ -951,7 +957,8 @@ for(let i=0;i<3;i++){
 }
 
 
-// Lower cliff remains free of scattered boulder decorations.\n// A restrained secondary vegetation band lives on the far shoulders; the central
+// Lower cliff remains free of scattered boulder decorations.
+// A restrained secondary vegetation band lives on the far shoulders; the central
 // approach, monastery roofs and primary sightline remain intentionally unobstructed.
 for(let i=0;i<18;i++){
  const side=i%2===0?-1:1;
