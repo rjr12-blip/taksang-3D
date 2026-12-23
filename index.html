@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Recessed granite escarpment V213</title>
+<title>Paro Taktsang — Fractured granite face V214</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -31,9 +31,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 213 · Recessed granite escarpment and rock-cut approach</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 214 · Fractured granite face and rock-cut approach</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V213 · RECONSTRUCTED GRANITE</div>
+<div id="status" aria-live="polite">V214 · FRACTURED GRANITE</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -110,7 +110,7 @@ function terrain(){
  }}
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;idx.push(a,c,b,b,c,d)}
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
- add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
+ add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,side:THREE.DoubleSide}),group,false);
  for(let l=0;l<3;l++){const s=new THREE.Shape();s.moveTo(-75,-9);for(let i=0;i<=75;i++){let x=-75+i*2;s.lineTo(x,19+l*5+Math.sin(i*.37+l*1.4)*3.5+Math.sin(i*.14+l)*5)}s.lineTo(75,-9);s.closePath();let m=add(new THREE.ShapeGeometry(s,64),mat([0x77877e,0x89968b,0xa2aa9e][l]),group,false);m.position.z=-67-l*3;m.material.side=THREE.DoubleSide}
  // V153: replace the oversized ellipsoid-like side masses with irregular
  // mountain flanks. Each flank is a displaced, triangulated rock face with
@@ -196,13 +196,18 @@ function cliffSurface(){
   const shoulderRib=Math.sin(x*.34+y*.018)*1.15+Math.sin(x*.16-y*.045)*.82;
   const sideRibs=(Math.exp(-Math.pow((x+17.5)/3.2,2))+Math.exp(-Math.pow((x-17.0)/3.8,2)))*smooth(2,8,y)*(1-smooth(29,36,y));
   const overhang=smooth(25,33,y)*(1-smooth(36,42,y))*(.5+.5*Math.cos(x*.19));
+  // Ridged fracture field: narrow angular joints, not soft cloudy marbling.
+  const fractureA=1-Math.abs(vnoise(x*.19+8,y*.11-3));
+  const fractureB=1-Math.abs(vnoise(x*.43-5,y*.075+14));
+  const strataCut=Math.pow(Math.max(0,Math.sin(y*.72+vnoise(x*.08,y*.035)*1.6)),10);
   let z=backSide?-16.0:6.0;
-  z+=broad*3.15+medium*2.05+fine*.58+shoulderRib*(.72+central*.55);
+  z+=broad*2.25+medium*1.65+fine*.82+shoulderRib*(.72+central*.55);
   z+=sideRibs*2.15+overhang*1.15;
   z-=central*2.85;
-  z-=verticalFracture*(backSide?.18:1.05);
-  z+=horizontalBedding*.72;
-  // Deep, narrow joints interrupt the broad colour field with real relief.
+  z-=verticalFracture*(backSide?.18:1.30);
+  z+=horizontalBedding*.62;
+  z+=fractureA*.58+fractureB*.32-strataCut*.24;
+  // Deep, narrow joints interrupt the broad rock ribs.
   const joint=Math.pow(Math.max(0,Math.sin(x*.82+Math.sin(y*.11)*1.7)),18);
   z-=joint*(.18+smooth(5,13,y)*.62);
   return [x,y,z];
@@ -211,9 +216,9 @@ function cliffSurface(){
   const geology=rockFbm(a[0]*.12+8,a[1]*.11-4); // V203.2: sample the generated cliff vertex, not out-of-scope coordinates.
   const strata=vnoise(a[0]*.045,a[1]*.23);
   const fracture=Math.pow(Math.max(0,vnoise(a[0]*.34+12,a[1]*.028)),4);
-  let c=new THREE.Color(0x555b58).lerp(new THREE.Color(0xa2a49d),.24+geology*.27+strata*.14);
-  c.lerp(new THREE.Color(0x303735),fracture*.34);
-  c.lerp(new THREE.Color(0x858982),Math.max(0,geology)*.18);
+  let c=new THREE.Color(0x535a58).lerp(new THREE.Color(0x858d88),.20+geology*.16+strata*.10);
+  c.lerp(new THREE.Color(0x303735),fracture*.27);
+  c.lerp(new THREE.Color(0x777f79),Math.max(0,geology)*.12);
   colors.push(c.r,c.g,c.b)}}
  const count=(nx+1)*(ny+1);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d)}
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
