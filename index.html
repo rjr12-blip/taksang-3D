@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Cliff-integrated reconstruction v199.0</title>
+<title>Paro Taktsang — Exposed granite recovery v203.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -177,7 +177,7 @@ function cliffSurface(){
   // Keep the monastery's wall-facing rock nearly planar and exposed.
   return [x,y,z];
  }
- for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
+ for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,x=-24+u*48,y=38*(1-v)-26*v,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
   const geology=rockFbm(a[0]*.12+8,a[1]*.11-4); // V203.2: sample the generated cliff vertex, not out-of-scope coordinates.
   const strata=vnoise(a[0]*.045,a[1]*.23);
   const fracture=Math.pow(Math.max(0,vnoise(a[0]*.34+12,a[1]*.028)),4);
