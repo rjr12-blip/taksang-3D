@@ -75,6 +75,15 @@ jobs:
                 fullPage: false,
                 animations: 'disabled'
               });
+              for (const view of ['architecture', 'cliff', 'approach']) {
+                await page.selectOption('#viewSelect', view);
+                await page.waitForTimeout(1800);
+                await page.screenshot({
+                  path: `inspection/taktsang-${view}.png`,
+                  fullPage: false,
+                  animations: 'disabled'
+                });
+              }
               // Capture independent camera presets so architecture, cliff seating,
               // circulation and the overall settlement can be inspected separately.
               // Keep the capture focused on the model; manual orbit controls remain available in the preview.
