@@ -126,3 +126,5 @@ jobs:
           path: inspection/
           if-no-files-found: warn
           retention-days: 14
+
+# V198 syntax-corrected render verification
