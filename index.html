@@ -29,7 +29,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 203.5 · Multi-scale natural granite</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 204.0 · Cliff-embedded architecture study</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
 <div id="status" aria-live="polite">V203.3 · GREY GRANITE CLIFF</div>
 <div id="controls">
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V203.0 · CLIFF-INTEGRATED SITE';
+status.textContent='V204.0 · ARCHITECTURE AND CLIFF CORRECTION';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xdce6ed,0x353b3c,1.48));
 const sun=new THREE.DirectionalLight(0xffe1c5,2.35);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -166,14 +166,14 @@ function cliffSurface(){
   const y=crest*(1-v)+toe*v+bedding;
   // Multi-scale, non-periodic granite relief. Higher spatial frequencies
   // prevent the broad smears and repeated curtain-like vertical bands.
-  const broad=rockFbm(x*.22,y*.20);
-  const medium=rockFbm(x*.56+31,y*.49-7);
-  const fine=rockFbm(x*1.38-13,y*1.20+19);
-  const grain=vnoise(x*2.35+7,y*2.05-12);
+  const broad=rockFbm(x*.18,y*.17);
+  const medium=rockFbm(x*.62+31,y*.57-7);
+  const fine=rockFbm(x*1.75-13,y*1.58+19);
+  const grain=vnoise(x*3.2+7,y*2.9-12);
   const crackField=vnoise(x*.34+17,y*.075+9);
   const fractures=Math.pow(Math.max(0,.16-Math.abs(crackField)),2);
   let z=backSide?-16.0:6.15;
-  z+=broad*.78+medium*.38+fine*.15+grain*.035;
+  z+=broad*.58+medium*.42+fine*.23+grain*.07;
   z-=fractures*(backSide?.10:.34);
   // Keep the monastery's wall-facing rock nearly planar and exposed.
   return [x,y,z];
@@ -183,10 +183,10 @@ function cliffSurface(){
   const strata=vnoise(a[0]*.09,a[1]*.18);
   const crackField=vnoise(a[0]*.34+17,a[1]*.075+9);
   const fracture=Math.pow(Math.max(0,.16-Math.abs(crackField)),2);
-  const grain=rockFbm(a[0]*.86-4,a[1]*.78+16);
+  const grain=rockFbm(a[0]*1.35-4,a[1]*1.22+16);
   let c=new THREE.Color(0x62686a).lerp(new THREE.Color(0xa4a8a3),.31+geology*.16+strata*.045);
   c.lerp(new THREE.Color(0x444b4e),fracture*.20);
-  c.lerp(new THREE.Color(0x8c918e),grain*.07);
+  c.lerp(new THREE.Color(0x8c918e),grain*.11);
   colors.push(c.r,c.g,c.b)}}
  const count=(nx+1)*(ny+1);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d)}
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
@@ -220,10 +220,10 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
  const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=rot;root.scale.setScalar(s);parent.add(root);
  const baseW=type===0?4.25:type===1?3.55:4.65,baseD=type===0?3.35:type===1?2.75:3.15;
  const w=baseW*(type===0?.852:type===1?.86:.84),d=baseD*(type===0?.701:type===1?.72:.74);
- const h=type===0?4.50:type===1?2.42:2.58,baseY=.62;
+ const h=type===0?4.50:type===1?2.42:2.58,baseY=.16;
  const mainLowerH=2.00,mainMiddleH=1.35,mainUpperH=h-mainLowerH-mainMiddleH;
  const mainMiddleW=w*.86,mainMiddleD=d*.86,mainUpperW=w*.74,mainUpperD=d*.74;
- box(root,baseW,.62,baseD,rock[1],0,.31,0);
+ box(root,baseW,.16,baseD,rock[1],0,.08,0);
  if(type===0){
   // Three stepped masonry levels: lower dubkhang, middle hall and upper shrine tier.
   const lowerPoly=[[-w*.43,-d*.50],[w*.43,-d*.50],[w*.50,-d*.40],[w*.50,d*.40],[w*.43,d*.50],[-w*.43,d*.50],[-w*.50,d*.40],[-w*.50,-d*.40]];
@@ -915,54 +915,7 @@ const shrineShelves=new THREE.Group();geologyDetails.add(shrineShelves);
  // Older experimental courts and gallery bridges stay disabled; the new path is
  // a sequence of broad stone treads, narrow landings and short retaining cheeks.
  forecourts.visible=false;circulation.visible=false;v180Ledges.visible=false;
- const taktsangRoute=new THREE.Group();complex.add(taktsangRoute);
- const routeStone=[rock[0],rock[1],rock[2],rock[4]];
- const entries=plan.map((p)=>{const [x,y,z,scale,rot,type]=p,depth=(type===0?3.35:type===1?2.75:3.15)*scale,localZ=depth*.5+.30;return new THREE.Vector3(x+Math.sin(rot)*localZ,y+.10,z+Math.cos(rot)*localZ)});
- entries.forEach((entry,i)=>{
-  const [x,y,z,scale,rot,type]=plan[i],width=(type===0?4.25:type===1?3.55:4.65)*scale;
-  const landing=box(taktsangRoute,Math.max(1.25,width*.42),.18,1.05*scale,routeStone[(i+1)%4],entry.x,entry.y-.02,entry.z);
-  landing.rotation.y=rot;
-  // Low cheek stones make the entrance landing feel cut into the rock, not railed like a bridge.
-  for(const side of [-1,1]){
-   const cheek=box(taktsangRoute,.18,.30,.78*scale,routeStone[(i+2)%4],
-    entry.x+Math.cos(rot)*side*Math.max(.62,width*.22),entry.y+.10,entry.z-Math.sin(rot)*side*Math.max(.62,width*.22));
-   cheek.rotation.y=rot;
-  }
- });
- for(let i=0;i<entries.length-1;i++){
-  const A=entries[i],B=entries[i+1],control=A.clone().add(B).multiplyScalar(.5);
-  control.x+=(i%2===0?-.30:.30);control.z+=(i%2===0?.38:-.22);
-  const curve=new THREE.QuadraticBezierCurve3(A,control,B);
-  const length=curve.getLength(),count=Math.max(5,Math.ceil(length/.58));
-  for(let k=0;k<count;k++){
-   const t=(k+.5)/count,p=curve.getPoint(t),tan=curve.getTangent(t),yaw=Math.atan2(tan.x,tan.z);
-   const tread=box(taktsangRoute,.98,.18,.48,routeStone[(i+k)%4],p.x,p.y-.08,p.z);
-   tread.rotation.y=yaw;
-   // A darker nosing gives each tread a legible front edge without bright bridge-like trim.
-   const nosing=box(taktsangRoute,.90,.045,.075,rock[3],p.x,p.y+.025,p.z+.19*Math.cos(yaw));
-   nosing.rotation.y=yaw;
-  }
-  // A few irregular retaining stones sit against the uphill side of each flight.
-  for(let k=1;k<4;k++){
-   const t=k/4,p=curve.getPoint(t),tan=curve.getTangent(t),side=new THREE.Vector3(tan.z,0,-tan.x).normalize();
-   const stone=add(new THREE.DodecahedronGeometry(1,0),routeStone[(i+k+2)%4],taktsangRoute,false);
-   stone.position.set(p.x+side.x*.72,p.y-.02,p.z+side.z*.72);
-   stone.scale.set(.34,.23,.30);stone.rotation.y=Math.atan2(tan.x,tan.z);
-  }
- }
-// V191: retain the approach as a narrow, irregular stair cut into the slope.
-// Avoid paired bright edging that made the former path look like a floating bridge.
-const approachStones=new THREE.Group();complex.add(approachStones);
-for(let i=0;i<24;i++){
- const t=i/23,x=-14.2+t*7.8+Math.sin(i*1.7)*.10;
- const y=3.0+t*7.15,z=11.55-t*2.45+Math.sin(i*.8)*.12;
- const slab=add(new THREE.DodecahedronGeometry(1,0),buttressMat[i%4],approachStones);
- slab.position.set(x,y,z);slab.scale.set(.38+(i%3)*.035,.085,.36+(i%4)*.025);
- slab.rotation.set(.02,(i%2?-.10:.08),-.055);
-}
-// Stair treads remain; detached decorative edge boulders are omitted.
-
-// No floating shrubs or detached rock decorations on the exposed cliff face.
+ // No floating stair treads, detached retaining stones or artificial landings.\n// No floating shrubs or detached rock decorations on the exposed cliff face.
 const cliffPlants=[];
 
 // V18 — Himalayan landscape ecology and environmental depth.
