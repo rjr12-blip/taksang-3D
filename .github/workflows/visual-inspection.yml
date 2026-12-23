@@ -3,7 +3,7 @@ name: Visual inspection
 on:
   workflow_dispatch:
   push:
-    branches: [main, v203-recovery-from-v200, v219-fractured-granite-promontory, v221-volumetric-taktsang-rebuild]
+    branches: [main, v203-recovery-from-v200, v219-fractured-granite-promontory, v221-volumetric-taktsang-rebuild, v222-sculpted-open-granite-cleft]
     paths:
       - 'index.html'
       - '.github/workflows/visual-inspection.yml'
