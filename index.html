@@ -190,6 +190,16 @@ function cliffSurface(){
   z+=horizontalBedding*.95;
   z+=ridgeA*.82+ridgeB*.58-strataCut*.42;
   z-=jointA*(.45+smooth(4,12,y)*.8)+jointB*.42;
+  if(backSide){
+   // V224: the rear is a broad, sloping mountain mass, not a parallel copy
+   // of the front face. Its shoulders flare into the surrounding mountain;
+   // irregular depth and rear relief prevent a cut-out slab silhouette.
+   const rearNoise=rockFbm(x*.065+43,y*.052-27);
+   const rearX=x*(1.30+.045*Math.sin(y*.085))+Math.sin(y*.075+x*.035)*2.2+rearNoise*1.8;
+   const rearY=y+2.8*Math.sin(x*.095)+rearNoise*1.7;
+   const rearZ=-24.5+1.9*broad+1.25*medium+.65*shoulderRib+rearNoise*1.2;
+   return [rearX,rearY,rearZ];
+  }
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,x=-24+u*48,y=38*(1-v)-26*v,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
