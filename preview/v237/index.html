@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="en">
+<!-- V236 integrated monastery geometry checkpoint -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#171b1b">
+<meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
+<title>Paro Taktsang — Rock Contact and Connected Galleries V237</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none;overscroll-behavior:contain}
+#hud{position:fixed;left:14px;top:14px;z-index:3;max-width:min(340px,calc(100vw - 28px));pointer-events:none}
+.kicker{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#e0c293}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(21px,5vw,34px);line-height:1.04;margin:7px 0;color:#f2e8d7}
+#sub{font-size:11px;line-height:1.5;color:#d0d0c5;max-width:290px}
+#controls{position:fixed;left:14px;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:7px;flex-wrap:wrap;z-index:4;max-height:min(35vh,190px);overflow-y:auto;overscroll-behavior:contain;padding:8px 9px 9px;scrollbar-width:thin;background:linear-gradient(145deg,rgba(19,24,23,.68),rgba(19,24,23,.28));border:1px solid rgba(224,194,147,.18);border-radius:17px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+button{border:1px solid #9b8a70;background:rgba(24,29,28,.86);color:#eee4d3;border-radius:20px;padding:9px 12px;font-size:11px;letter-spacing:.02em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:manipulation;cursor:pointer}
+button:active{background:#806344}button:focus-visible{outline:2px solid #e0c293;outline-offset:2px}
+button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
+#hint{position:fixed;right:14px;top:16px;color:#d4d0c2;font-size:10px;text-align:right;z-index:3;pointer-events:none}
+#status{position:fixed;right:14px;bottom:62px;color:#d4d0c2;font-size:10px;z-index:3;text-align:right;pointer-events:none}
+#err{display:none;position:fixed;inset:12px;background:#251b1b;color:#ffe4d5;padding:18px;z-index:10;white-space:pre-wrap;font:13px/1.5 monospace;border:1px solid #a76c59;border-radius:12px;overflow:auto}
+#viewSelect{display:none;border:1px solid #9b8a70;background:rgba(24,29,28,.94);color:#eee4d3;border-radius:20px;padding:9px 12px;font-size:11px;min-width:145px;max-width:100%;}
+@media(max-width:700px){#controls{max-height:20vh;gap:6px}#controls [data-view]{display:none}#viewSelect{display:block}#status{bottom:74px}}
+@media(max-width:520px){#controls{left:9px;right:9px;bottom:max(9px,env(safe-area-inset-bottom));padding:7px;max-height:25vh}#hint{top:auto;bottom:66px;left:14px;right:auto;text-align:left}#status{bottom:112px;max-width:52%;line-height:1.4}#controls{max-height:31vh;gap:6px}button{padding:9px 11px;font-size:10px}}
+@media(orientation:landscape) and (max-height:520px){#controls{max-height:25vh;right:10px;bottom:8px}#hud{top:9px;left:10px}#status{bottom:42px}}
+</style>
+<!-- V204.1: bird's-eye composition inspection build -->
+<!-- V208: embed building bases into the exposed granite face; no visible podiums -->
+<!-- V237 rock contact and connected gallery visual capture trigger -->
+</head>
+<body>
+<div id="scene"></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 237 · Rock contact and connected galleries</div></div>
+<div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
+<div id="status" aria-live="polite">V236 · INTEGRATED MONASTERY</div>
+<div id="controls">
+<select id="viewSelect" aria-label="Choose camera view">
+<option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
+</select>
+<button data-view="overview" aria-pressed="true">Overview</button><button data-view="birdseye" aria-pressed="false">Bird’s-eye plan</button><button data-view="approach" aria-pressed="false">Approach</button><button data-view="cliff" aria-pressed="false">Cliff face</button><button data-view="architecture" aria-pressed="false">Architecture</button><button data-view="detail" aria-pressed="false">Close detail</button><button data-view="valley" aria-pressed="false">Valley view</button><button data-view="courtyard" aria-pressed="false">Terraces</button><button data-view="roofline" aria-pressed="false">Roofline</button><button data-view="eaves" aria-pressed="false">Eaves detail</button><button data-view="entry" aria-pressed="false">Entrance detail</button><button data-view="supports" aria-pressed="false">Cliff supports</button><button data-view="base" aria-pressed="false">Rock foundations</button><button data-view="panorama" aria-pressed="false">Panorama</button><button data-view="forest" aria-pressed="false">Forest edge</button><button data-view="monastery" aria-pressed="false">Monastery composition</button><button id="reset">Recenter</button><button id="build">Build sequence</button><button id="grow">Grow forest</button><button id="fullSequence">Full sequence</button><button id="showAll">Show complete scene</button>
+</div>
+<div id="err"></div>
+<script type="module">
+const errBox=document.getElementById('err');
+function showError(e){
+ errBox.style.display='block';
+ errBox.textContent='The 3D scene could not start.\\n\\nCheck your internet connection and WebGL support, then reload.\\n\\n'+(e?.stack||e?.message||e);
+}
+try{
+const THREE=await import('https://esm.sh/three@0.180.0');
+const {OrbitControls}=await import('https://esm.sh/three@0.180.0/examples/jsm/controls/OrbitControls.js');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc3cbd0);scene.fog=new THREE.FogExp2(0xc3cbd0,.0025);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,500);camera.position.set(30,22,48);
+const mobile=matchMedia('(max-width:700px)').matches;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+const renderDPR=()=>Math.min(devicePixelRatio||1,matchMedia('(max-width:700px)').matches?1.25:1.6);
+renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+document.getElementById('scene').appendChild(renderer.domElement);
+const status=document.getElementById('status');
+status.textContent='V237 · ROCK CONTACT + GALLERIES';
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,11,3);
+controls.enableDamping=true;controls.dampingFactor=.075;
+controls.enableZoom=true;controls.zoomSpeed=1.0;controls.zoomToCursor=false;
+controls.enablePan=true;controls.screenSpacePanning=true;controls.panSpeed=.75;
+controls.rotateSpeed=.8;controls.minDistance=6;controls.maxDistance=185;
+const targetBounds={minX:-22,maxX:22,minY:-22,maxY:38,minZ:-20,maxZ:18};
+function keepTargetNearScene(){
+ const t=controls.target;
+ const x=THREE.MathUtils.clamp(t.x,targetBounds.minX,targetBounds.maxX);
+ const y=THREE.MathUtils.clamp(t.y,targetBounds.minY,targetBounds.maxY);
+ const z=THREE.MathUtils.clamp(t.z,targetBounds.minZ,targetBounds.maxZ);
+ const dx=x-t.x,dy=y-t.y,dz=z-t.z;
+ if(dx||dy||dz){camera.position.x+=dx;camera.position.y+=dy;camera.position.z+=dz;t.set(x,y,z);}
+}
+controls.maxPolarAngle=Math.PI*.49;
+scene.add(new THREE.HemisphereLight(0xdce6ed,0x353b3c,1.48));
+const sun=new THREE.DirectionalLight(0xffe1c5,2.35);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xb7cbd8,1.05);fill.position.set(30,20,-30);scene.add(fill);
+const mat=(color,rough=1)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const rock=[mat(0x6e6c66),mat(0x89877f),mat(0xa6a49b),mat(0x555650),mat(0x96948b),mat(0x77766f)];
+const earth=mat(0x4e5949),grass=mat(0x68765a),wall=mat(0xe9e3d6),wall2=mat(0xcfc7b8),wood=mat(0x49352a),wood2=mat(0x71503a),roof=mat(0x7a352c),roofDark=mat(0x4a2926),gold=mat(0xb18b4d),dark=mat(0x2c2925),maroon=mat(0x71372f),roofTrim=new THREE.MeshStandardMaterial({color:0x987443,roughness:.62,metalness:.16});
+const seeded=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const noise=(x,z)=>Math.sin(x*1.7+z*.8)*.48+Math.sin(z*2.35-x*.43)*.28+Math.sin(x*.53+z*1.9)*.24;
+// V90: use the same analytic height field for terrain and vegetation placement.
+// This prevents trees from floating above, or being buried inside, the shoulder terrain.
+function terrainHeight(x,z){
+ // The generated terrain mesh ends at z=-0.8; the flat forest floor begins beyond it.
+ if(z>-.8)return -26.0;
+ const spine=19*Math.exp(-Math.pow((z+36)/14,2))*Math.exp(-Math.pow(x/35,2));
+ const left=9*Math.exp(-Math.pow((x+25)/12,2))*Math.exp(-Math.pow((z+37)/12,2));
+ const right=11*Math.exp(-Math.pow((x-23)/14,2))*Math.exp(-Math.pow((z+40)/13,2));
+ return -1+spine+left+right+4*Math.exp(-Math.pow((z+20)/15,2))*Math.exp(-Math.pow(x/40,2))+noise(x*.16,z*.17)*1.1;
+}
+const smooth=(a,b,x)=>{let t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function add(geo,material,parent=scene,shadow=true){const m=new THREE.Mesh(geo,material);m.castShadow=shadow;m.receiveShadow=shadow;parent.add(m);return m}
+function box(parent,w,h,d,material,x,y,z){const m=add(new THREE.BoxGeometry(w,h,d),material,parent);m.position.set(x,y,z);return m}
+function cylinder(parent,r1,r2,h,material,x,y,z,seg=8){const m=add(new THREE.CylinderGeometry(r1,r2,h,seg),material,parent);m.position.set(x,y,z);return m}
+function terrain(){
+ const group=new THREE.Group();scene.add(group);
+ const nx=144,nz=68,p=[],idx=[],col=[];
+ for(let j=0;j<=nz;j++){let z=-62+j*.9;for(let i=0;i<=nx;i++){let x=-45+i*(90/nx);
+  let spine=19*Math.exp(-Math.pow((z+36)/14,2))*Math.exp(-Math.pow(x/35,2));
+  let left=9*Math.exp(-Math.pow((x+25)/12,2))*Math.exp(-Math.pow((z+37)/12,2)),right=11*Math.exp(-Math.pow((x-23)/14,2))*Math.exp(-Math.pow((z+40)/13,2));
+  let h=terrainHeight(x,z);
+  p.push(x,h,z);let c=new THREE.Color(0x65766a).lerp(new THREE.Color(0xaaa58d),smooth(8,25,h));col.push(c.r,c.g,c.b);
+ }}
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;idx.push(a,c,b,b,c,d)}
+ let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+ add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
+ for(let l=0;l<3;l++){const s=new THREE.Shape();s.moveTo(-75,-9);for(let i=0;i<=75;i++){let x=-75+i*2;s.lineTo(x,19+l*5+Math.sin(i*.37+l*1.4)*3.5+Math.sin(i*.14+l)*5)}s.lineTo(75,-9);s.closePath();let m=add(new THREE.ShapeGeometry(s,64),mat([0x77877e,0x89968b,0xa2aa9e][l]),group,false);m.position.z=-67-l*3;m.material.side=THREE.DoubleSide}
+ // V216: remove the detached side-wall meshes. The cliff is one continuous
+ // widening rock body with a broken natural perimeter, not a slab flanked by walls.
+ }
+const plan=[
+ // V236: compressed, overlapping settlement footprint. The lower hall anchors
+ // the foreground; the principal sanctuary rises behind it; smaller shrines
+ // turn uphill and right. Building footprints intentionally meet at galleries.
+ [-9.25,10.55,7.55,1.18,-.18,1], // lower foreground hall
+ [-5.10,12.55,6.35,1.30,-.08,0], // dominant central sanctuary
+ [-1.35,13.55,5.95,.98,.10,2],   // adjoining middle shrine
+ [1.15,14.75,5.65,.88,.16,1],    // uphill chapel
+ [3.55,15.15,5.45,.86,-.12,2],   // linked gallery range
+ [5.65,16.65,5.15,.80,.18,1],    // upper approach shrine
+ [8.15,18.55,4.85,.76,.20,1],    // Namsey upper precipice
+ [6.55,18.00,6.10,.78,-.10,1]    // Tshepamed, tucked behind Namsey
+];
+terrain();
+function cliffSurface(){
+ const group=new THREE.Group();scene.add(group);
+ const nx=240,ny=160,front=[],back=[],colors=[],indices=[];
+ function vnoise(x,y){
+  const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+  const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+  const h=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return (n-Math.floor(n))*2-1};
+  const a=h(ix,iy),b=h(ix+1,iy),c=h(ix,iy+1),d=h(ix+1,iy+1);
+  const ab=a+(b-a)*sx,cd=c+(d-c)*sx;
+  return ab+(cd-ab)*sy;
+ }
+ function rockFbm(x,y){
+  return .58*vnoise(x,y)+.27*vnoise(x*2.13+17,y*2.13-9)+.15*vnoise(x*4.4-23,y*4.4+11);
+ }
+ const shelfSites=[
+  [-9.25,10.85,5.1,3.8],[-5.10,12.85,5.8,4.1],[-1.35,13.85,4.4,3.4],
+  [1.15,15.05,4.0,3.2],[3.55,15.45,3.8,3.0],[5.65,16.95,3.6,2.8],
+  [8.15,18.85,3.4,2.7],[6.55,18.30,3.6,2.8],[-12.65,8.05,3.4,2.8]
+ ];
+ function point(u,v,backSide=false){
+  const rawBase=-24+u*48;
+  // The real Taktsang escarpment is asymmetric: the lower rock mass
+  // narrows and shifts toward the monastery, while the upper cliff stays
+  // broad and overhanging above the shrine roofs.
+  // Broad upper escarpment, then a strong asymmetric taper into the
+  // exposed rock prow below the monastery rather than a rectangular wall.
+  const taper=1-.43*smooth(.08,.96,v);
+  const centerShift=-2.8*smooth(.18,.95,v)+1.15*Math.sin(v*4.7);
+  const rawX=rawBase*taper+centerShift+Math.sign(rawBase)*Math.pow(Math.abs(rawBase)/24,3)*1.35*Math.sin(v*10.5+rawBase*.13);
+  // V213: an irregular, deeply cut granite escarpment. The skyline and
+  // side profile now break independently; the central monastery sits within
+  // a recessed rock amphitheatre framed by projecting natural ribs.
+  const crest=36.5+4.8*vnoise(rawX*.075,2.7)+2.1*vnoise(rawX*.19,7.1)+.85*Math.sin(rawX*.31);
+  const toe=-25+5.2*vnoise(rawX*.065,-3.2)+2.2*vnoise(rawX*.17,-8.4);
+  const bedding=.62*vnoise(rawX*.055,v*7.5+4)+.22*vnoise(rawX*.17,v*18);
+  const y=crest*(1-v)+toe*v+bedding;
+  const edgeFade=Math.pow(Math.abs(rawBase)/24,2.2);
+  const x=rawX+Math.sin(y*.105+rawX*.075)*1.45+vnoise(rawX*.12,y*.055)*1.0
+    +Math.sign(rawX)*edgeFade*(1.8+2.8*vnoise(rawX*.08,y*.045)+.85*Math.sin(y*.34+rawX*.27));
+  // Ridged, multi-scale granite: angular ribs and fractured planes replace
+  // the smooth cloudy marbling that made the previous cliff look melted.
+  const broad=rockFbm(x*.052,y*.038);
+  const medium=rockFbm(x*.17+31,y*.105-7);
+  const fine=rockFbm(x*.47-13,y*.29+19);
+  const ridgeA=1-Math.abs(vnoise(x*.105+8,y*.052-3));
+  const ridgeB=1-Math.abs(vnoise(x*.245-5,y*.092+14));
+  const verticalFracture=Math.pow(Math.max(0,vnoise(x*.23+5,y*.018-8)),7);
+  const horizontalBedding=vnoise(x*.052,y*.092);
+  // A narrow recessed alcove sits behind the buildings; the cliff shoulders
+  // remain massive and irregular rather than forming a smooth bowl.
+  const central=smooth(-13,-8,x)*(1-smooth(8,14,x))*smooth(5,10,y)*(1-smooth(23,29,y));
+  const shoulderRib=Math.sin(x*.29+y*.025)*1.55+Math.sin(x*.115-y*.052)*1.10;
+  const buttress=(Math.exp(-Math.pow((x+18.0)/3.7,2))*1.7+Math.exp(-Math.pow((x-16.0)/4.2,2))*1.45)*smooth(-2,5,y)*(1-smooth(31,38,y));
+  const overhang=smooth(23,30,y)*(1-smooth(36,43,y))*(.5+.5*Math.cos((x+5)*.19));
+  const strataCut=Math.pow(Math.max(0,Math.sin(y*.39+vnoise(x*.055,y*.026)*1.4)),12);
+  const jointA=Math.pow(Math.max(0,Math.sin(x*.43+Math.sin(y*.075)*1.4)),22);
+  const jointB=Math.pow(Math.max(0,Math.sin(x*.19-y*.12+vnoise(x*.05,y*.04))),18);
+  let z=backSide?-10.0+1.05*broad+1.15*medium+.35*shoulderRib:6.0;
+  z+=broad*1.05+medium*1.35+fine*.52+shoulderRib*.82;
+  z+=buttress+overhang*4.6; // projecting granite brow above the recessed buildings
+  z-=central*4.6; // deep recessed sanctuary alcove, carved into solid rock
+   // V236: supporting rock shoulders are continuous deformations of the cliff,
+   // not separate podiums placed under individual buildings.
+   for(const [sx,sy,rx,ry] of shelfSites){
+    const d=Math.sqrt(Math.pow((x-sx)/rx,2)+Math.pow((y-sy)/ry,2));
+    z+=1.15*(1-smooth(.78,1.28,d));
+   }
+  z-=verticalFracture*(backSide?.15:1.65);
+  z+=horizontalBedding*.38;
+  z+=ridgeA*.72+ridgeB*.52-strataCut*.16;
+  z-=jointA*(.45+smooth(4,12,y)*.8)+jointB*.42;
+  return [x,y,z];
+ }
+ for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,x=-24+u*48,y=38*(1-v)-26*v,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
+  const geology=rockFbm(a[0]*.12+8,a[1]*.11-4); // V203.2: sample the generated cliff vertex, not out-of-scope coordinates.
+  const strata=vnoise(a[0]*.045,a[1]*.23);
+  const fracture=Math.pow(Math.max(0,vnoise(a[0]*.34+12,a[1]*.028)),4);
+  const warm= vnoise(a[0]*.072+17,a[1]*.061-9);
+  let c=new THREE.Color(0x66645e).lerp(new THREE.Color(0xaaa397),.24+geology*.15+strata*.11);
+  c.lerp(new THREE.Color(0x414542),fracture*.17);
+  c.lerp(new THREE.Color(0x8d806d),Math.max(0,warm)*.065);
+  c.lerp(new THREE.Color(0x7b827e),Math.max(0,geology)*.12);
+  colors.push(c.r,c.g,c.b)}}
+ const count=(nx+1)*(ny+1);
+ // V225: retain the V223 no-through-hole cliff composition; refine geology only. The reference shows a massive overhanging escarpment
+ // with a deep recessed alcove beneath it; the valley remains open on the right.
+ // Keep every cliff face cell and build the recess into the rock's depth profile.
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;
+  indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d);
+ }
+ let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
+
+ // Close the outside perimeter: the escarpment is a rock volume, not two exposed sheets.
+ const edgePositions=[],edgeIndices=[];
+ function edgeQuad(a,b){
+  const k=edgePositions.length/3;
+  edgePositions.push(front[a*3],front[a*3+1],front[a*3+2],front[b*3],front[b*3+1],front[b*3+2],
+   back[b*3],back[b*3+1],back[b*3+2],back[a*3],back[a*3+1],back[a*3+2]);
+  edgeIndices.push(k,k+1,k+2,k,k+2,k+3);
+ }
+ for(let i=0;i<nx;i++){edgeQuad(i,i+1);edgeQuad(ny*(nx+1)+i+1,ny*(nx+1)+i);}
+ for(let j=0;j<ny;j++){edgeQuad(j*(nx+1)+nx,(j+1)*(nx+1)+nx);edgeQuad((j+1)*(nx+1),j*(nx+1));}
+ const eg=new THREE.BufferGeometry();
+ eg.setAttribute('position',new THREE.Float32BufferAttribute(edgePositions,3));
+ eg.setIndex(edgeIndices);eg.computeVertexNormals();
+ add(eg,new THREE.MeshStandardMaterial({color:0x5a5d57,roughness:1,side:THREE.DoubleSide}),group,false);
+ // V221: the cliff is a single irregular granite promontory. The previous
+ // lateral sheet-shoulders are deliberately removed; the exposed face now
+ // narrows into a broken lower buttress and blends into the forested mountain.
+ // Natural crest is part of the continuous cliff mesh; no separate ridge overlay.
+  // V203: remove decorative capstone chain; the crest is defined by continuous natural rock geometry.
+ // V198: one continuous deeply fractured cliff face; no detached podiums or decorative overlays. Visual-inspection capture enabled.
+// Two small cave/shrine recesses are set into the outer cliff margins.
+ // No cave mouths, arches or artificial openings on the exposed cliff.\n // V198: leave the lower cliff face open so its full descent remains visible.
+  return group;
+}
+cliffSurface();
+// V180: extruded architectural footprints replace generic rectangular wall masses.
+// Coordinates are local X/Z points; the extrusion creates a true vertical wall volume.
+function wallPrism(parent,points,height,material,bottom){
+ const shape=new THREE.Shape();
+ shape.moveTo(points[0][0],points[0][1]);
+ for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);
+ shape.closePath();
+ const geometry=new THREE.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:1});
+ geometry.computeVertexNormals();
+ const mesh=add(geometry,material,parent,true);
+ mesh.rotation.x=Math.PI/2;
+ mesh.position.set(0,bottom+height,0);
+ return mesh;
+}
+function building(parent,x,y,z,s=1,rot=0,type=0){
+ const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=rot;root.scale.setScalar(s);parent.add(root);
+ const baseW=type===0?4.25:type===1?3.55:4.65,baseD=type===0?3.35:type===1?2.75:3.15;
+ const w=baseW*(type===0?.852:type===1?.86:.84),d=baseD*(type===0?.701:type===1?.72:.74);
+ const h=type===0?4.50:type===1?2.42:2.58,baseY=.08;
+ const mainLowerH=2.00,mainMiddleH=1.35,mainUpperH=h-mainLowerH-mainMiddleH;
+ const mainMiddleW=w*.86,mainMiddleD=d*.86,mainUpperW=w*.74,mainUpperD=d*.74;
+ // V208: no projecting rectangular plinth; the lower masonry meets the cliff face directly.
+ if(type===0){
+  // Three stepped masonry levels: lower dubkhang, middle hall and upper shrine tier.
+  const lowerPoly=[[-w*.43,-d*.50],[w*.43,-d*.50],[w*.50,-d*.40],[w*.50,d*.40],[w*.43,d*.50],[-w*.43,d*.50],[-w*.50,d*.40],[-w*.50,-d*.40]];
+  const middlePoly=[[-mainMiddleW*.42,-mainMiddleD*.50],[mainMiddleW*.42,-mainMiddleD*.50],[mainMiddleW*.50,-mainMiddleD*.38],[mainMiddleW*.50,mainMiddleD*.38],[mainMiddleW*.42,mainMiddleD*.50],[-mainMiddleW*.42,mainMiddleD*.50],[-mainMiddleW*.50,mainMiddleD*.38],[-mainMiddleW*.50,-mainMiddleD*.38]];
+  const upperPoly=[[-mainUpperW*.42,-mainUpperD*.50],[mainUpperW*.42,-mainUpperD*.50],[mainUpperW*.50,-mainUpperD*.38],[mainUpperW*.50,mainUpperD*.38],[mainUpperW*.42,mainUpperD*.50],[-mainUpperW*.42,mainUpperD*.50],[-mainUpperW*.50,mainUpperD*.38],[-mainUpperW*.50,-mainUpperD*.38]];
+  wallPrism(root,lowerPoly,mainLowerH,wall,baseY);
+  wallPrism(root,middlePoly,mainMiddleH,wall,baseY+mainLowerH);
+  wallPrism(root,upperPoly,mainUpperH,wall,baseY+mainLowerH+mainMiddleH);
+  for(const xx of [-w*.48,w*.48])for(const zz of [-d*.48,d*.48])box(root,.17,mainLowerH+.10,.17,wood,xx,baseY+mainLowerH/2,zz);
+  for(const xx of [-mainMiddleW*.48,mainMiddleW*.48])for(const zz of [-mainMiddleD*.48,mainMiddleD*.48])box(root,.15,mainMiddleH+.10,.15,wood,xx,baseY+mainLowerH+mainMiddleH/2,zz);
+  for(const xx of [-mainUpperW*.48,mainUpperW*.48])for(const zz of [-mainUpperD*.48,mainUpperD*.48])box(root,.14,mainUpperH+.10,.14,wood,xx,baseY+mainLowerH+mainMiddleH+mainUpperH/2,zz);
+  for(const levelY of [baseY+mainLowerH,baseY+mainLowerH+mainMiddleH]){
+   const levelW=levelY<baseY+mainLowerH+.01?w:mainMiddleW,levelD=levelY<baseY+mainLowerH+.01?d:mainMiddleD;
+   box(root,levelW+.22,.18,.19,wood2,0,levelY,d/2+.015);box(root,levelW+.22,.18,.19,wood2,0,levelY,-d/2-.015);
+   box(root,.19,.18,levelD+.22,wood2,levelW/2+.015,levelY,0);box(root,.19,.18,levelD+.22,wood2,-levelW/2-.015,levelY,0);
+  }
+ }else{
+  if(type===1){wallPrism(root,[[-w*.36,-d*.50],[w*.36,-d*.50],[w*.50,-d*.32],[w*.50,d*.32],[w*.36,d*.50],[-w*.36,d*.50],[-w*.50,d*.32],[-w*.50,-d*.32]],h,wall,baseY)}else{wallPrism(root,[[-w*.50,-d*.50],[w*.50,-d*.50],[w*.50,d*.50],[w*.22,d*.50],[w*.22,d*.10],[-w*.22,d*.10],[-w*.22,d*.50],[-w*.50,d*.50]],h,wall,baseY)}
+  for(const xx of [-w*.48,w*.48])for(const zz of [-d*.48,d*.48])box(root,.17,h+.12,.17,wood,xx,baseY+h/2,zz);
+ }
+ for(const yy of [baseY+.16,baseY+.42,baseY+h-.16]){
+  const upper=type===0&&yy>baseY+mainLowerH;
+  const fw=upper?mainUpperW:w,fd=upper?mainUpperD:d;
+  box(root,fw+.08,.14,.14,wood,0,yy,-fd/2-.015);box(root,fw+.08,.14,.14,wood,0,yy,fd/2+.015);
+  box(root,.14,.14,fd+.08,wood,-fw/2-.015,yy,0);box(root,.14,.14,fd+.08,wood,fw/2+.015,yy,0);
+ }
+ function windowBay(axis,side,cx,cy,width=.62,height=.92){const zFace=axis==='z',depth=.105,tier=type===0?(cy>baseY+mainLowerH+mainMiddleH?2:cy>baseY+mainLowerH?1:0):0,fw=tier===2?mainUpperW:tier===1?mainMiddleW:w,fd=tier===2?mainUpperD:tier===1?mainMiddleD:d,face=(zFace?fd/2:fw/2)*side;if(zFace){box(root,width,height,depth,wood,cx,cy,face);box(root,width*.76,height*.78,.035,dark,cx,cy,face+side*.065);box(root,.065,height*.76,.045,wood2,cx,cy,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy-height*.27,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy+height*.27,face+side*.09);box(root,.045,height*.64,.045,wood2,cx-width*.23,cy,face+side*.09);box(root,.045,height*.64,.045,wood2,cx+width*.23,cy,face+side*.09)}else{box(root,depth,height,width,wood,face,cy,cx);box(root,.035,height*.78,width*.76,dark,face+side*.065,cy,cx);box(root,.045,height*.76,.065,wood2,face+side*.09,cy,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy-height*.27,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy+height*.27,cx);box(root,.045,height*.64,.045,wood2,face+side*.09,cy,cx-width*.23);box(root,.045,height*.64,.045,wood2,face+side*.09,cy,cx+width*.23)}}
+ const winY=type===0?baseY+1.30:baseY+1.58;
+ for(const side of [-1,1]){
+  for(let i=0;i<3;i++){const cx=(i-1)*.98;if(!(side===1&&i===1))windowBay('z',side,cx,winY,type===1?.56:.64,type===0?.82:.9)}
+  for(let i=0;i<2;i++)windowBay('x',side,(i-.5)*.82,winY,.58,.82);
+ }
+ if(type===0){
+  const middleY=baseY+mainLowerH+.70,upperY=baseY+mainLowerH+mainMiddleH+.57;
+  for(const side of [-1,1]){
+   for(let i=0;i<3;i++)windowBay('z',side,(i-1)*.78,middleY,.52,.66);
+   for(let i=0;i<2;i++)windowBay('x',side,(i-.5)*.66,middleY,.46,.62);
+   for(let i=0;i<2;i++)windowBay('z',side,(i-.5)*.72,upperY,.46,.56);
+   for(let i=0;i<2;i++)windowBay('x',side,(i-.5)*.60,upperY,.42,.54);
+  }
+ }
+ const doorW=type===0?1.02:.82,doorH=1.82,doorY=baseY+doorH*.5;
+ box(root,doorW+.34,doorH+.28,.16,wood,0,doorY,d/2+.035);box(root,doorW,doorH,.075,maroon,0,doorY,d/2+.13);box(root,doorW*.42,doorH*.88,.035,wood2,0,doorY,d/2+.18);box(root,.055,doorH*.9,.04,gold,0,doorY,d/2+.205);box(root,doorW+.48,.13,.22,wood2,0,baseY+doorH+.14,d/2+.09);box(root,doorW+.62,.10,.30,roofTrim,0,baseY+doorH+.27,d/2+.08);
+ for(let q=0;q<3;q++)box(root,doorW+.48-q*.12,.12,.28,rock[2],0,.10+q*.12,d/2+.32+q*.23);
+ const e=baseW*.68,half=baseD*.68,base=baseY+h+.18,peak=base+(type===0?1.72:type===1?1.28:1.48),ridge=baseW*(type===0?.27:type===1?.23:.27);
+ const friezeY=base-.39,friezeH=type===1?.23:.30;
+ box(root,w+.05,friezeH,.075,maroon,0,friezeY,-d/2-.018);box(root,w+.05,friezeH,.075,maroon,0,friezeY,d/2+.018);box(root,.075,friezeH,d+.05,maroon,-w/2-.018,friezeY,0);box(root,.075,friezeH,d+.05,maroon,w/2+.018,friezeY,0);
+ if(type!==1)for(const side of [-1,1])for(const xx of [-1.12,0,1.12]){const med=cylinder(root,.105,.105,.035,roofTrim,xx,friezeY,side*(d/2+.065),12);med.rotation.x=Math.PI/2;const core=cylinder(root,.047,.047,.042,gold,xx,friezeY,side*(d/2+.087),10);core.rotation.x=Math.PI/2}
+ const roofPalettes=[[0x743d32,0x85483a,0x6b382f,0x794238],[0x804538,0x8b4b3c,0x713b32,0x7c4035],[0x773f34,0x824638,0x6d392f,0x784137]],roofPalette=roofPalettes[type]||roofPalettes[0];
+ const roofMats=roofPalette.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.84,metalness:.025,side:THREE.DoubleSide}));
+ // V235: watertight six-vertex hipped roof. The ridge is a true shared edge.
+ const vv=[-e,base+.08,-half, e,base+.08,-half, e,base+.08,half, -e,base+.08,half, -ridge,peak,0, ridge,peak,0];
+ const ii=[0,1,5,0,5,4, 1,2,5, 2,3,4,2,4,5, 3,0,4];
+ const rg=new THREE.BufferGeometry();
+ rg.setAttribute('position',new THREE.Float32BufferAttribute(vv,3));
+ rg.setIndex(ii);
+ const faceMats=[0,0,1,2,2,3];
+ for(let f=0;f<faceMats.length;f++)rg.addGroup(f*3,3,faceMats[f]);
+ rg.computeVertexNormals();
+ add(rg,roofMats,root);
+ for(const zz of [-half,half]){box(root,baseW*1.28,.19,.19,roofDark,0,base-.08,zz);box(root,baseW*1.18,.065,.105,wood2,0,base-.205,zz);box(root,baseW*1.20,.038,.045,roofTrim,0,base+.015,zz)}
+ for(const xx of [-e,e]){box(root,.19,.19,baseD*1.22,roofDark,xx,base-.08,0);box(root,.045,.038,baseD*1.18,roofTrim,xx,base+.015,0)}
+ for(const zz of [-half*.94,half*.94]){box(root,baseW*1.12,.075,.13,wood2,0,base-.31,zz);box(root,baseW*1.08,.045,.075,roofTrim,0,base-.365,zz)}
+ for(const xx of [-e*.72,e*.72])box(root,.10,.34,.10,wood2,xx,base-.30,0);
+ function hipBeam(a,b,r,material){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(B,A);const beam=add(new THREE.CylinderGeometry(r,r,delta.length(),6),material,root,false);beam.position.copy(A).add(B).multiplyScalar(.5);beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize())}
+ hipBeam([-e,base,-half],[-ridge,peak,0],.045,wood2);hipBeam([e,base,-half],[ridge,peak,0],.045,wood2);hipBeam([e,base,half],[ridge,peak,0],.045,wood2);hipBeam([-e,base,half],[-ridge,peak,0],.045,wood2);
+ box(root,ridge*2+.34,.14,.22,roofDark,0,peak-.045,0);box(root,ridge*2+.22,.035,.08,roofTrim,0,peak+.035,0);
+ for(const xx of [-e*.88,e*.88])for(const zz of [-half*.88,half*.88])cylinder(root,.048,.024,.22,gold,xx,base+.015,zz,6);
+ for(const side of [-1,1])for(let i=0;i<7;i++){const xx=-w*.43+i*w*.143,bracket=box(root,.13,.36,.19,wood,xx,base-.28,side*d*.48);bracket.rotation.z=i%2?.12:-.12;box(root,.18,.08,.18,wood2,xx,base-.47,side*d*.49)}
+ if(type===0){
+  box(root,w*.68,.42,d*.66,wall2,0,base+.34,0);for(const xx of [-w*.25,w*.25])for(const zz of [-d*.28,d*.28])box(root,.13,.58,.13,wood,xx,base+.34,zz);
+  const topY=base+.68,topW=w*.76,topD=d*.72;box(root,topW,.13,topD,roofDark,0,topY,0);const topPeak=topY+.88;
+  const q=[-topW*.55,topY+.06,-topD*.55,topW*.55,topY+.06,-topD*.55,topW*.55,topY+.06,topD*.55,-topW*.55,topY+.06,topD*.55,-topW*.23,topPeak,0,topW*.23,topPeak,0];
+  const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(q,3));gg.setIndex([0,1,5,0,5,4,1,2,5,2,3,4,2,4,5,3,0,4]);
+  const pavilionRoofMats=[new THREE.MeshStandardMaterial({color:0xb18a45,roughness:.72,metalness:.18,side:THREE.DoubleSide}),new THREE.MeshStandardMaterial({color:0xc39a50,roughness:.72,metalness:.18,side:THREE.DoubleSide}),new THREE.MeshStandardMaterial({color:0x96713b,roughness:.76,metalness:.14,side:THREE.DoubleSide}),new THREE.MeshStandardMaterial({color:0xa77e3f,roughness:.76,metalness:.14,side:THREE.DoubleSide})];
+  const pavilionFaceMats=[0,0,1,2,2,3];for(let f=0;f<pavilionFaceMats.length;f++)gg.addGroup(f*3,3,pavilionFaceMats[f]);gg.computeVertexNormals();add(gg,pavilionRoofMats,root);
+  box(root,topW*.64,.08,topD*.64,roofDark,0,topY+.13,0);box(root,topW*.58,.035,topD*.58,roofTrim,0,topY+.19,0);cylinder(root,.15,.035,.58,gold,0,topPeak+.25,0,8);cylinder(root,.035,.018,.28,gold,0,topPeak+.65,0,8);
+ }else if(type===1){
+  box(root,w*.56,.30,d*.52,wall2,0,base+.22,0);for(const xx of [-w*.20,w*.20])box(root,.11,.46,.11,wood,xx,base+.42,0);
+  const ly=base+.61,lw=w*.58,ld=d*.54;box(root,lw,.10,ld,roofDark,0,ly,0);const lg=new THREE.BufferGeometry();
+  lg.setAttribute('position',new THREE.Float32BufferAttribute([-lw*.58,ly,-ld*.58,lw*.58,ly,-ld*.58,lw*.58,ly,ld*.58,-lw*.58,ly,ld*.58,0,ly+.62,0],3));lg.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);lg.computeVertexNormals();add(lg,roofMats[1],root);
+ }else{
+  box(root,w*.78,.14,.72,wood,0,1.02,d*.68);for(let i=0;i<7;i++){const xx=-w*.34+i*w*.113;box(root,.065,.62,.065,wood2,xx,1.36,d*.88)}box(root,w*.82,.09,.10,wood,0,1.66,d*.88);
+ }
+
+ // V15 architectural finish: layered timber eaves, entry canopy, corner
+ // joinery and a restrained roof crest. Details remain scaled with each building.
+ const eaveY=base-.10;
+ for(const side of [-1,1]){
+  // Continuous dark timber fascia with a narrow warm trim line.
+  box(root,w*1.10,.075,.12,wood,0,eaveY,side*(d*.51));
+  box(root,w*1.06,.028,.045,roofTrim,0,eaveY-.055,side*(d*.51+.025));
+  box(root,.12,.075,d*1.08,wood,side*(w*.51),eaveY,0);
+  box(root,.045,.028,d*1.04,roofTrim,side*(w*.51+.025),eaveY-.055,0);
+  // Small carved-looking corbels articulate the eave rather than leaving a flat edge.
+  for(let j=0;j<5;j++){
+   const xx=(j-2)*w*.205;
+   const corbel=box(root,.105,.25,.16,wood2,xx,eaveY-.20,side*(d*.49));
+   corbel.rotation.z=(j%2?-.16:.16);
+   box(root,.17,.055,.19,wood,xx,eaveY-.34,side*(d*.49));
+  }
+ }
+ // Exposed corner posts and capped joints strengthen the timber frame.
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  box(root,.13,.30,.13,wood2,sx*w*.49,eaveY-.18,sz*d*.49);
+  cylinder(root,.085,.055,.13,gold,sx*w*.49,eaveY+.02,sz*d*.49,8);
+ }
+ // A shallow pitched entrance canopy, with two brackets and a visible fascia.
+ const canopyY=baseY+doorH+.48,canopyW=doorW+.72,canopyD=.92,canopyZ=d*.5+.34;
+ box(root,canopyW,.11,canopyD,roofDark,0,canopyY,canopyZ);
+ box(root,canopyW+.10,.075,.10,roofTrim,0,canopyY-.07,canopyZ+canopyD*.48);
+ box(root,.11,.42,.11,wood2,-canopyW*.42,canopyY-.28,canopyZ-canopyD*.30);
+ box(root,.11,.42,.11,wood2,canopyW*.42,canopyY-.28,canopyZ-canopyD*.30);
+ for(const sx of [-1,1]){
+  const brace=box(root,.11,.36,.12,wood,sx*canopyW*.39,canopyY-.27,canopyZ-canopyD*.22);
+  brace.rotation.z=sx*.48;
+ }
+ // Type-specific silhouette cues: the principal hall receives a taller crest;
+ // chapels stay compact; veranda buildings gain a proper open balustrade.
+ if(type===0){
+  cylinder(root,.11,.055,.34,gold,0,peak+.20,0,8);
+  cylinder(root,.055,.018,.22,gold,0,peak+.46,0,8);
+  for(const sx of [-1,1]){
+   const fin=cylinder(root,.055,.025,.20,gold,sx*e*.91,base+.02,0,7);
+   fin.rotation.z=sx*.10;
+  }
+ }else if(type===1){
+  for(const sx of [-1,1]){
+   const fin=cylinder(root,.045,.02,.15,roofTrim,sx*e*.88,base+.02,0,7);
+   fin.rotation.z=sx*.08;
+  }
+ }else{
+  const railY=1.18,frontZ=d*.68+.03;
+  box(root,w*.72,.075,.075,wood2,0,railY+.28,frontZ);
+  box(root,w*.72,.055,.075,roofTrim,0,railY+.34,frontZ);
+  for(let j=0;j<7;j++){
+   const xx=(j-3)*w*.105;
+   box(root,.065,.34,.065,wood2,xx,railY+.10,frontZ);
+  }
+  for(const sx of [-1,1]){
+   box(root,.075,.38,.075,wood2,sx*w*.38,railY+.08,frontZ);
+  }
+ }
+ // Fine window lintels and sills add depth to the repeated timber openings.
+ for(const side of [-1,1]){
+  for(let j=0;j<3;j++){
+   const xx=(j-1)*.98;
+   if(side===1&&j===1)continue;
+   box(root,type===1?.68:.76,.065,.12,wood2,xx,winY+.51,side*(d*.5+.04));
+   box(root,type===1?.68:.76,.055,.12,wood2,xx,winY-.51,side*(d*.5+.04));
+  }
+ }
+
+ // V207: remove the projecting block-by-block plinth course.
+ // The reduced dark stone footing now meets the cliff directly; avoid a pale podium.
+ // Two thin horizontal courses distinguish the limewashed wall mass from its
+ // timber frame; these sit just proud of the wall and remain within the eaves.
+ for(const side of [-1,1]){
+  box(root,w+.025,.055,.075,wall2,0,baseY+.23,side*(d*.5+.018));
+  box(root,w+.025,.045,.075,wall2,0,baseY+h-.28,side*(d*.5+.018));
+  box(root,.075,.055,d+.025,wall2,side*(w*.5+.018),baseY+.23,0);
+  box(root,.075,.045,d+.025,wall2,side*(w*.5+.018),baseY+h-.28,0);
+ }
+ // Roof course lines follow the four actual hip planes. They are fine raised
+ // seams, not a flat grid, so the roof silhouette and underlying roof mesh stay intact.
+ for(const side of [-1,1]){
+  for(const t of [.20,.38,.56,.74]){
+   const yCourse=base+(peak-base)*t;
+   const x0=-e+(e-ridge)*t,x1=e-(e-ridge)*t,zCourse=side*half*(1-t);
+   hipBeam([x0,yCourse+.018,zCourse],[x1,yCourse+.018,zCourse],.018,roofTrim);
+   const xCourse=side*(e-(e-ridge)*t),z0=-half*(1-t),z1=half*(1-t);
+   hipBeam([xCourse,yCourse+.018,z0],[xCourse,yCourse+.018,z1],.018,roofTrim);
+  }
+ }
+ // A small, readable timber tie beneath each gable edge gives the eaves a
+ // structural transition into the wall instead of an unsupported overhang.
+ for(const side of [-1,1]){
+  for(const xx of [-w*.34,0,w*.34]){
+   const tie=box(root,.10,.38,.12,wood2,xx,base-.48,side*(d*.48));
+   tie.rotation.z=xx===0?0:(xx<0?.10:-.10);
+  }
+ }
+ // Entrance threshold and side jambs clarify the change from exterior stone to door.
+ box(root,doorW+.30,.12,.34,rock[2],0,.16,d*.5+.30);
+ for(const sx of [-1,1]){
+  box(root,.10,doorH+.10,.12,wood2,sx*(doorW*.5+.10),doorY,d*.5+.17);
+  box(root,.18,.10,.18,roofTrim,sx*(doorW*.5+.10),baseY+doorH+.28,d*.5+.18);
+ }
+ return root;
+}
+const complex=new THREE.Group();scene.add(complex);
+// V190 — reference-led Taktsang composition; preserve the real cliffside settlement silhouette.
+// The core reads as a rising comma: a fuller lower/head cluster, a dominant
+// three-level sanctuary, then a tighter sequence of shrines climbing uphill.
+// Coordinates describe a cliffside settlement, not a row or a shared podium.
+
+
+const buildingRoots=plan.map(p=>building(complex,...p));
+
+// V215 — a ninth, physically separate lower auxiliary house/shrine.
+// Visual-inspection retry after repairing the nine-building detail indexing.
+// Reference photographs show smaller white-and-red-roofed outbuildings on
+// lower ledges to the left/below the principal cluster. Keep this volume
+// detached from Langchen Pelgye Tsengay and the main sanctuary.
+const lowerAuxiliaryHouse=building(complex,-12.65,7.75,8.25,.66,-.18,1);
+lowerAuxiliaryHouse.name="Lower auxiliary house — separate cliff ledge";
+buildingRoots.push(lowerAuxiliaryHouse);
+
+
+// V193 — Namsey is a narrow rectangular two-storey shrine, not a polygonal tower.
+// Its stepped masonry footprint, timber storey band and low hipped roof follow
+// the compact Bhutanese cliff-shrine language visible in Taktsang references.
+{
+ const oldNamsey=buildingRoots[6];oldNamsey.visible=false;
+ const namsey=new THREE.Group();namsey.position.copy(oldNamsey.position);namsey.rotation.y=oldNamsey.rotation.y;namsey.scale.set(.88,1.08,.88);complex.add(namsey);
+ // V208: Namsey's lower wall is seated directly into the cliff; no podium.
+ const lowerPoly=[[-.78,-.57],[.78,-.57],[.88,-.45],[.88,.45],[.78,.57],[-.78,.57],[-.88,.45],[-.88,-.45]];
+ wallPrism(namsey,lowerPoly,1.78,wall,.08);
+ // Timber sill and continuous floor band visibly separate the two storeys.
+ box(namsey,1.92,.13,.12,wood2,0,1.87,.61);box(namsey,1.92,.13,.12,wood2,0,1.87,-.61);
+ box(namsey,.12,.13,1.34,wood2,.91,1.87,0);box(namsey,.12,.13,1.34,wood2,-.91,1.87,0);
+ const upperPoly=[[-.61,-.45],[.61,-.45],[.68,-.36],[.68,.36],[.61,.45],[-.61,.45],[-.68,.36],[-.68,-.36]];
+ wallPrism(namsey,upperPoly,1.05,wall,2.00);
+ // Dark red timber cornices and restrained carved window frames.
+ for(const y of [1.94,3.08]){
+  box(namsey,1.56,.075,.09,wood2,0,y,.49);box(namsey,1.56,.075,.09,wood2,0,y,-.49);
+  box(namsey,.09,.075,1.05,wood2,.70,y,0);box(namsey,.09,.075,1.05,wood2,-.70,y,0);
+ }
+ for(const x of [-.39,.39]){
+  box(namsey,.25,.42,.055,wood,x,.98,.59);box(namsey,.18,.32,.025,dark,x,.98,.625);
+  box(namsey,.31,.055,.07,wood2,x,1.20,.62);box(namsey,.31,.055,.07,wood2,x,.76,.62);
+  box(namsey,.22,.38,.05,wood,x,2.50,.47);box(namsey,.15,.28,.025,dark,x,2.50,.50);
+ }
+ // Recessed entrance and short stone threshold face the approach.
+ box(namsey,.42,.82,.07,wood,0,.79,.61);box(namsey,.30,.68,.035,maroon,0,.79,.655);
+ box(namsey,.58,.10,.22,wood2,0,1.25,.65);
+ // V230: rebuild Namsey's roof as a distinct two-tier Bhutanese shrine crown.
+ // The lower red-brown hipped roof has projecting eaves; a smaller upper
+ // roof tier and gilded finial create the stepped silhouette visible in references.
+ function hipRoof(parent,rx,rz,baseY,peakY,material){
+  const verts=[-rx,baseY,-rz,rx,baseY,-rz,rx,baseY,rz,-rx,baseY,rz,0,peakY,0];
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geo.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);
+  geo.computeVertexNormals();
+  return add(geo,material,parent);
+ }
+ const roofBase=3.16,rx=1.10,rz=.86,peakY=3.82;
+ hipRoof(namsey,rx,rz,roofBase,peakY,roof);
+ // Dark timber fascia and fine gilded corner caps articulate the lower eaves.
+ box(namsey,2.30,.13,.13,wood2,0,roofBase-.035,-rz);
+ box(namsey,2.30,.13,.13,wood2,0,roofBase-.035,rz);
+ box(namsey,.13,.13,1.78,wood2,-rx,roofBase-.035,0);
+ box(namsey,.13,.13,1.78,wood2,rx,roofBase-.035,0);
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  const tip=box(namsey,.22,.09,.22,roofTrim,sx*rx,roofBase+.045,sz*rz);
+  tip.rotation.y=Math.PI/4;
+ }
+ // Upper roof tier: compact shrine crown above a timber-and-whitewashed collar.
+ const tierBase=3.70,tierPeak=4.34,tierX=.66,tierZ=.54;
+ box(namsey,1.28,.12,1.06,wood2,0,tierBase-.09,0);
+ box(namsey,.82,.22,.70,wall2,0,tierBase+.025,0);
+ for(const sx of [-1,1])for(const sz of [-1,1])
+  box(namsey,.075,.40,.075,wood2,sx*.34,tierBase+.10,sz*.29);
+ const upperRoofMat=new THREE.MeshStandardMaterial({color:0x9b5638,roughness:.78,metalness:.035,side:THREE.DoubleSide});
+ hipRoof(namsey,tierX,tierZ,tierBase+.22,tierPeak,upperRoofMat);
+ box(namsey,1.40,.075,.10,roofDark,0,tierBase+.18,-.56);
+ box(namsey,1.40,.075,.10,roofDark,0,tierBase+.18,.56);
+ box(namsey,.10,.075,1.18,roofDark,-.70,tierBase+.18,0);
+ box(namsey,.10,.075,1.18,roofDark,.70,tierBase+.18,0);
+ // Gilded roof crest and finial.
+ cylinder(namsey,.13,.045,.22,gold,0,tierPeak+.08,0,8);
+ cylinder(namsey,.055,.022,.30,gold,0,tierPeak+.30,0,8);
+ const fin=add(new THREE.SphereGeometry(.065,10,8),gold,namsey,false);
+ fin.position.y=tierPeak+.48;
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  const ornament=cylinder(namsey,.045,.018,.16,gold,sx*tierX*.88,tierBase+.27,sz*tierZ*.88,6);
+  ornament.rotation.z=sx*.18;
+ }
+}
+// V212 — principal sanctuary rabsel: projecting timber window galleries.
+ // The two restrained galleries sit directly on the upper and middle sanctuary
+ // facades, with open balustrades, carved-looking posts and visible support braces.
+ {
+  const hall=buildingRoots[1];
+  const w=4.25*.852,d=3.35*.701;
+  const middleW=w*.86,middleD=d*.86,upperW=w*.74,upperD=d*.74;
+  function rabsel(width,depth,floorY,frontZ,postCount){
+   const g=new THREE.Group();hall.add(g);
+   const projection=.42,railH=.48;
+   box(g,width,.105,projection,wood2,0,floorY,frontZ+projection*.42);
+   box(g,width+.10,.075,.10,wood,0,floorY+.12,frontZ+projection*.88);
+   box(g,width+.12,.095,.10,wood2,0,floorY+railH,frontZ+projection*.88);
+   for(let i=0;i<postCount;i++){
+    const x=-width*.46+i*(width*.92/(postCount-1));
+    box(g,.075,railH,.075,wood,x,floorY+railH*.5,frontZ+projection*.88);
+    box(g,.12,.075,.12,roofTrim,x,floorY+railH+.045,frontZ+projection*.88);
+   }
+   for(const side of [-1,1]){
+    const x=side*width*.5;
+    box(g,.085,railH,.085,wood,x,floorY+railH*.5,frontZ+projection*.43);
+    const brace=box(g,.10,.48,.10,wood2,x*.91,floorY-.17,frontZ+.08);
+    brace.rotation.x=-.55;
+   }
+   // A shallow carved fascia makes the projecting gallery read as timberwork.
+   box(g,width+.20,.105,.12,maroon,0,floorY+railH+.10,frontZ+projection*.90);
+   for(let i=0;i<Math.max(5,postCount-1);i++){
+    const x=-width*.42+i*(width*.84/(Math.max(5,postCount-1)-1));
+    box(g,.035,.12,.035,gold,x,floorY+railH+.11,frontZ+projection*.91);
+   }
+  }
+  rabsel(middleW*.76,.42,3.02,middleD*.5+.035,7);
+  rabsel(upperW*.86,.42,4.10,upperD*.5+.035,6);
+ }
+ // V212 — a compact timber entry canopy marks Drolo Lhakhang without enlarging
+ // its footprint or turning the separate shrine into another generic block.
+ {
+  const shrine=buildingRoots[2],depth=3.15*.74,width=4.65*.84;
+  const z=depth*.5+.18,y=2.12,span=1.38;
+  for(const x of [-span*.5,span*.5]){
+   box(shrine,.105,1.48,.105,wood,x,y-.45,z+.08);
+   box(shrine,.16,.10,.16,roofTrim,x,y+.30,z+.08);
+   const brace=box(shrine,.09,.48,.09,wood2,x*.91,y+.18,z-.02);brace.rotation.x=-.55;
+  }
+  box(shrine,span+.30,.12,.78,wood2,0,y+.34,z+.12);
+  box(shrine,span+.42,.09,.86,roofDark,0,y+.42,z+.12);
+  box(shrine,span+.18,.045,.70,roofTrim,0,y+.49,z+.12);
+ }
+ 
+// V237: replace thin bridge-like strips with low, enclosed connecting galleries.
+// The passages overlap adjoining building footprints so the cluster reads as
+// one stepped monastery, while each shrine retains its own roof and scale.
+{
+ const links=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,7],[7,6]];
+ links.forEach(([ia,ib],n)=>{
+  const A=buildingRoots[ia].position,B=buildingRoots[ib].position;
+  const dx=B.x-A.x,dz=B.z-A.z,dy=B.y-A.y,full=Math.hypot(dx,dz);
+  const pa=plan[ia],pb=plan[ib];
+  const wa=(pa[5]===0?4.25:pa[5]===1?3.55:4.65)*pa[3]*.47;
+  const wb=(pb[5]===0?4.25:pb[5]===1?3.55:4.65)*pb[3]*.47;
+  const len=Math.max(.85,full-wa-wb+1.35);
+  const g=new THREE.Group();
+  g.position.set((A.x+B.x)*.5,(A.y+B.y)*.5+.52,(A.z+B.z)*.5);
+  g.rotation.y=Math.atan2(dx,dz);g.rotation.x=-Math.atan2(dy,full);complex.add(g);
+  box(g,1.48,.96,len,wall,0,-.02,0);
+  box(g,1.58,.13,len+.12,rock[2],0,-.55,0);
+  for(const side of [-1,1]){
+   box(g,.10,.13,len+.12,wood2,side*.76,.43,0);
+   box(g,.12,.12,len+.12,maroon,side*.76,.36,0);
+   const bays=Math.max(1,Math.floor(len/1.25));
+   for(let k=0;k<bays;k++){
+    const z=-len*.5+(k+.5)*len/bays;
+    box(g,.035,.40,.42,dark,side*.755,.03,z);
+    box(g,.06,.48,.06,wood2,side*.79,.03,z-.24);
+    box(g,.06,.48,.06,wood2,side*.79,.03,z+.24);
+    box(g,.06,.06,.54,wood2,side*.79,.27,z);
+    box(g,.06,.06,.54,wood2,side*.79,-.21,z);
+   }
+  }
+  box(g,1.88,.12,len+.34,roofDark,0,.57,0);
+  box(g,1.80,.045,len+.28,mat(0x824638),0,.65,0);
+  box(g,1.86,.07,.10,wood2,0,.48,len*.5+.10);
+  box(g,1.86,.07,.10,wood2,0,.48,-len*.5-.10);
+ });
+}
+const buildingPlan=[...plan,[-12.65,7.75,8.25,.66,-.18,1]];
+// V40 architectural identity pass. These additions are local to each original
+// building group, so the eight-building plan, individual scales and rotations remain unchanged.
+buildingRoots.forEach((root,i)=>{
+ const [, , ,scale,,type]=buildingPlan[i];
+ const baseW=(type===0?4.25:type===1?3.55:4.65),baseD=(type===0?3.35:type===1?2.75:3.15);
+ const w=baseW*(type===0?.852:type===1?.86:.84),d=baseD*(type===0?.701:type===1?.72:.74);
+ const h=type===0?2.82:type===1?2.42:2.58,baseY=.62,wallTop=baseY+h;
+ // Fine limewash reveals: shallow pilaster bands and restrained corner panels.
+ for(const side of [-1,1]){
+  for(const x of [-w*.34,w*.34]){
+   box(root,.055,h*.76,.045,wall2,x,baseY+h*.52,side*(d*.5+.035));
+  }
+  box(root,w*.78,.045,.055,wall2,0,baseY+h*.84,side*(d*.5+.035));
+ }
+ // The principal hall carries a stronger ceremonial front; chapels remain simpler.
+ if(type===0){
+  box(root,w*.42,.16,.10,maroon,0,wallTop-.12,d*.5+.07);
+  for(let q=-2;q<=2;q++){
+   const ornament=cylinder(root,.045,.045,.07,gold,q*w*.075,wallTop-.12,d*.5+.13,8);ornament.rotation.x=Math.PI/2;
+  }
+  // Small gilded ridge terminals and raised end ornaments distinguish the main hall.
+  for(const side of [-1,1]){
+   const fin=cylinder(root,.075,.025,.42,gold,side*w*.46,wallTop+1.18,0,8);fin.rotation.z=side*.20;
+   const bead=add(new THREE.SphereGeometry(.09,8,6),gold,root,false);bead.position.set(side*w*.46,wallTop+1.40,0);
+  }
+ }else if(type===1){
+  // Chapel: restrained gable crest and a compact roof-end cap.
+  const crest=box(root,w*.24,.075,.09,roofTrim,0,wallTop+1.02,0);
+  crest.rotation.z=.015;
+ }else{
+  // Veranda type: visible open front rail and repeated balusters, not a solid wall.
+  const railZ=d*.5+.12,railY=baseY+.94,railDoorW=.82;
+  const railSegment=(w*.72-railDoorW-.24)*.5;
+  for(const side of [-1,1]){
+   const cx=side*(railDoorW*.5+.12+railSegment*.5);
+   box(root,railSegment,.075,.075,wood2,cx,railY,railZ);
+   for(let q=0;q<3;q++){
+    const x=cx+(q-1)*railSegment*.34;
+    box(root,.055,.52,.055,wood,x,railY-.27,railZ);
+   }
+  }
+ }
+ // Eave corner tips are subtly lifted, a characteristic silhouette cue.
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  const tip=box(root,.16,.10,.20,roofTrim,sx*baseW*.64,wallTop+.02,sz*baseD*.64);
+  tip.rotation.z=sx*.10;tip.rotation.x=-sz*.08;
+ }
+});
+
+
+// V70 — architectural legibility pass. These details are deliberately shallow
+// and attached to the existing building groups: no building is moved or resized.
+buildingRoots.forEach((root,i)=>{
+ const [, , ,scale,,type]=buildingPlan[i];
+ const bw=type===0?4.25:type===1?3.55:4.65;
+ const bd=type===0?3.35:type===1?2.75:3.15;
+ const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
+ const h=type===0?4.15:type===1?2.42:2.58,baseY=.62;
+ // V209: omit the old four-sided projecting masonry course.
+ // The rock ledge, not a manufactured box ring, should carry each shrine.
+ // Fine timber lintel and sill lines make the repeated window bays read at distance.
+ const winY=baseY+1.58;
+ for(const side of [-1,1]){
+  const face=side*(d*.5+.105);
+  for(let j=0;j<3;j++){
+   if(side===1&&j===1)continue;
+   const x=(j-1)*.98,ww=type===1?.56:.64;
+   box(root,ww+.15,.075,.12,wood2,x,winY+.53,face);
+   box(root,ww+.18,.065,.14,wall2,x,winY-.53,face);
+  }
+ }
+ // Chapel roof caps and veranda end screens remain type-specific and restrained.
+ if(type===1){
+  for(const side of [-1,1]){
+   const fin=cylinder(root,.045,.025,.22,gold,side*w*.42,baseY+h+1.24,0,6);
+   fin.rotation.z=side*.12;
+  }
+ }else if(type===2){
+  for(const side of [-1,1]){
+   box(root,.10,.72,.10,wood2,side*w*.40,1.30,d*.84);
+   box(root,.16,.08,.13,roofTrim,side*w*.40,1.68,d*.84);
+  }
+ }
+});
+
+// V151 — revised architectural massing and cliff anchoring.
+// All additions are attached to the existing building groups. The eight original
+// building transforms and the cliff/terrace layout are deliberately untouched.
+buildingRoots.forEach((root,i)=>{
+ const type=buildingPlan[i][5];
+ const bw=type===0?4.25:type===1?3.55:4.65;
+ const bd=type===0?3.35:type===1?2.75:3.15;
+ const w=bw*(type===0?.852:type===1?.86:.84);
+ const d=bd*(type===0?.701:type===1?.72:.74);
+ const baseY=.62,bodyH=type===0?4.15:type===1?2.42:2.58;
+ const doorW=type===0?1.02:.82,doorH=1.82;
+ // A layered timber portal gives the entrance a readable structural hierarchy.
+ // It is placed just outside the existing door frame, not over the door opening.
+ const portalZ=d*.5+.255;
+ for(const side of [-1,1]){
+  box(root,.105,doorH+.30,.105,wood2,side*(doorW*.5+.22),baseY+doorH*.5,portalZ);
+  box(root,.16,.11,.14,roofTrim,side*(doorW*.5+.22),baseY+doorH+.22,portalZ+.015);
+ }
+ box(root,doorW+.58,.13,.15,wood2,0,baseY+doorH+.24,portalZ);
+ box(root,doorW+.46,.045,.17,roofTrim,0,baseY+doorH+.325,portalZ+.012);
+ // Small paired end blocks make the lintel read as a supported timber member.
+ for(const side of [-1,1]){
+  box(root,.18,.18,.16,maroon,side*(doorW*.5+.31),baseY+doorH+.24,portalZ+.055);
+ }
+ if(type===0){
+  // Principal hall: clarify the upper storey with a continuous timber belt and
+  // restrained brackets below it. The upper window openings remain unobstructed.
+  const beltY=baseY+2.48;
+  box(root,w+.22,.105,.17,wood2,0,beltY,-d*.5-.055);
+  box(root,w+.22,.105,.17,wood2,0,beltY,d*.5+.055);
+  box(root,.17,.105,d+.22,wood2,-w*.5-.055,beltY,0);
+  box(root,.17,.105,d+.22,wood2,w*.5+.055,beltY,0);
+  for(const side of [-1,1])for(let j=0;j<5;j++){
+   const x=(j-2)*w*.205;
+   const bracket=box(root,.12,.24,.18,wood,x,beltY-.18,side*(d*.5+.07));
+   bracket.rotation.z=(j%2?-.13:.13);
+  }
+  // Upper-level lintels and sills are separate from the lower-floor window trim.
+  const upperY=baseY+2.48+.82;
+  // Keep the upper-storey depth local to this detail pass; the factory
+  // variable mainUpperD is scoped to a different callback.
+  const mainUpperD=d*.84;
+  for(const side of [-1,1])for(let j=0;j<3;j++){
+   const x=(j-1)*.82;
+   if(side===1&&j===1)continue;
+   box(root,.58,.055,.10,wood2,x,upperY+.39,side*(mainUpperD*.5+.115));
+   box(root,.58,.055,.10,wood2,x,upperY-.39,side*(mainUpperD*.5+.115));
+  }
+  // A modest gilded plaque marks the principal entrance without changing the roof silhouette.
+  box(root,.62,.20,.055,maroon,0,baseY+doorH+.67,d*.5+.23);
+  for(let j=-2;j<=2;j++){
+   const stud=cylinder(root,.035,.035,.035,gold,j*.105,baseY+doorH+.67,d*.5+.27,8);
+   stud.rotation.x=Math.PI/2;
+  }
+ }else if(type===1){
+  // Chapel: a compact framed devotional panel differentiates the smaller shrine block.
+  const panelY=baseY+bodyH-.48,panelZ=d*.5+.055;
+  box(root,.72,.54,.075,wood2,0,panelY,panelZ);
+  box(root,.58,.40,.035,maroon,0,panelY,panelZ+.045);
+  box(root,.045,.34,.04,gold,0,panelY,panelZ+.07);
+  box(root,.48,.035,.04,gold,0,panelY,panelZ+.07);
+  box(root,.48,.035,.04,gold,0,panelY-.15,panelZ+.07);
+ }else{
+  // Veranda type: extend a shallow timber deck beneath the existing roof overhang.
+  // The front rail is split around the doorway, leaving a clear entrance passage.
+  const deckZ=d*.5+.39,deckDepth=.82,deckY=.70,deckW=w*.94;
+  box(root,deckW,.13,deckDepth,rock[(i+2)%rock.length],0,deckY,deckZ);
+  const frontZ=deckZ+deckDepth*.5-.045,backZ=deckZ-deckDepth*.5+.045;
+  const postX=deckW*.47,railY=1.48;
+  for(const x of [-postX,postX])for(const z of [backZ,frontZ]){
+   box(root,.13,1.70,.13,wood2,x,deckY+.86,z);
+   box(root,.19,.10,.19,roofTrim,x,deckY+1.75,z);
+  }
+  // Two short balustrade runs preserve an open central access width.
+  for(const side of [-1,1]){
+   const segW=(deckW-doorW-.42)*.5;
+   const cx=side*(doorW*.5+.21+segW*.5);
+   box(root,segW,.095,.11,wood,cx,railY,frontZ);
+   for(let k=0;k<3;k++){
+    const bx=cx-segW*.38+k*segW*.38;
+    box(root,.055,.55,.06,wood2,bx,railY-.30,frontZ);
+   }
+   box(root,.10,.095,deckDepth*.76,wood,side*(deckW*.5-.04),railY,deckZ);
+  }
+  box(root,deckW+.12,.09,.13,wood2,0,deckY+1.76,frontZ);
+ }
+});
+
+// V184: remove isolated under-building piers; use broad cliff ledges instead.
+// V180 — reference-led Bhutanese architectural character pass.
+// The existing seven/eight-building cliffside composition is retained. This pass
+// sharpens the real architectural cues visible in Taktsang references: deep timber
+// eaves, layered roof edges, carved window joinery, limewashed wall panels and
+// restrained gilded roof details. All additions are local to the existing buildings.
+buildingRoots.forEach((root,i)=>{
+ const type=buildingPlan[i][5],bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;
+ const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
+ const bodyH=type===0?4.15:type===1?2.42:2.58,baseY=.62;
+ const wallTop=baseY+bodyH,front=d*.5+.16;
+ // Recessed, timber-framed window grilles: finer mullions improve the facade at
+ // close range while the dark openings remain readable from the overview camera.
+ const windowY=type===0?baseY+1.42:baseY+1.58;
+ for(const side of [-1,1]){
+  for(let j=0;j<3;j++){
+   if(side===1&&j===1)continue;
+   const x=(j-1)*.98,ww=type===1?.56:.64,hh=type===0?1.02:.90,z=side*(d*.5+.17);
+   box(root,.035,hh*.72,.045,wood2,x-ww*.22,windowY,z);
+   box(root,.035,hh*.72,.045,wood2,x+ww*.22,windowY,z);
+   box(root,ww*.76,.035,.045,wood2,x,windowY-hh*.22,z);
+   box(root,ww*.76,.035,.045,wood2,x,windowY+hh*.22,z);
+   // Short carved-looking side shutters, kept narrow so they do not cover glazing.
+   for(const sx of [-1,1]){
+    const shutter=box(root,.09,hh*.78,.055,wood,sx*(ww*.5+.045)+x,windowY,z-side*.035);
+    shutter.rotation.y=side*.04;
+   }
+  }
+  // A continuous upper timber cornice separates wall and roof in the same way
+  // as the dark horizontal bands seen on traditional Bhutanese monastery halls.
+  box(root,w+.18,.105,.16,wood2,0,wallTop-.12,side*(d*.5+.06));
+  box(root,w+.10,.035,.18,roofTrim,0,wallTop-.19,side*(d*.5+.07));
+ }
+ // Deep eaves and visible timber outriggers give each roof a more substantial,
+ // traditional silhouette instead of the thin, generic pyramid profile.
+ const eaveY=baseY+bodyH+.02;
+ for(const sx of [-1,1]){
+  for(const sz of [-1,1]){
+   const corner=box(root,.14,.13,.82,wood2,sx*(bw*.66),eaveY,sz*(bd*.66));
+   corner.rotation.x=sz*.12;
+   corner.rotation.z=-sx*.10;
+   const tip=box(root,.22,.10,.18,roofTrim,sx*(bw*.66),eaveY+.07,sz*(bd*.66));
+   tip.rotation.z=-sx*.12;
+  }
+  // Exposed rafter ends under both long eaves.
+  for(const sz of [-1,1])for(let j=0;j<5;j++){
+   const x=(j-2)*bw*.22;
+   const rafter=box(root,.10,.24,.16,wood2,x,eaveY-.17,sz*(bd*.56));
+   rafter.rotation.z=(j%2?-.10:.10);
+  }
+ }
+ // Main sanctuary: a distinct ceremonial upper tier and gold sertog remain
+ // the strongest roof accent; lesser shrines use smaller, quieter finials.
+ if(type===0){
+  const roofBase=baseY+bodyH+1.55;
+  for(const sx of [-1,1]){
+   const support=box(root,.13,.34,.13,wood2,sx*w*.28,roofBase-.28,0);
+   support.rotation.z=sx*.08;
+  }
+  const finialBase=baseY+bodyH+2.55;
+  cylinder(root,.13,.065,.24,gold,0,finialBase,0,10);
+  cylinder(root,.065,.025,.25,gold,0,finialBase+.23,0,10);
+  const orb=add(new THREE.SphereGeometry(.085,10,8),gold,root,false);
+  orb.position.set(0,finialBase+.40,0);
+ }else if(type===1){
+  for(const sx of [-1,1]){
+   const fin=cylinder(root,.038,.018,.16,roofTrim,sx*bw*.31,baseY+bodyH+1.35,0,7);
+   fin.rotation.z=sx*.08;
+  }
+ }
+ // Traditional veranda buildings retain an open front, but gain a stronger
+ // dark timber lintel and clearly separated balustrade rails.
+ if(type===2){
+  const railZ=d*.5+.82,railY=1.48;
+  box(root,w*.78,.085,.10,wood2,0,railY+.28,railZ);
+  box(root,w*.78,.035,.12,roofTrim,0,railY+.34,railZ);
+ }
+});
+
+// V180 — structural architecture milestone.
+const v180RoofMat=new THREE.MeshStandardMaterial({color:0x713e32,roughness:.84,side:THREE.DoubleSide});
+// This pass changes the silhouette and the way each building meets its ledge;
+// it is deliberately not another surface-decoration pass.
+buildingRoots.forEach((root,i)=>{
+ const type=buildingPlan[i][5],bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;
+ const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
+ const bodyH=type===0?4.15:type===1?2.42:2.58,baseY=.62;
+ // V226: remove the inherited manufactured stone seat. The building foot
+ // should meet the irregular cliff directly, not sit on a pale rectangular plinth.
+ if(type===1){
+  // Chapels gain a compact upper shrine lantern and a second roof tier.
+  const tw=w*.43,td=d*.48,towerBottom=baseY+bodyH+.70,towerH=.64,towerTop=towerBottom+towerH;
+  box(root,tw,towerH,td,wall,0,towerBottom+towerH/2,0);
+  for(const sx of [-1,1])for(const sz of [-1,1])
+   box(root,.09,towerH+.06,.09,wood2,sx*tw*.47,towerBottom+towerH/2,sz*td*.47);
+  for(const side of [-1,1]){
+   box(root,tw*.34,towerH*.42,.045,wood,0,towerBottom+towerH*.56,side*(td*.5+.025));
+   box(root,.035,towerH*.32,.05,roofTrim,0,towerBottom+towerH*.56,side*(td*.5+.055));
+   box(root,tw+.20,.10,.14,wood2,0,towerTop,side*(td*.5+.015));
+  }
+  box(root,tw+.16,.09,td+.16,roofDark,0,towerTop+.06,0);
+  const hw=tw*.62,hd=td*.62,ry=towerTop+.13,rise=.54;
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute([-hw,ry,-hd,hw,ry,-hd,hw,ry,hd,-hw,ry,hd,0,ry+rise,0],3));
+  g.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);g.computeVertexNormals();add(g,v180RoofMat,root);
+  cylinder(root,.045,.018,.22,gold,0,ry+rise+.10,0,7);
+ }else if(type===2){
+  // Veranda wings receive a projecting, open-sided timber porch roof.
+  const cw=w*.94,backZ=d*.5+.02,frontZ=d*.5+1.02,eaveY=baseY+2.02,ridgeY=eaveY+.34,midZ=(backZ+frontZ)/2;
+  for(const sx of [-1,1]){
+   box(root,.13,1.48,.13,wood2,sx*cw*.43,baseY+.98,frontZ-.04);
+   box(root,.18,.10,.18,roofTrim,sx*cw*.43,baseY+1.75,frontZ-.04);
+   const brace=box(root,.11,.54,.12,wood,sx*cw*.39,baseY+1.72,frontZ-.24);
+   brace.rotation.z=sx*.42;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute([-cw/2,eaveY,backZ,cw/2,eaveY,backZ,cw/2,eaveY,frontZ,-cw/2,eaveY,frontZ,-cw/2,ridgeY,midZ,cw/2,ridgeY,midZ],3));
+  g.setIndex([0,1,5,0,5,4,4,5,2,4,2,3]);g.computeVertexNormals();add(g,roof,root);
+  box(root,cw+.10,.10,.13,roofDark,0,eaveY,frontZ);
+  box(root,cw+.14,.045,.07,roofTrim,0,eaveY-.07,frontZ+.015);
+ }else{
+  // Strengthen the main sanctuary's upper pavilion as a timber-framed lantern tier.
+  const topY=baseY+bodyH+.18+.68,tw=w*.76,td=d*.72;
+  for(const side of [-1,1]){
+   box(root,tw*.58,.20,.045,wood2,0,topY-.13,side*(td*.5+.025));
+   box(root,tw*.58,.035,.055,roofTrim,0,topY-.23,side*(td*.5+.055));
+  }
+  for(const sx of [-1,1])for(const sz of [-1,1])
+   box(root,.10,.58,.10,wood2,sx*tw*.47,topY-.05,sz*td*.47);
+  box(root,tw+.18,.075,td+.18,roofDark,0,topY+.25,0);
+  box(root,tw+.22,.045,.08,gold,0,topY+.30,td*.5+.05);
+ }
+});
+
+// Linked stepped rock-and-stone transitions anchor all eight buildings to their ledges.
+const v180Ledges=new THREE.Group();complex.add(v180Ledges);
+plan.forEach((p,i)=>{
+ const [x,y,z,scale,rot,type]=p;
+ const bw=(type===0?4.25:type===1?3.55:4.65)*scale;
+ const bd=(type===0?3.35:type===1?2.75:3.15)*scale;
+ const ledge=box(v180Ledges,bw*1.18,.20,bd*1.12,rock[(i+2)%rock.length],x,y-.17,z);
+ ledge.rotation.y=rot;
+ const retaining=box(v180Ledges,bw*.92,.34,.22,rock[(i+4)%rock.length],x,y-.42,z+bd*.55);
+ retaining.rotation.y=rot;
+});
+
+// V180 visibility and material balance: preserve the mountain atmosphere while
+// restoring readable value separation between pale walls, dark timber and red roofs.
+// V15: modest forecourts make the separate halls read as one connected monastery
+// complex. Each court is aligned to its building's existing entrance (+Z face).
+const forecourts=new THREE.Group();complex.add(forecourts);
+const courtStone=[rock[1],rock[2],rock[4]];
+plan.forEach((p,i)=>{
+ const [x,y,z,scale,rot,type]=p;
+ const width=(type===0?4.25:type===1?3.55:4.65)*scale;
+ const depth=(type===0?3.35:type===1?2.75:3.15)*scale;
+ const courtW=width*.86,courtD=1.45*scale;
+ const courtZ=z+depth*.72+courtD*.47;
+ const court=box(forecourts,courtW,.13,courtD,courtStone[i%courtStone.length],x,y+.10,courtZ);
+ court.rotation.y=rot;
+ // Two low edge stones define the safe edge of the terrace without enclosing it.
+ for(const side of [-1,1]){
+  const edge=box(forecourts,.16,.42,courtD*.94,wall2,x+side*courtW*.51,y+.32,courtZ);
+  edge.rotation.y=rot;
+ }
+ // Three broad entrance steps transition from the court to the door landing.
+ for(let step=0;step<3;step++){
+  const st=box(forecourts,courtW*.48,.12,.30*scale,rock[(i+step)%rock.length],
+   x,y+.16+step*.12,courtZ+courtD*.50+step*.24);
+  st.rotation.y=rot;
+ }
+});
+
+// Low retaining parapets and stone landings clarify the circulation between
+// the existing galleries and the lower approach stair.
+const circulation=new THREE.Group();complex.add(circulation);
+// Small landings trace the curved ascent between the individual shrine ledges.
+const landings=[
+ [-4.05,12.95,7.55,1.65,1.10],[-1.00,13.35,7.10,1.45,1.00],
+ [1.10,14.75,6.45,1.40,.95],[2.70,16.35,5.55,1.30,.90],
+ [4.20,17.95,4.75,1.25,.85],[5.45,18.85,4.05,1.15,.82]
+];
+landings.forEach((v,i)=>{
+ const [x,y,z,w,d]=v;
+ const pad=box(circulation,w,.16,d,rock[(i+2)%rock.length],x,y,z);
+ pad.rotation.y=(i%2?-.08:.06);
+ for(const side of [-1,1]){
+  const parapet=box(circulation,w*.92,.36,.14,wall2,x,y+.25,z+side*d*.48);
+  parapet.rotation.y=pad.rotation.y;
+ }
+});
+
+function gallery(a,b,width=.82){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A),len=d.length(),g=new THREE.Group();circulation.add(g);g.position.copy(A).add(B).multiplyScalar(.5);g.rotation.y=Math.atan2(d.x,d.z);box(g,len,.16,width,wood,0,.22,0);box(g,len,.48,.12,wall2,0,.49,-width*.42);box(g,len,.48,.12,wall2,0,.49,width*.42);const n=Math.max(3,Math.floor(len/.85));for(let i=0;i<=n;i++){const x=-len/2+i*len/n;box(g,.12,1.55,.12,wood,x,.92,-width*.46);box(g,.12,1.55,.12,wood,x,.92,width*.46)}const q=[-len/2,1.65,-width*.62,len/2,1.65,-width*.62,0,2.12,0,-len/2,1.65,width*.62,len/2,1.65,width*.62],gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(q,3));gg.setIndex([0,1,2,1,4,2,4,3,2,3,0,2]);gg.computeVertexNormals();add(gg,new THREE.MeshStandardMaterial({color:0x754035,roughness:.88,side:THREE.DoubleSide}),g);box(g,len+.18,.12,.14,roofDark,0,1.63,-width*.62);box(g,len+.18,.12,.14,roofDark,0,1.63,width*.62);box(g,len+.12,.035,.045,roofTrim,0,1.70,-width*.62);box(g,len+.12,.035,.045,roofTrim,0,1.70,width*.62)}
+// Narrow, stepped links follow the comma's bend; they join landings rather than
+// turning the separate halls into one continuous building or horizontal gallery.
+[
+ [[-4.25,13.10,7.70],[-2.95,13.65,7.35]],
+ [[-.75,13.25,7.10],[.55,14.45,6.65]],
+ [[1.95,15.95,6.50],[2.35,16.75,5.95]],
+ [[2.95,17.45,5.45],[4.05,17.75,5.05]],
+ [[4.95,18.05,4.65],[5.65,19.05,4.25]],
+ [[5.85,19.45,3.95],[4.85,19.25,3.75]]
+].forEach(a=>gallery(a[0],a[1],.62));
+const walls=[
+ [-5.05,11.95,9.10,2.45],[-2.15,13.95,8.85,3.75],
+ [-.10,11.55,6.95,2.65],[1.65,15.15,7.55,2.35],
+ [2.65,16.75,6.05,1.95],[4.65,17.25,5.45,2.05],
+ [6.15,19.05,4.45,1.95],[4.15,18.55,3.95,2.10]
+];
+walls.forEach((w,i)=>{const [x,y,z,len]=w,m=box(circulation,len,.48,.48,rock[(i+1)%rock.length],x,y,z);m.rotation.z=(i%2?-.055:.035);box(circulation,len*.94,.10,.52,wall2,x,y+.27,z);});
+// V215: removed an inherited detached stair-and-post run that sat below the
+// monastery without reaching an entrance. The continuous left approach stair
+// remains the only lower approach flight.
+const greens=[0x405b45,0x526b4d,0x647654,0x3c5545],greenMats=greens.map(c=>mat(c)),canopyMats=[0x53694b,0x667653,0x75805a,0x4c634a].map(c=>mat(c)),shrubMats=[mat(0x65704f),mat(0x7a795d)];
+const treeRoots=[],growthParts=[];
+function registerGrowthPart(mesh,bottomY,halfExtent,delay,duration=760){const baseScale=mesh.scale.clone();growthParts.push({mesh,bottomY,halfExtent,delay,duration,baseScale});mesh.scale.y=baseScale.y*.015;mesh.position.y=bottomY+halfExtent*mesh.scale.y}
+function setGrowthPart(part,t){const k=.015+.985*easeOut(Math.max(0,Math.min(1,t)));part.mesh.scale.set(part.baseScale.x,part.baseScale.y*k,part.baseScale.z);part.mesh.position.y=part.bottomY+part.halfExtent*part.baseScale.y*k}
+function pine(x,y,z,h,r,seed){const g=new THREE.Group();g.position.set(x,terrainHeight(x,z)+.08,z);scene.add(g);treeRoots.push(g);const trunk=cylinder(g,.12,.2,h*.34,wood,0,h*.17,0,7);trunk.castShadow=false;registerGrowthPart(trunk,0,h*.17,0,850);for(let j=0;j<4;j++){const c=add(new THREE.ConeGeometry(r*(1-j*.18),h*.43,7),greenMats[(seed+j)%4],g,false);c.position.y=h*(.24+j*.17);registerGrowthPart(c,c.position.y-h*.215,h*.215,170+j*145,700)}}
+function broad(x,y,z,h,r,seed){const g=new THREE.Group();g.position.set(x,terrainHeight(x,z)+.08,z);scene.add(g);treeRoots.push(g);const trunk=cylinder(g,.15,.23,h*.48,wood,0,h*.24,0,7);trunk.castShadow=false;registerGrowthPart(trunk,0,h*.24,0,950);for(let j=0;j<4;j++){const a=j*Math.PI/2+seeded(seed+j)*.3,c=add(new THREE.IcosahedronGeometry(1,1),canopyMats[(seed+j)%4],g,false);c.position.set(Math.cos(a)*r*.32,h*.53+seeded(seed+j+20)*h*.18,Math.sin(a)*r*.32);c.scale.set(r*.58,h*.3,r*.56);registerGrowthPart(c,c.position.y-c.scale.y,1,220+j*155,820)}}
+for(let i=0;i<68;i++){const x=-36+seeded(i+300)*72,z=-34+seeded(i+400)*36;if(x>-19&&x<18&&z>-1&&z<13)continue;const y=-.2+Math.max(0,noise(x*.2,z*.2))*1.4,h=3.8+seeded(i+500)*5,r=1+seeded(i+600)*1.2;if(i%4===0)broad(x,y,z,h,r,i);else pine(x,y,z,h,r,i)}
+const shrubRoots=[];
+for(let i=0;i<54;i++){const x=-31+seeded(i+700)*62,z=10+seeded(i+800)*18,scaleX=.5+seeded(i+1000),scaleY=.4+seeded(i+1100)*.6,scaleZ=.5+seeded(i+1200),s=add(new THREE.IcosahedronGeometry(1,1),shrubMats[i%2]);shrubRoots.push(s);s.position.set(x,terrainHeight(x,z)+scaleY*.30,z);s.scale.set(scaleX,scaleY,scaleZ)}
+const clouds=[];
+for(let i=0;i<6;i++){const c=add(new THREE.SphereGeometry(1,14,10),new THREE.MeshStandardMaterial({color:0xe0e3da,transparent:true,opacity:.035,roughness:1,depthWrite:false}),scene,false);c.position.set(-28+i*10,9+Math.sin(i)*3,-20-i*3);c.userData.base=c.position.clone();c.scale.set(13,2.3,5);clouds.push(c)}
+
+// V40 forest ecosystem: an instanced upper-canopy belt adds depth without
+// multiplying hundreds of independent draw calls on mobile devices.
+const v40Forest=new THREE.Group();scene.add(v40Forest);
+const v40Dummy=new THREE.Object3D();
+const trunkMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.10,.17,1,6),wood,92);
+const crownGeos=[new THREE.ConeGeometry(1,1.65,7),new THREE.ConeGeometry(.78,1.35,7)];
+const crownMeshes=crownGeos.map((g,i)=>new THREE.InstancedMesh(g,greenMats[i%greenMats.length],92));
+for(let i=0;i<92;i++){
+ const side=i%2===0?-1:1;
+ let x,z;
+ if(i<54){x=side*(19+seeded(i+7100)*19);z=-32+seeded(i+7200)*55;}
+ else{x=-42+seeded(i+7300)*84;z=-48+seeded(i+7400)*16;}
+ if(x>-18&&x<18&&z>2&&z<21) x=side*(20+seeded(i+7500)*5);
+ const y=terrainHeight(x,z)+.04;
+ const h=4.4+seeded(i+7600)*5.8,r=.75+seeded(i+7700)*1.05;
+ v40Dummy.position.set(x,y+h*.19,z);v40Dummy.rotation.set(0,seeded(i+7800)*Math.PI*2,0);v40Dummy.scale.set(1,h*.42,1);v40Dummy.updateMatrix();trunkMesh.setMatrixAt(i,v40Dummy.matrix);
+ v40Dummy.position.set(x,y+h*.48,z);v40Dummy.rotation.set(0,seeded(i+7900)*Math.PI*2,0);v40Dummy.scale.set(r,h*.40,r);v40Dummy.updateMatrix();crownMeshes[0].setMatrixAt(i,v40Dummy.matrix);
+ v40Dummy.position.set(x,y+h*.72,z);v40Dummy.rotation.set(0,seeded(i+8000)*Math.PI*2,0);v40Dummy.scale.set(r*.76,h*.32,r*.76);v40Dummy.updateMatrix();crownMeshes[1].setMatrixAt(i,v40Dummy.matrix);
+}
+trunkMesh.instanceMatrix.needsUpdate=true;v40Forest.add(trunkMesh);
+crownMeshes.forEach(m=>{m.instanceMatrix.needsUpdate=true;m.castShadow=false;m.receiveShadow=true;v40Forest.add(m)});
+// V60 sequence correction: include the instanced canopy belt in the same
+// growth controller as the individually modelled trees and understory.
+treeRoots.push(v40Forest);
+
+
+
+const ground=add(new THREE.PlaneGeometry(260,260),earth);ground.rotation.x=-Math.PI/2;ground.position.y=-26.0;ground.castShadow=false;
+
+// V198 — natural cliff integration.
+// The continuous cliffSurface is the load-bearing rock mass. Earlier isolated
+// shoulder boulders and extruded shrine podiums are deliberately removed: they
+// made the monastery look perched on artificial supports instead of embedded
+// into the cliff. Building rear walls now meet the existing rock face directly;
+// their small masonry plinths remain part of each building, not separate piers.
+const geologyDetails=new THREE.Group();scene.add(geologyDetails);
+const buttressMat=[rock[0],rock[1],rock[3],rock[5]];
+const shrineShelves=new THREE.Group();geologyDetails.add(shrineShelves);
+// V195 — build one readable, stepped circulation spine between shrine entrances.
+ // Older experimental courts and gallery bridges stay disabled; the new path is
+ // a sequence of broad stone treads, narrow landings and short retaining cheeks.
+ forecourts.visible=false;circulation.visible=false;v180Ledges.visible=false;
+ const taktsangRoute=new THREE.Group();complex.add(taktsangRoute);
+ const routeStone=[rock[0],rock[1],rock[2],rock[4]];
+ const entries=plan.map((p)=>{const [x,y,z,scale,rot,type]=p,depth=(type===0?3.35:type===1?2.75:3.15)*scale,localZ=depth*.5+.30;return new THREE.Vector3(x+Math.sin(rot)*localZ,y+.10,z+Math.cos(rot)*localZ)});
+ // V218: no rectangular entrance shelves or cheek-stone platforms. Doorways
+ // meet the natural rock directly; the continuous approach stair is the route spine.
+ // V216: the old dotted inter-building stair experiment is disabled.
+if(false){
+for(let i=0;i<entries.length-1;i++){
+  const A=entries[i],B=entries[i+1],control=A.clone().add(B).multiplyScalar(.5);
+  control.x+=(i%2===0?-.30:.30);control.z+=(i%2===0?.38:-.22);
+  const curve=new THREE.QuadraticBezierCurve3(A,control,B);
+  const length=curve.getLength(),count=Math.max(5,Math.ceil(length/.58));
+  for(let k=0;k<count;k++){
+   const t=(k+.5)/count,p=curve.getPoint(t),tan=curve.getTangent(t),yaw=Math.atan2(tan.x,tan.z);
+   const tread=box(taktsangRoute,.98,.18,.48,routeStone[(i+k)%4],p.x,p.y-.08,p.z);
+   tread.rotation.y=yaw;
+   // A darker nosing gives each tread a legible front edge without bright bridge-like trim.
+   const nosing=box(taktsangRoute,.90,.045,.075,rock[3],p.x,p.y+.025,p.z+.19*Math.cos(yaw));
+   nosing.rotation.y=yaw;
+  }
+  // A few irregular retaining stones sit against the uphill side of each flight.
+  for(let k=1;k<4;k++){
+   const t=k/4,p=curve.getPoint(t),tan=curve.getTangent(t),side=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+   const stone=add(new THREE.DodecahedronGeometry(1,0),routeStone[(i+k+2)%4],taktsangRoute,false);
+   stone.position.set(p.x+side.x*.72,p.y-.02,p.z+side.z*.72);
+   stone.scale.set(.34,.23,.30);stone.rotation.y=Math.atan2(tan.x,tan.z);
+  }
+ }
+}
+// V213: replace isolated stepping-stone dots with a continuous, irregular
+// rock-cut stair that follows the rising cliff contour into the lower shrine.
+const approachStones=new THREE.Group();complex.add(approachStones);
+for(let i=0;i<39;i++){
+ const t=i/38,x=-15.0+t*4.55+Math.sin(i*1.37)*.055;
+ const y=1.55+t*10.95+Math.sin(i*.53)*.035;
+ const z=12.15-t*3.35+Math.sin(i*.67)*.04;
+ const width=.94+(i%4)*.04,depth=.66+(i%3)*.03;
+ const slab=add(new THREE.BoxGeometry(width,.30,depth),[rock[0],rock[3],rock[5]][i%3],approachStones);
+ slab.position.set(x,y,z);
+ slab.rotation.set(.025,(i%2?-.10:.07),-.045);
+ const nosing=add(new THREE.BoxGeometry(width*.96,.045,.075),rock[3],approachStones,false);
+ nosing.position.set(x,y+.115,z+depth*.43);
+ nosing.rotation.copy(slab.rotation);
+}
+// Short, separate stone spur joins the lower approach stair to the detached
+// auxiliary house entrance; it does not merge the house with the main cluster.
+for(let i=0;i<7;i++){
+ const t=(i+.5)/7;
+ const x=-13.9+t*1.72,y=8.48+t*.08,z=7.55+t*2.38;
+ const step=add(new THREE.BoxGeometry(.78,.16,.52),[rock[0],rock[3],rock[5]][i%3],approachStones);
+ step.position.set(x,y,z);
+ step.rotation.set(.02,-.16,-.025);
+}
+// V236: separate plinths removed; supporting shoulders now belong to the cliff mesh.
+// No floating shrubs or detached rock decorations on the exposed cliff face.
+const cliffPlants=[];
+
+// V18 — Himalayan landscape ecology and environmental depth.
+// These additions stay on the outer shoulders and valley margins; the monastery
+// footprint, original terrain and all eight building transforms remain untouched.
+const outerForestSites=[
+ [-30,0,-8,7.2,1.45],[-25,.2,1,6.4,1.2],[-31,.4,12,7.0,1.5],[-23,.2,20,5.8,1.1],
+ [25,.1,-10,7.0,1.4],[30,.2,0,6.5,1.3],[26,.1,15,7.4,1.45],[33,.2,22,6.1,1.15],
+ [-34,.2,-34,8.2,1.65],[-24,.1,-39,7.0,1.35],[24,.1,-36,8.0,1.6],[34,.1,-29,6.7,1.25]
+];
+outerForestSites.forEach((v,i)=>{
+ const [x,y,z,h,r]=v;
+ const yy=y+Math.max(0,noise(x*.18,z*.18))*.85;
+ if(i%3===0)broad(x,yy,z,h,r,i+31);else pine(x,yy,z,h,r,i+31);
+});
+// A sparse second canopy tier gives the forest a more natural irregular skyline.
+for(let i=0;i<20;i++){
+ const side=i%2===0?-1:1;
+ const x=side*(20+seeded(i+2300)*15);
+ const z=-31+seeded(i+2350)*48;
+ const h=2.7+seeded(i+2400)*3.1,r=.72+seeded(i+2450)*.72;
+ const y=-.1+Math.max(0,noise(x*.2,z*.2))*.7;
+ if(i%5===0)broad(x,y,z,h,r,i+90);else pine(x,y,z,h,r,i+90);
+}
+// Low understory is instanced to keep the added landscape affordable on mobile.
+const understory=new THREE.Group();scene.add(understory);shrubRoots.push(understory);
+const v80UnderGeo=new THREE.IcosahedronGeometry(1,1);
+const underMats=[mat(0x526447),mat(0x68734f),mat(0x7a7959)];
+const dummy=new THREE.Object3D();
+for(let batch=0;batch<underMats.length;batch++){
+ const count=70,mesh=new THREE.InstancedMesh(v80UnderGeo,underMats[batch],count);
+ mesh.castShadow=false;mesh.receiveShadow=true;
+ for(let i=0;i<count;i++){
+  const n=batch*100+i,side=seeded(n+2500)<.5?-1:1;
+  let x,z;
+  if(i%3===0){x=side*(18+seeded(n+2510)*17);z=-22+seeded(n+2520)*53;}
+  else{x=-37+seeded(n+2530)*74;z=14+seeded(n+2540)*24;}
+  // Keep the main monastery, its terraces and the approach corridor visually clear.
+  if(x>-17&&x<17&&z>5&&z<17){x=side*(19+seeded(n+2550)*7);}
+  const scale=.28+seeded(n+2590)*.46;
+  const y=terrainHeight(x,z)+scale*.28;
+  dummy.position.set(x,y,z);
+  dummy.rotation.set(seeded(n+2560)*.4,seeded(n+2570)*Math.PI,seeded(n+2580)*.3);
+  dummy.scale.set(scale,scale*(.55+seeded(n+2600)*.45),scale);
+  dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+ }
+ mesh.instanceMatrix.needsUpdate=true;understory.add(mesh);
+}
+// Keep the lower cliff foot clear: no decorative talus or boulder piles.\n// Layered cloud puffs create a softer valley atmosphere while remaining subtle.
+for(let i=0;i<3;i++){
+ const cloudGroup=new THREE.Group();scene.add(cloudGroup);
+ const puffMat=new THREE.MeshStandardMaterial({color:0xe4e5df,transparent:true,opacity:.025,roughness:1,depthWrite:false});
+ for(let j=0;j<4;j++){
+  const puff=add(new THREE.SphereGeometry(1,12,8),puffMat,cloudGroup,false);
+  puff.position.set((j-1.5)*3.4,Math.sin(j*1.7)*.55,(j%2)*1.5);
+  puff.scale.set(4.8,1.25,2.4);
+ }
+ cloudGroup.position.set(-19+i*19,13+(i%2)*2,-33-i*2);
+ cloudGroup.userData.base=cloudGroup.position.clone();cloudGroup.userData.phase=i*.9;
+ clouds.push(cloudGroup);
+}
+
+
+// Lower cliff remains free of scattered boulder decorations.\n// A restrained secondary vegetation band lives on the far shoulders; the central
+// approach, monastery roofs and primary sightline remain intentionally unobstructed.
+for(let i=0;i<18;i++){
+ const side=i%2===0?-1:1;
+ const x=side*(22+seeded(i+4600)*12),z=-12+seeded(i+4650)*34;
+ const h=3.0+seeded(i+4700)*3.8,r=.8+seeded(i+4750)*.8;
+ const y=-.15+Math.max(0,noise(x*.18,z*.18))*.55;
+ if(i%4===0)broad(x,y,z,h,r,i+180);else pine(x,y,z,h,r,i+180);
+}
+
+// V17 — structural geology and terrace integration.
+// New elements follow the established shelf elevations and remain behind the
+// monastery footprint; they do not move or resize any of the eight buildings.
+const structuralLayer=new THREE.Group();geologyDetails.add(structuralLayer);
+// Long artificial ribs were visually reading as freestanding stilts. Keep their
+// source geometry preserved, but let the cliff and local plinths carry the complex.
+const loadBearingRibs=new THREE.Group();structuralLayer.add(loadBearingRibs);
+// V182 placement correction: seat the complete monastery and its linked support
+// network closer into the cliff face, rather than leaving it cantilevered in open air.
+// V184: keep the monastery and cliffSurface terrace shelves
+// in the same site coordinate system. The V182 -2.15 offset separated buildings
+// from their own platforms, causing visible floating / mis-seated construction.
+complex.position.z=1.15; // V237: expose rear and end walls in front of the rock plane.
+structuralLayer.position.z=0;
+const structuralStone=[rock[0],rock[1],rock[3],rock[4],rock[5]];
+function stoneLink(a,b,rA,rB,material,parent=loadBearingRibs){
+ const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(B,A);
+ const mesh=add(new THREE.CylinderGeometry(rB,rA,delta.length(),7,1),material,parent);
+ mesh.position.copy(A).add(B).multiplyScalar(.5);
+ mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+ return mesh;
+}
+// Massive diagonal rock ribs visually carry the lower terrace shelves into
+// the cliff body. Their irregular stone collars conceal the beam terminations.
+const rockRibs=[
+ [[-10.7,1.2,7.35],[-8.0,9.0,9.35],.48,.82],
+ [[-7.0,1.0,7.15],[-5.2,10.1,9.15],.42,.72],
+ [[-3.1,1.4,7.05],[-1.8,10.8,9.0],.46,.78],
+ [[1.0,1.0,6.95],[2.0,9.9,8.8],.43,.70],
+ [[5.2,.8,6.7],[5.8,8.7,8.45],.48,.76],
+ [[8.4,.4,6.25],[8.2,6.8,7.95],.40,.68]
+];
+rockRibs.forEach((v,i)=>{
+ const [a,b,r0,r1]=v;
+ stoneLink(a,b,r0,r1,structuralStone[i%structuralStone.length]);
+ for(const [p,scale] of [[a,1.0],[b,.88]]){
+  const collar=add(new THREE.DodecahedronGeometry(1,1),structuralStone[(i+2)%structuralStone.length],loadBearingRibs);
+  collar.position.set(...p);collar.scale.set(r1*1.15,r1*.78,r1*1.05);
+ }
+});
+// Short transverse stone ties bind the visible ribs to the cliff-side masonry.
+[
+ [-9.0,5.0,8.5,2.1],[-5.8,6.0,8.55,1.8],[-2.0,6.3,8.45,2.0],
+ [2.0,5.4,8.15,1.8],[5.9,5.0,7.85,1.8]
+].forEach((v,i)=>{
+ const [x,y,z,w]=v;
+ const tie=box(loadBearingRibs,w,.42,.58,structuralStone[(i+1)%structuralStone.length],x,y,z);
+ tie.rotation.z=(i%2?-.07:.05);
+ const cap=box(loadBearingRibs,w+.08,.10,.64,wall2,x,y+.25,z);
+ cap.rotation.z=tie.rotation.z;
+});
+// Buttress piers interrupt the long retaining runs at structural intervals.
+// Each pier has a broad foot, a narrower upper body and a capstone.
+const pierSites=[
+ [-9.2,8.1,9.65,.82,1.55],[-6.6,8.9,9.2,.72,1.35],
+ [-3.0,9.7,9.05,.78,1.45],[.6,9.2,8.95,.72,1.25],
+ [4.1,8.5,8.65,.78,1.40],[6.8,7.9,8.35,.68,1.15]
+];
+pierSites.forEach((v,i)=>{
+ const [x,y,z,w,h]=v,group=new THREE.Group();loadBearingRibs.add(group);
+ const foot=box(group,w,h*.24,w*.82,structuralStone[i%structuralStone.length],0,h*.12,0);
+ const shaft=box(group,w*.76,h*.62,w*.68,structuralStone[(i+1)%structuralStone.length],0,h*.55,0);
+ shaft.rotation.z=(i%2?-.025:.025);
+ box(group,w*1.08,.16,w*.92,wall2,0,h+.08,0);
+ group.position.set(x,y-h*.42,z);
+});
+loadBearingRibs.visible=false; // Disabled: no visible stilts or artificial supports.
+// Drainage is represented as shallow, dark stone channels with intermittent
+// cover slabs. They run beside—not through—the main pedestrian stair.
+const drainMat=mat(0x343a35,.96);
+const drainRuns=[];
+// No detached boulder or talus pile beneath the monastery.
+
+// A thin high-valley haze layer gives the distant ridge more depth without obscuring the temple.
+const hazeMat=new THREE.MeshBasicMaterial({color:0xe2e2d7,transparent:true,opacity:.022,depthWrite:false,side:THREE.DoubleSide});
+const hazeBands=[];
+for(let i=0;i<3;i++){
+ const haze=add(new THREE.PlaneGeometry(145,12+i*3),hazeMat,scene,false);
+ haze.position.set(0,12+i*3,-49-i*5);haze.rotation.y=-.035+i*.025;hazeBands.push(haze);
+}
+
+
+// Inherited environment detail: prayer-flag strings add a restrained Bhutanese colour accent to the approach.
+const flagGroups=[];
+const flagColors=[0x4b83a8,0xe8e0c9,0xc65a4d,0xd5b64f,0x54815d];
+function prayerFlags(a,b,count=17){
+ const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),line=new THREE.CatmullRomCurve3([A,new THREE.Vector3((A.x+B.x)/2,Math.min(A.y,B.y)-.28,(A.z+B.z)/2),B]);
+ const rope=add(new THREE.TubeGeometry(line,28,.025,5,false),wood2,complex,false),group=new THREE.Group();complex.add(group);flagGroups.push({group,line});
+ for(let i=0;i<count;i++){const t=(i+.5)/count,p=line.getPoint(t),tangent=line.getTangent(t),normal=new THREE.Vector3(-tangent.z,0,tangent.x).normalize();const geom=new THREE.BufferGeometry();const width=.34,height=.48;geom.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,width,0,0,width*.5,-height,0],3));geom.setIndex([0,1,2]);geom.computeVertexNormals();const flag=add(geom,new THREE.MeshStandardMaterial({color:flagColors[i%5],side:THREE.DoubleSide,roughness:1}),group,false);flag.position.copy(p);flag.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),normal);flag.userData.phase=i*.55;flag.userData.base=p.clone();flag.userData.normal=normal}
+}
+// V210: detached approach flag spans removed until their anchors can be
+// placed against verified roof or cliff attachment points.
+
+// V180 sequence: assemble the supporting site, raise the eight buildings in order,
+// then grow individual tree trunks and canopy tiers before the distant instanced forest.
+// The original building plan and cliff-side support network remain intact.
+const assemblyRoots=[...complex.children.filter(o=>!buildingRoots.includes(o)),geologyDetails];
+const sequenceState={mode:'complete',start:0,duration:22000,active:false};
+const originalInstancedForestScale=v40Forest.scale.clone(),originalShrubScales=shrubRoots.map(o=>o.scale.clone()),originalBuildingScales=buildingRoots.map(o=>o.scale.clone()),originalBuildingY=buildingRoots.map(o=>o.position.y);
+const originalAssemblyScales=assemblyRoots.map(o=>o.scale.clone()),originalAssemblyPositions=assemblyRoots.map(o=>o.position.clone());
+function easeOut(t){return 1-Math.pow(1-t,3)}
+function restoreAssembly(){assemblyRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalAssemblyScales[i]);o.position.copy(originalAssemblyPositions[i])})}
+function resetBuildPose(){
+ restoreAssembly();assemblyRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalAssemblyScales[i]).multiplyScalar(.015);o.position.y=originalAssemblyPositions[i].y-1.35});
+ buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]).multiplyScalar(.015);o.position.y=originalBuildingY[i]-2.4});
+}
+function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
+function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
+function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V222 · OVERHANGING GRANITE ESCARPMENT'}
+function startSequence(mode){
+ sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
+ if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
+ if(mode==='build'){treeRoots.forEach(o=>o.visible=false);shrubRoots.forEach(o=>o.visible=false)}
+ if(mode==='grow'||mode==='full')resetGrowthPose();
+ status.textContent=mode==='build'?'FOUNDATIONS → BUILDINGS → CONNECTIONS…':mode==='grow'?'LANDSCAPE GROWTH…':'SITE → MONASTERY → FOREST…';
+}
+function updateSequence(now){
+ if(!sequenceState.active)return;const elapsed=now-sequenceState.start;
+ if(sequenceState.mode==='build'||sequenceState.mode==='full'){
+  // Stage 1: the cliff-side terraces, galleries, approach stairs and retaining
+  // structures appear together as the construction platform network.
+  assemblyRoots.forEach((o,i)=>{const t=Math.max(0,Math.min(1,elapsed/1850)),e=easeOut(t);o.visible=t>0;o.scale.copy(originalAssemblyScales[i]).multiplyScalar(.015+.985*e);o.position.y=originalAssemblyPositions[i].y-1.35*(1-e)});
+  // Stage 2: buildings rise one by one only after the supporting network starts.
+  buildingRoots.forEach((o,i)=>{const t=Math.max(0,Math.min(1,(elapsed-(1500+i*900))/2050)),e=easeOut(t);o.visible=t>0;o.scale.copy(originalBuildingScales[i]).multiplyScalar(.015+.985*e);o.position.y=originalBuildingY[i]-2.4*(1-e)});
+ }
+ if(sequenceState.mode==='grow'||sequenceState.mode==='full'){
+  const base=sequenceState.mode==='full'?10400:0;
+  growthParts.forEach(p=>{const t=Math.max(0,Math.min(1,(elapsed-base-p.delay)/p.duration));p.mesh.visible=t>0;setGrowthPart(p,t)});const canopyT=Math.max(0,Math.min(1,(elapsed-base-4800)/2400));v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015+.985*easeOut(canopyT));v40Forest.visible=canopyT>0;
+  shrubRoots.forEach((o,i)=>{const t=Math.max(0,Math.min(1,(elapsed-base-2200-i*42)/900));o.visible=t>0;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015+.985*easeOut(t))});
+ }
+ const total=sequenceState.mode==='build'?10500:sequenceState.mode==='grow'?10000:22000;
+ if(elapsed>=total)showCompleteScene();
+}
+document.getElementById('build').addEventListener('click',()=>startSequence('build'));document.getElementById('grow').addEventListener('click',()=>startSequence('grow'));document.getElementById('fullSequence').addEventListener('click',()=>startSequence('full'));document.getElementById('showAll').addEventListener('click',showCompleteScene);
+
+// V180 — architectural character, distance clarity and atmosphere refinement. Original monastery plan, scene controls,
+// camera presets, cliff construction and WebGL recovery remain intact.
+// Terrain grounding uses terrainHeight(); V150 rebuilds the principal hall massing and adds visible masonry supports while preserving the established plan coordinates.
+// V40 — final camera composition and stability consolidation. Preserve the existing camera interaction model.
+// Camera transitions are cancellable: direct user orbit/zoom input takes control immediately.
+const views={overview:{p:[42,31,96],t:[0,10.5,2.5]},birdseye:{p:[0,46,48],t:[0,15.0,7.0]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[2,8,70],t:[0,7,4]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[52,12,100],t:[0,-7,-8]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-58,37,102],t:[0,5,-8]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[32,27,76],t:[0,14.5,7.2]}};
+let move=null;
+function setView(name){const v=views[name];if(!v)return;camera.up.set(...(v.up||[0,1,0]));document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));if(viewSelect)viewSelect.value=name;controls.enabled=false;move={start:performance.now(),duration:1150,fromP:camera.position.clone(),toP:new THREE.Vector3(...v.p),fromT:controls.target.clone(),toT:new THREE.Vector3(...v.t)}}
+function cancelCameraMove(){if(move){move=null;controls.enabled=true;controls.update()}}
+// Capture before OrbitControls receives the same pointer event. This makes the
+// first touch/drag interrupt a preset transition and immediately start orbiting.
+renderer.domElement.addEventListener('pointerdown',cancelCameraMove,{capture:true,passive:true});
+renderer.domElement.addEventListener('wheel',cancelCameraMove,{capture:true,passive:true});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+const viewSelect=document.getElementById('viewSelect');viewSelect.addEventListener('change',()=>setView(viewSelect.value));
+document.getElementById('reset').addEventListener('click',()=>setView('overview'));setView('overview');
+function animate(now){updateSequence(now);
+ if(move){const t=Math.min(1,(now-move.start)/move.duration),e=t*t*(3-2*t);camera.position.lerpVectors(move.fromP,move.toP,e);controls.target.lerpVectors(move.fromT,move.toT,e);if(t===1){move=null;controls.enabled=true;controls.update()}}else controls.update();
+ keepTargetNearScene();
+ const seconds=now*.001;
+ clouds.forEach((c,i)=>{const b=c.userData.base,phase=c.userData.phase||0;c.position.x=b.x+Math.sin(seconds*.10+i*.8+phase)*1.15;c.position.z=b.z+Math.cos(seconds*.08+i+phase)*.55;c.position.y=b.y+Math.sin(seconds*.18+i*1.3+phase)*.18});
+ cliffPlants.forEach((p,i)=>{p.rotation.z=Math.sin(seconds*.75+i*.7)*.035});
+ flagGroups.forEach(({group})=>group.children.forEach(flag=>{const p=flag.userData.base;flag.position.y=p.y+Math.sin(seconds*2.1+flag.userData.phase)*.075;flag.rotation.z=Math.sin(seconds*1.7+flag.userData.phase)*.10}));
+ renderer.render(scene,camera)}
+let contextLost=false;
+renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V220 · TWIN ESCARPMENT'});
+renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
+}catch(e){showError(e)}
+</script>
+</body></html>
