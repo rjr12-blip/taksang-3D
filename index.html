@@ -309,8 +309,21 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
  if(type!==1)for(const side of [-1,1])for(const xx of [-1.12,0,1.12]){const med=cylinder(root,.105,.105,.035,roofTrim,xx,friezeY,side*(d/2+.065),12);med.rotation.x=Math.PI/2;const core=cylinder(root,.047,.047,.042,gold,xx,friezeY,side*(d/2+.087),10);core.rotation.x=Math.PI/2}
  const roofPalettes=[[0x743d32,0x85483a,0x6b382f,0x794238],[0x804538,0x8b4b3c,0x713b32,0x7c4035],[0x773f34,0x824638,0x6d392f,0x784137]],roofPalette=roofPalettes[type]||roofPalettes[0];
  const roofMats=roofPalette.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.84,metalness:.025,side:THREE.DoubleSide}));
- const vv=[-e,base,-half,e,base,-half,e,base,half,-e,base,half,-ridge,peak,0,ridge,peak,0],ii=[0,1,5,0,5,4,1,2,5,2,3,4,2,4,5,3,0,4];
- const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(vv,3));rg.setIndex(ii);const faceMats=[0,0,1,2,2,3];for(let f=0;f<faceMats.length;f++)rg.addGroup(f*3,3,faceMats[f]);rg.computeVertexNormals();add(rg,roofMats,root);
+ // V230: subtle raised corner eaves and dipped mid-eaves give the roof
+ // a more traditional Bhutanese silhouette instead of a rigid pyramid.
+ const vv=[
+  -e,base+.12,-half, e,base+.12,-half, e,base+.12,half, -e,base+.12,half,
+  0,base-.025,-half, e,base-.025,0, 0,base-.025,half, -e,base-.025,0,
+  -ridge,peak,0, ridge,peak,0
+ ];
+ const ii=[0,4,8,4,1,8,1,5,9,5,2,9,2,6,8,6,3,8,3,7,8,7,0,8];
+ const rg=new THREE.BufferGeometry();
+ rg.setAttribute('position',new THREE.Float32BufferAttribute(vv,3));
+ rg.setIndex(ii);
+ const faceMats=[0,0,1,1,2,2,3,3];
+ for(let f=0;f<faceMats.length;f++)rg.addGroup(f*3,3,faceMats[f]);
+ rg.computeVertexNormals();
+ add(rg,roofMats,root);
  for(const zz of [-half,half]){box(root,baseW*1.28,.19,.19,roofDark,0,base-.08,zz);box(root,baseW*1.18,.065,.105,wood2,0,base-.205,zz);box(root,baseW*1.20,.038,.045,roofTrim,0,base+.015,zz)}
  for(const xx of [-e,e]){box(root,.19,.19,baseD*1.22,roofDark,xx,base-.08,0);box(root,.045,.038,baseD*1.18,roofTrim,xx,base+.015,0)}
  for(const zz of [-half*.94,half*.94]){box(root,baseW*1.12,.075,.13,wood2,0,base-.31,zz);box(root,baseW*1.08,.045,.075,roofTrim,0,base-.365,zz)}
