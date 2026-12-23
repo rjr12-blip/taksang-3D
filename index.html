@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Cliff and Architecture Reconstruction V235</title>
+<title>Paro Taktsang — Integrated Monastery Reconstruction V236</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -28,13 +28,13 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </style>
 <!-- V204.1: bird's-eye composition inspection build -->
 <!-- V208: embed building bases into the exposed granite face; no visible podiums -->
-<!-- V235 cliff and architecture visual capture trigger -->
+<!-- V236 integrated monastery visual capture trigger -->
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 235 · Cliff and architecture reconstruction</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 236 · Integrated monastery reconstruction</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V235 · CLIFF + ARCHITECTURE REBUILD</div>
+<div id="status" aria-live="polite">V236 · INTEGRATED MONASTERY</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -117,17 +117,17 @@ function terrain(){
  // widening rock body with a broken natural perimeter, not a slab flanked by walls.
  }
 const plan=[
- // V208: a lower paired head, a stepped middle turn, and a tight upper tip.
- // Every building is moved into the granite plane so the cliff masks its rear
- // masonry; only the front and side elevations remain exposed above natural rock.
- [-10.60,13.30,6.10,1.04,-.24,1], // Langchen Pelgye Tsengay, lower head
- [-5.35,14.10,6.40,1.52,-.08,0],  // dominant three-level sanctuary
- [-.45,14.80,6.55,1.08,.12,2],    // Drolo Lhakhang, middle turn
- [1.25,16.35,6.05,.98,.18,1],     // butter-lamp hall, directly uphill
- [4.20,16.70,5.70,.94,-.15,2],    // linked middle shrine
- [6.10,18.65,5.55,.92,.20,1],     // upper approach shrine
- [9.00,21.00,5.35,.86,.22,1],     // Namsey, exposed upper precipice
- [7.10,20.20,6.60,.90,-.10,1]     // Tshepamed, tucked behind Namsey
+ // V236: compressed, overlapping settlement footprint. The lower hall anchors
+ // the foreground; the principal sanctuary rises behind it; smaller shrines
+ // turn uphill and right. Building footprints intentionally meet at galleries.
+ [-9.25,10.55,7.55,1.18,-.18,1], // lower foreground hall
+ [-5.10,12.55,6.35,1.30,-.08,0], // dominant central sanctuary
+ [-1.35,13.55,5.95,.98,.10,2],   // adjoining middle shrine
+ [1.15,14.75,5.65,.88,.16,1],    // uphill chapel
+ [3.55,15.15,5.45,.86,-.12,2],   // linked gallery range
+ [5.65,16.65,5.15,.80,.18,1],    // upper approach shrine
+ [8.15,18.55,4.85,.76,.20,1],    // Namsey upper precipice
+ [6.55,18.00,6.10,.78,-.10,1]    // Tshepamed, tucked behind Namsey
 ];
 terrain();
 function cliffSurface(){
@@ -186,6 +186,17 @@ function cliffSurface(){
   z+=broad*1.05+medium*1.35+fine*.52+shoulderRib*.82;
   z+=buttress+overhang*4.6; // projecting granite brow above the recessed buildings
   z-=central*4.6; // deep recessed sanctuary alcove, carved into solid rock
+   // V236: supporting rock shoulders are continuous deformations of the cliff,
+   // not separate podiums placed under individual buildings.
+   const shelfSites=[
+    [-9.25,10.85,5.1,3.8],[-5.10,12.85,5.8,4.1],[-1.35,13.85,4.4,3.4],
+    [1.15,15.05,4.0,3.2],[3.55,15.45,3.8,3.0],[5.65,16.95,3.6,2.8],
+    [8.15,18.85,3.4,2.7],[6.55,18.30,3.6,2.8],[-12.65,8.05,3.4,2.8]
+   ];
+   for(const [sx,sy,rx,ry] of shelfSites){
+    const d=Math.sqrt(Math.pow((x-sx)/rx,2)+Math.pow((y-sy)/ry,2));
+    z+=2.35*(1-smooth(.72,1.24,d));
+   }
   z-=verticalFracture*(backSide?.15:1.65);
   z+=horizontalBedding*.38;
   z+=ridgeA*.72+ridgeB*.52-strataCut*.16;
@@ -463,7 +474,7 @@ const buildingRoots=plan.map(p=>building(complex,...p));
 // Reference photographs show smaller white-and-red-roofed outbuildings on
 // lower ledges to the left/below the principal cluster. Keep this volume
 // detached from Langchen Pelgye Tsengay and the main sanctuary.
-const lowerAuxiliaryHouse=building(complex,-14.15,8.55,6.35,.70,-.18,1);
+const lowerAuxiliaryHouse=building(complex,-12.65,7.75,8.25,.66,-.18,1);
 lowerAuxiliaryHouse.name="Lower auxiliary house — separate cliff ledge";
 buildingRoots.push(lowerAuxiliaryHouse);
 
@@ -588,7 +599,40 @@ buildingRoots.push(lowerAuxiliaryHouse);
   box(shrine,span+.18,.045,.70,roofTrim,0,y+.49,z+.12);
  }
  
-const buildingPlan=[...plan,[-14.15,8.55,6.35,.70,-.18,1]];
+// V236: continuous circulation spine — narrow open galleries physically link
+// the stepped shrine masses instead of leaving isolated blocks.
+{
+ const links=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,7],[7,6]];
+ links.forEach(([ia,ib],n)=>{
+  const A=buildingRoots[ia].position,B=buildingRoots[ib].position;
+  const dx=B.x-A.x,dz=B.z-A.z,dy=B.y-A.y,full=Math.hypot(dx,dz);
+  const pa=plan[ia],pb=plan[ib];
+  const wa=(pa[5]===0?4.25:pa[5]===1?3.55:4.65)*pa[3]*.47;
+  const wb=(pb[5]===0?4.25:pb[5]===1?3.55:4.65)*pb[3]*.47;
+  const len=Math.max(1.0,full-wa-wb+.65);
+  const g=new THREE.Group();g.position.set((A.x+B.x)*.5,(A.y+B.y)*.5+.64,(A.z+B.z)*.5);
+  g.rotation.y=Math.atan2(dx,dz);g.rotation.x=-Math.atan2(dy,full);complex.add(g);
+  box(g,1.48,.15,len,rock[2],0,-.73,0);
+  for(const side of [-1,1]){
+   box(g,.12,.58,len,wall2,side*.76,-.40,0);
+   box(g,.10,.10,len,wood2,side*.76,-.08,0);
+   const posts=Math.max(2,Math.floor(len/1.0));
+   for(let k=0;k<=posts;k++){
+    const z=-len*.5+k*len/posts;
+    box(g,.075,.52,.075,wood2,side*.76,.16,z);
+   }
+  }
+  if(n%2===0){
+   for(const side of [-1,1])for(const z of [-len*.42,len*.42])
+    box(g,.10,1.42,.10,wood,side*.82,.53,z);
+   box(g,1.94,.13,len+.28,roofDark,0,1.30,0);
+   box(g,1.84,.045,len+.18,mat(0x824638),0,1.39,0);
+  }else{
+   box(g,1.68,.09,len+.10,wood2,0,.04,0);
+  }
+ });
+}
+const buildingPlan=[...plan,[-12.65,7.75,8.25,.66,-.18,1]];
 // V40 architectural identity pass. These additions are local to each original
 // building group, so the eight-building plan, individual scales and rotations remain unchanged.
 buildingRoots.forEach((root,i)=>{
@@ -1082,36 +1126,7 @@ for(let i=0;i<7;i++){
  step.position.set(x,y,z);
  step.rotation.set(.02,-.16,-.025);
 }
-// V235: individually shaped load-bearing granite shelves beneath each building.
- // Irregular extruded outlines replace isolated pebble collars and box pads.
- const naturalLedges=new THREE.Group();complex.add(naturalLedges);
- [...plan,[-14.15,8.55,6.35,.70,-.18,1]].forEach((p,i)=>{
-  const [x,y,z,scale,rot,type]=p;
-  const bw=(type===0?4.25:type===1?3.55:4.65)*scale;
-  const bd=(type===0?3.35:type===1?2.75:3.15)*scale;
-  const hw=bw*.72,front=bd*.78,rear=bd*.48,thickness=.78+scale*.22;
-  const shape=new THREE.Shape(),n=16;
-  for(let k=0;k<n;k++){
-   const a=k/n*Math.PI*2,jitter=.91+seeded(i*41+k*13)*.16;
-   const px=Math.cos(a)*hw*jitter;
-   const pz=Math.sin(a)*(Math.sin(a)>0?front:rear)*jitter;
-   if(k===0)shape.moveTo(px,pz);else shape.lineTo(px,pz);
-  }
-  shape.closePath();
-  const shelfRoot=new THREE.Group();
-  shelfRoot.position.set(x,y+.015,z);shelfRoot.rotation.y=rot;naturalLedges.add(shelfRoot);
-  const geo=new THREE.ExtrudeGeometry(shape,{depth:thickness,bevelEnabled:false,curveSegments:1,steps:1});
-  geo.computeVertexNormals();
-  const shelf=add(geo,rock[(i+2)%rock.length],shelfRoot,false);shelf.rotation.x=Math.PI/2;
-  for(let k=0;k<5;k++){
-   const a=k/5*Math.PI*2+.18,r=.86+seeded(i*17+k*5)*.10;
-   const boulder=add(new THREE.DodecahedronGeometry(1,1),rock[(i+k+1)%rock.length],shelfRoot,false);
-   boulder.position.set(Math.cos(a)*hw*r,-.18+seeded(i*23+k)*.10,Math.sin(a)*(Math.sin(a)>0?front:rear)*r);
-   boulder.scale.set(.34+seeded(i*31+k)*.20,.22+seeded(i*37+k)*.12,.30+seeded(i*43+k)*.18);
-   boulder.rotation.set(.12*(k%2),a*.22,-.10*(k%3));
-  }
- });
-
+// V236: separate plinths removed; supporting shoulders now belong to the cliff mesh.
 // No floating shrubs or detached rock decorations on the exposed cliff face.
 const cliffPlants=[];
 
