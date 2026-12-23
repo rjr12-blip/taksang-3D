@@ -211,13 +211,7 @@ function cliffSurface(){
   indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d);
  }
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
- if(rimPositions.length){
-  const rg=new THREE.BufferGeometry();
-  rg.setAttribute('position',new THREE.Float32BufferAttribute(rimPositions,3));
-  rg.setAttribute('color',new THREE.Float32BufferAttribute(rimColors,3));
-  rg.setIndex(rimIndices);rg.computeVertexNormals();
-  add(rg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
- }
+
  // Close the outside perimeter: the escarpment is a rock volume, not two exposed sheets.
  const edgePositions=[],edgeIndices=[];
  function edgeQuad(a,b){
