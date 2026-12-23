@@ -31,9 +31,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 209 · Natural cliff ledges and embedded shrines</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 210 · Fractured cliff and connected approach</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V209 · NATURAL CLIFF LEDGES</div>
+<div id="status" aria-live="polite">V210 · FRACTURED CLIFF</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -161,32 +161,35 @@ function cliffSurface(){
   return .58*vnoise(x,y)+.27*vnoise(x*2.13+17,y*2.13-9)+.15*vnoise(x*4.4-23,y*4.4+11);
  }
  function point(u,v,backSide=false){
-  const x=-24+u*48;
-  const crest=37+3.6*vnoise(x*.075,2.7)+1.5*vnoise(x*.19,7.1);
-  const toe=-25+3.6*vnoise(x*.065,-3.2)+1.2*vnoise(x*.17,-8.4);
-  const bedding=.48*vnoise(x*.055,v*7.5+4)+.18*vnoise(x*.17,v*18);
+  const rawX=-24+u*48;
+  const crest=36.5+4.8*vnoise(rawX*.075,2.7)+2.1*vnoise(rawX*.19,7.1);
+  const toe=-25+4.2*vnoise(rawX*.065,-3.2)+1.7*vnoise(rawX*.17,-8.4);
+  const bedding=.72*vnoise(rawX*.055,v*7.5+4)+.28*vnoise(rawX*.17,v*18);
   const y=crest*(1-v)+toe*v+bedding;
-  // A broad, exposed granite wall: irregular protrusions, not a hollow or cave.
+  // V210: broken granite massing with broad ribs, fractured faces and a
+  // recessed central shoulder behind the monastery, not a flat textured wall.
+  const x=rawX+Math.sin(y*.105+rawX*.075)*1.05+vnoise(rawX*.12,y*.055)*.75;
   const broad=rockFbm(x*.095,y*.060);
   const medium=rockFbm(x*.23+31,y*.16-7);
   const fine=rockFbm(x*.58-13,y*.39+19);
   const verticalFracture=Math.pow(Math.max(0,vnoise(x*.31+5,y*.026-8)),5);
   const horizontalBedding=vnoise(x*.045,y*.21);
-  let z=backSide?-16.0:6.15;
-  // Broadly planar, exposed granite: restrained relief, never a hollow alcove.
-  z+=broad*1.05+medium*.72+fine*.24;
-  z-=verticalFracture*(backSide?.08:.26);
-  z+=horizontalBedding*.24;
-  // Keep the monastery's wall-facing rock nearly planar and exposed.
+  const central=smooth(-15,-7,x)*(1-smooth(11,19,x))*smooth(5,11,y)*(1-smooth(24,31,y));
+  const shoulderRib=Math.sin(x*.34+y*.018)*.72+Math.sin(x*.16-y*.045)*.48;
+  let z=backSide?-16.0:6.0;
+  z+=broad*1.85+medium*1.25+fine*.42+shoulderRib*(.45+central*.65);
+  z-=central*.72;
+  z-=verticalFracture*(backSide?.10:.62);
+  z+=horizontalBedding*.42;
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,x=-24+u*48,y=38*(1-v)-26*v,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
   const geology=rockFbm(a[0]*.12+8,a[1]*.11-4); // V203.2: sample the generated cliff vertex, not out-of-scope coordinates.
   const strata=vnoise(a[0]*.045,a[1]*.23);
   const fracture=Math.pow(Math.max(0,vnoise(a[0]*.34+12,a[1]*.028)),4);
-  let c=new THREE.Color(0x686d69).lerp(new THREE.Color(0xb0b2ac),.29+geology*.18+strata*.10);
-  c.lerp(new THREE.Color(0x454b49),fracture*.18);
-  c.lerp(new THREE.Color(0x999b94),Math.max(0,geology)*.12);
+  let c=new THREE.Color(0x555b58).lerp(new THREE.Color(0xa2a49d),.24+geology*.27+strata*.14);
+  c.lerp(new THREE.Color(0x303735),fracture*.34);
+  c.lerp(new THREE.Color(0x858982),Math.max(0,geology)*.18);
   colors.push(c.r,c.g,c.b)}}
  const count=(nx+1)*(ny+1);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d)}
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
@@ -929,15 +932,16 @@ const shrineShelves=new THREE.Group();geologyDetails.add(shrineShelves);
    stone.scale.set(.34,.23,.30);stone.rotation.y=Math.atan2(tan.x,tan.z);
   }
  }
-// V209: narrow approach stair, with each tread partly buried in the cliff-side path.
+// V210: continuous narrow approach stair reaching the lower shrine.
 const approachStones=new THREE.Group();complex.add(approachStones);
-for(let i=0;i<27;i++){
- const t=i/26,x=-14.25+t*7.95+Math.sin(i*1.55)*.13;
- const y=2.85+t*7.35+Math.sin(i*.62)*.10,z=11.65-t*2.35+Math.sin(i*.72)*.12;
- const slab=add(new THREE.DodecahedronGeometry(1,1),buttressMat[i%4],approachStones);
+for(let i=0;i<36;i++){
+ const t=i/35,x=-15.0+t*4.55+Math.sin(i*1.37)*.10;
+ const y=1.25+t*11.45+Math.sin(i*.53)*.075;
+ const z=12.35-t*3.75+Math.sin(i*.67)*.08;
+ const slab=add(new THREE.DodecahedronGeometry(1,1),[rock[0],rock[3],rock[5]][i%3],approachStones);
  slab.position.set(x,y,z);
- slab.scale.set(.34+(i%3)*.035,.10,.30+(i%4)*.025);
- slab.rotation.set(.03,(i%2?-.12:.09),-.06);
+ slab.scale.set(.29+(i%3)*.025,.105,.25+(i%4)*.018);
+ slab.rotation.set(.025,(i%2?-.10:.07),-.045);
 }
 // V209: small irregular granite shoulders merge the building feet into the cliff.
 // Each is staggered and partly buried; there is no continuous podium or support pier.
@@ -946,15 +950,15 @@ plan.forEach((p,i)=>{
  const [x,y,z,scale,rot,type]=p;
  const bw=(type===0?4.25:type===1?3.55:4.65)*scale;
  const bd=(type===0?3.35:type===1?2.75:3.15)*scale;
- const pieces=type===0?7:5;
+ const pieces=type===0?5:3;
  for(let k=0;k<pieces;k++){
-  const u=(k/(pieces-1)-.5)*.82;
+  const u=(k/(pieces-1)-.5)*.72;
   const side=(k%2?1:-1);
-  const rocklet=add(new THREE.DodecahedronGeometry(1,1),buttressMat[(i+k)%buttressMat.length],naturalLedges,false);
+  const rocklet=add(new THREE.DodecahedronGeometry(1,1),[rock[0],rock[3],rock[5]][(i+k)%3],naturalLedges,false);
   const lx=u*bw;
-  const lz=side*(bd*.40)+(seeded(i*19+k*7)-.5)*.30;
-  rocklet.position.set(x+lx*Math.cos(rot)+lz*Math.sin(rot),y-.18+seeded(i*31+k*11)*.16,z-lx*Math.sin(rot)+lz*Math.cos(rot));
-  rocklet.scale.set(.52+seeded(i*13+k*3)*.24,.28+seeded(i*17+k*5)*.18,.48+seeded(i*23+k*9)*.22);
+  const lz=side*(bd*.43)+(seeded(i*19+k*7)-.5)*.22;
+  rocklet.position.set(x+lx*Math.cos(rot)+lz*Math.sin(rot),y-.20+seeded(i*31+k*11)*.12,z-lx*Math.sin(rot)+lz*Math.cos(rot));
+  rocklet.scale.set(.38+seeded(i*13+k*3)*.16,.20+seeded(i*17+k*5)*.12,.34+seeded(i*23+k*9)*.16);
   rocklet.rotation.set((seeded(i*29+k)-.5)*.28,rot+(seeded(i*37+k)-.5)*.38,(seeded(i*41+k)-.5)*.18);
  }
 });
@@ -1138,9 +1142,8 @@ function prayerFlags(a,b,count=17){
  const rope=add(new THREE.TubeGeometry(line,28,.025,5,false),wood2,complex,false),group=new THREE.Group();complex.add(group);flagGroups.push({group,line});
  for(let i=0;i<count;i++){const t=(i+.5)/count,p=line.getPoint(t),tangent=line.getTangent(t),normal=new THREE.Vector3(-tangent.z,0,tangent.x).normalize();const geom=new THREE.BufferGeometry();const width=.34,height=.48;geom.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,width,0,0,width*.5,-height,0],3));geom.setIndex([0,1,2]);geom.computeVertexNormals();const flag=add(geom,new THREE.MeshStandardMaterial({color:flagColors[i%5],side:THREE.DoubleSide,roughness:1}),group,false);flag.position.copy(p);flag.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),normal);flag.userData.phase=i*.55;flag.userData.base=p.clone();flag.userData.normal=normal}
 }
-prayerFlags([-14,8.5,12.2],[-8.2,11.6,9.9],18);
-prayerFlags([-8.2,11.6,9.9],[-4.4,14.3,8.8],14);
-prayerFlags([-17,5.1,12.4],[-12,8.3,10.9],15);
+// V210: detached approach flag spans removed until their anchors can be
+// placed against verified roof or cliff attachment points.
 
 // V180 sequence: assemble the supporting site, raise the eight buildings in order,
 // then grow individual tree trunks and canopy tiers before the distant instanced forest.
@@ -1158,7 +1161,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V209 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V210 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
