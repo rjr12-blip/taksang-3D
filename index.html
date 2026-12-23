@@ -114,7 +114,7 @@ function terrain(){
  for(let l=0;l<3;l++){const s=new THREE.Shape();s.moveTo(-75,-9);for(let i=0;i<=75;i++){let x=-75+i*2;s.lineTo(x,19+l*5+Math.sin(i*.37+l*1.4)*3.5+Math.sin(i*.14+l)*5)}s.lineTo(75,-9);s.closePath();let m=add(new THREE.ShapeGeometry(s,64),mat([0x77877e,0x89968b,0xa2aa9e][l]),group,false);m.position.z=-67-l*3;m.material.side=THREE.DoubleSide}
  // V216: remove the detached side-wall meshes. The cliff is one continuous
  // widening rock body with a broken natural perimeter, not a slab flanked by walls.
-
+ }
 const plan=[
  // V208: a lower paired head, a stepped middle turn, and a tight upper tip.
  // Every building is moved into the granite plane so the cliff masks its rear
