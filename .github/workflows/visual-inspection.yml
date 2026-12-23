@@ -76,7 +76,7 @@ jobs:
                 animations: 'disabled'
               });
               for (const view of ['architecture', 'cliff', 'approach']) {
-                await page.selectOption('#viewSelect', view);
+                await page.evaluate(view => { const el = document.querySelector('#viewSelect'); el.value = view; el.dispatchEvent(new Event('change', { bubbles: true })); }, view);
                 await page.waitForTimeout(1800);
                 await page.screenshot({
                   path: `inspection/taktsang-${view}.png`,
