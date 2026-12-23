@@ -60,7 +60,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V213 · RECONSTRUCTED GRANITE';
+status.textContent='V214 · FRACTURED GRANITE';
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.set(0,11,3);
 controls.enableDamping=true;controls.dampingFactor=.075;
@@ -221,7 +221,7 @@ function cliffSurface(){
   c.lerp(new THREE.Color(0x777f79),Math.max(0,geology)*.12);
   colors.push(c.r,c.g,c.b)}}
  const count=(nx+1)*(ny+1);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d)}
- let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
+ let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,side:THREE.DoubleSide}),group,false);
  let rim=[];for(let i=0;i<=nx;i++)rim.push(i);for(let j=1;j<=ny;j++)rim.push(j*(nx+1)+nx);for(let i=nx-1;i>=0;i--)rim.push(ny*(nx+1)+i);for(let j=ny-1;j>0;j--)rim.push(j*(nx+1));
  let wp=[],wi=[];for(let id of rim)wp.push(front[id*3],front[id*3+1],front[id*3+2],back[id*3],back[id*3+1],back[id*3+2]);
  for(let i=0;i<rim.length;i++){let a=i*2,b=a+1,c=((i+1)%rim.length)*2,d=c+1;wi.push(a,c,b,b,c,d)}
@@ -1243,7 +1243,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V210 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V214 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1296,7 +1296,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V213 · RECONSTRUCTED GRANITE'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V214 · FRACTURED GRANITE'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
