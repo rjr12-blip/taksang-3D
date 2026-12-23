@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Overhanging granite escarpment V222</title>
+<title>Paro Taktsang — Reference Architecture V230</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -28,13 +28,13 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </style>
 <!-- V204.1: bird's-eye composition inspection build -->
 <!-- V208: embed building bases into the exposed granite face; no visible podiums -->
-<!-- V222 visual capture trigger -->
+<!-- V230 reference architecture visual capture trigger -->
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 225 · Granite surface refinement</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 230 · Reference architecture reconstruction</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V225 · GRANITE SURFACE REFINEMENT</div>
+<div id="status" aria-live="polite">V230 · REFERENCE-LED ARCHITECTURE</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -61,7 +61,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V222 · OVERHANGING GRANITE ESCARPMENT';
+status.textContent='V230 · REFERENCE-LED ARCHITECTURE';
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.set(0,11,3);
 controls.enableDamping=true;controls.dampingFactor=.075;
@@ -487,17 +487,49 @@ buildingRoots.push(lowerAuxiliaryHouse);
  // Recessed entrance and short stone threshold face the approach.
  box(namsey,.42,.82,.07,wood,0,.79,.61);box(namsey,.30,.68,.035,maroon,0,.79,.655);
  box(namsey,.58,.10,.22,wood2,0,1.25,.65);
- // Compact hipped roof: four sloping planes over a rectangular eave footprint.
- const roofBase=3.16,rx=.98,rz=.76,peakY=3.82;
- const verts=[-rx,roofBase,-rz,rx,roofBase,-rz,rx,roofBase,rz,-rx,roofBase,rz,0,peakY,0];
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
- geo.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);geo.computeVertexNormals();
- add(geo,roof,namsey);
- box(namsey,2.02,.12,.14,roofDark,0,roofBase-.04,0);
- box(namsey,1.98,.055,.08,roofTrim,0,roofBase-.12,0);
- for(const x of [-.95,.95])box(namsey,.10,.13,1.50,wood2,x,roofBase-.05,0);
- cylinder(namsey,.055,.022,.26,gold,0,3.96,0,8);
- const fin=add(new THREE.SphereGeometry(.055,8,6),gold,namsey,false);fin.position.y=4.12;
+ // V230: rebuild Namsey's roof as a distinct two-tier Bhutanese shrine crown.
+ // The lower red-brown hipped roof has projecting eaves; a smaller upper
+ // roof tier and gilded finial create the stepped silhouette visible in references.
+ function hipRoof(parent,rx,rz,baseY,peakY,material){
+  const verts=[-rx,baseY,-rz,rx,baseY,-rz,rx,baseY,rz,-rx,baseY,rz,0,peakY,0];
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geo.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);
+  geo.computeVertexNormals();
+  return add(geo,material,parent);
+ }
+ const roofBase=3.16,rx=1.10,rz=.86,peakY=3.82;
+ hipRoof(namsey,rx,rz,roofBase,peakY,roof);
+ // Dark timber fascia and fine gilded corner caps articulate the lower eaves.
+ box(namsey,2.30,.13,.13,wood2,0,roofBase-.035,-rz);
+ box(namsey,2.30,.13,.13,wood2,0,roofBase-.035,rz);
+ box(namsey,.13,.13,1.78,wood2,-rx,roofBase-.035,0);
+ box(namsey,.13,.13,1.78,wood2,rx,roofBase-.035,0);
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  const tip=box(namsey,.22,.09,.22,roofTrim,sx*rx,roofBase+.045,sz*rz);
+  tip.rotation.y=Math.PI/4;
+ }
+ // Upper roof tier: compact shrine crown above a timber-and-whitewashed collar.
+ const tierBase=3.70,tierPeak=4.34,tierX=.66,tierZ=.54;
+ box(namsey,1.28,.12,1.06,wood2,0,tierBase-.09,0);
+ box(namsey,.82,.22,.70,wall2,0,tierBase+.025,0);
+ for(const sx of [-1,1])for(const sz of [-1,1])
+  box(namsey,.075,.40,.075,wood2,sx*.34,tierBase+.10,sz*.29);
+ const upperRoofMat=new THREE.MeshStandardMaterial({color:0x9b5638,roughness:.78,metalness:.035,side:THREE.DoubleSide});
+ hipRoof(namsey,tierX,tierZ,tierBase+.22,tierPeak,upperRoofMat);
+ box(namsey,1.40,.075,.10,roofDark,0,tierBase+.18,-.56);
+ box(namsey,1.40,.075,.10,roofDark,0,tierBase+.18,.56);
+ box(namsey,.10,.075,1.18,roofDark,-.70,tierBase+.18,0);
+ box(namsey,.10,.075,1.18,roofDark,.70,tierBase+.18,0);
+ // Gilded roof crest and finial.
+ cylinder(namsey,.13,.045,.22,gold,0,tierPeak+.08,0,8);
+ cylinder(namsey,.055,.022,.30,gold,0,tierPeak+.30,0,8);
+ const fin=add(new THREE.SphereGeometry(.065,10,8),gold,namsey,false);
+ fin.position.y=tierPeak+.48;
+ for(const sx of [-1,1])for(const sz of [-1,1]){
+  const ornament=cylinder(namsey,.045,.018,.16,gold,sx*tierX*.88,tierBase+.27,sz*tierZ*.88,6);
+  ornament.rotation.z=sx*.18;
+ }
 }
 // V212 — principal sanctuary rabsel: projecting timber window galleries.
  // The two restrained galleries sit directly on the upper and middle sanctuary
