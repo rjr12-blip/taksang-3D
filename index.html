@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Integrated Monastery Reconstruction V236</title>
+<title>Paro Taktsang — Rock Contact and Connected Galleries V237</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -29,11 +29,11 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </style>
 <!-- V204.1: bird's-eye composition inspection build -->
 <!-- V208: embed building bases into the exposed granite face; no visible podiums -->
-<!-- V236 integrated monastery visual capture trigger -->
+<!-- V237 rock contact and connected gallery visual capture trigger -->
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 236 · Integrated monastery reconstruction</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 237 · Rock contact and connected galleries</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
 <div id="status" aria-live="polite">V236 · INTEGRATED MONASTERY</div>
 <div id="controls">
@@ -62,7 +62,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V230 · REFERENCE-LED ARCHITECTURE';
+status.textContent='V237 · ROCK CONTACT + GALLERIES';
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.set(0,11,3);
 controls.enableDamping=true;controls.dampingFactor=.075;
@@ -196,7 +196,7 @@ function cliffSurface(){
    // not separate podiums placed under individual buildings.
    for(const [sx,sy,rx,ry] of shelfSites){
     const d=Math.sqrt(Math.pow((x-sx)/rx,2)+Math.pow((y-sy)/ry,2));
-    z+=2.35*(1-smooth(.72,1.24,d));
+    z+=1.15*(1-smooth(.78,1.28,d));
    }
   z-=verticalFracture*(backSide?.15:1.65);
   z+=horizontalBedding*.38;
@@ -600,8 +600,9 @@ buildingRoots.push(lowerAuxiliaryHouse);
   box(shrine,span+.18,.045,.70,roofTrim,0,y+.49,z+.12);
  }
  
-// V236: continuous circulation spine — narrow open galleries physically link
-// the stepped shrine masses instead of leaving isolated blocks.
+// V237: replace thin bridge-like strips with low, enclosed connecting galleries.
+// The passages overlap adjoining building footprints so the cluster reads as
+// one stepped monastery, while each shrine retains its own roof and scale.
 {
  const links=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,7],[7,6]];
  links.forEach(([ia,ib],n)=>{
@@ -610,27 +611,29 @@ buildingRoots.push(lowerAuxiliaryHouse);
   const pa=plan[ia],pb=plan[ib];
   const wa=(pa[5]===0?4.25:pa[5]===1?3.55:4.65)*pa[3]*.47;
   const wb=(pb[5]===0?4.25:pb[5]===1?3.55:4.65)*pb[3]*.47;
-  const len=Math.max(1.0,full-wa-wb+.65);
-  const g=new THREE.Group();g.position.set((A.x+B.x)*.5,(A.y+B.y)*.5+.64,(A.z+B.z)*.5);
+  const len=Math.max(.85,full-wa-wb+1.35);
+  const g=new THREE.Group();
+  g.position.set((A.x+B.x)*.5,(A.y+B.y)*.5+.52,(A.z+B.z)*.5);
   g.rotation.y=Math.atan2(dx,dz);g.rotation.x=-Math.atan2(dy,full);complex.add(g);
-  box(g,1.48,.15,len,rock[2],0,-.73,0);
+  box(g,1.48,.96,len,wall,0,-.02,0);
+  box(g,1.58,.13,len+.12,rock[2],0,-.55,0);
   for(const side of [-1,1]){
-   box(g,.12,.58,len,wall2,side*.76,-.40,0);
-   box(g,.10,.10,len,wood2,side*.76,-.08,0);
-   const posts=Math.max(2,Math.floor(len/1.0));
-   for(let k=0;k<=posts;k++){
-    const z=-len*.5+k*len/posts;
-    box(g,.075,.52,.075,wood2,side*.76,.16,z);
+   box(g,.10,.13,len+.12,wood2,side*.76,.43,0);
+   box(g,.12,.12,len+.12,maroon,side*.76,.36,0);
+   const bays=Math.max(1,Math.floor(len/1.25));
+   for(let k=0;k<bays;k++){
+    const z=-len*.5+(k+.5)*len/bays;
+    box(g,.035,.40,.42,dark,side*.755,.03,z);
+    box(g,.06,.48,.06,wood2,side*.79,.03,z-.24);
+    box(g,.06,.48,.06,wood2,side*.79,.03,z+.24);
+    box(g,.06,.06,.54,wood2,side*.79,.27,z);
+    box(g,.06,.06,.54,wood2,side*.79,-.21,z);
    }
   }
-  if(n%2===0){
-   for(const side of [-1,1])for(const z of [-len*.42,len*.42])
-    box(g,.10,1.42,.10,wood,side*.82,.53,z);
-   box(g,1.94,.13,len+.28,roofDark,0,1.30,0);
-   box(g,1.84,.045,len+.18,mat(0x824638),0,1.39,0);
-  }else{
-   box(g,1.68,.09,len+.10,wood2,0,.04,0);
-  }
+  box(g,1.88,.12,len+.34,roofDark,0,.57,0);
+  box(g,1.80,.045,len+.28,mat(0x824638),0,.65,0);
+  box(g,1.86,.07,.10,wood2,0,.48,len*.5+.10);
+  box(g,1.86,.07,.10,wood2,0,.48,-len*.5-.10);
  });
 }
 const buildingPlan=[...plan,[-12.65,7.75,8.25,.66,-.18,1]];
@@ -1214,7 +1217,7 @@ const loadBearingRibs=new THREE.Group();structuralLayer.add(loadBearingRibs);
 // V184: keep the monastery and cliffSurface terrace shelves
 // in the same site coordinate system. The V182 -2.15 offset separated buildings
 // from their own platforms, causing visible floating / mis-seated construction.
-complex.position.z=0;
+complex.position.z=1.15; // V237: expose rear and end walls in front of the rock plane.
 structuralLayer.position.z=0;
 const structuralStone=[rock[0],rock[1],rock[3],rock[4],rock[5]];
 function stoneLink(a,b,rA,rB,material,parent=loadBearingRibs){
