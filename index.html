@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 203.1 · Exposed granite cliff and compact shrine complex</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 203.2 · Exposed granite cliff and compact shrine complex</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V203.1 · EXPOSED GRANITE CLIFF</div>
+<div id="status" aria-live="polite">V203.2 · EXPOSED GRANITE CLIFF</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -178,7 +178,7 @@ function cliffSurface(){
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
-  const geology=rockFbm(a[0]*.12+8,a[1]*.11-4);
+  const geology=rockFbm(a[0]*.12+8,a[1]*.11-4); // V203.2: sample the generated cliff vertex, not out-of-scope coordinates.
   const strata=vnoise(a[0]*.045,a[1]*.23);
   const fracture=Math.pow(Math.max(0,vnoise(a[0]*.34+12,a[1]*.028)),4);
   let c=new THREE.Color(0x686b68).lerp(new THREE.Color(0xa2a39a),.27+geology*.13+strata*.07);
