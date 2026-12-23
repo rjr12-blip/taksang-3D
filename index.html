@@ -809,9 +809,8 @@ buildingRoots.forEach((root,i)=>{
  const type=buildingPlan[i][5],bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;
  const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
  const bodyH=type===0?4.15:type===1?2.42:2.58,baseY=.62;
- // A broad, stepped stone seat makes the walls visibly bear on the cliff ledge.
- box(root,bw*1.12,.24,bd*1.12,rock[2],0,-.08,0);
- box(root,bw*1.04,.13,bd*1.04,rock[4],0,.075,0);
+ // V226: remove the inherited manufactured stone seat. The building foot
+ // should meet the irregular cliff directly, not sit on a pale rectangular plinth.
  if(type===1){
   // Chapels gain a compact upper shrine lantern and a second roof tier.
   const tw=w*.43,td=d*.48,towerBottom=baseY+bodyH+.70,towerH=.64,towerTop=towerBottom+towerH;
