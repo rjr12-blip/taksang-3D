@@ -1,4 +1,4 @@
-name: Visual inspection
+name: Visual inspection — V221 volumetric reconstruction
 
 on:
   workflow_dispatch:
