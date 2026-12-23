@@ -32,9 +32,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 222 · Overhanging granite escarpment</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 225 · Granite surface refinement</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V222 · OVERHANGING GRANITE ESCARPMENT</div>
+<div id="status" aria-live="polite">V225 · GRANITE SURFACE REFINEMENT</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -157,9 +157,9 @@ function cliffSurface(){
   // V213: an irregular, deeply cut granite escarpment. The skyline and
   // side profile now break independently; the central monastery sits within
   // a recessed rock amphitheatre framed by projecting natural ribs.
-  const crest=36.5+6.2*vnoise(rawX*.075,2.7)+3.0*vnoise(rawX*.19,7.1)+1.25*Math.sin(rawX*.31);
+  const crest=36.5+4.8*vnoise(rawX*.075,2.7)+2.1*vnoise(rawX*.19,7.1)+.85*Math.sin(rawX*.31);
   const toe=-25+5.2*vnoise(rawX*.065,-3.2)+2.2*vnoise(rawX*.17,-8.4);
-  const bedding=.88*vnoise(rawX*.055,v*7.5+4)+.36*vnoise(rawX*.17,v*18);
+  const bedding=.62*vnoise(rawX*.055,v*7.5+4)+.22*vnoise(rawX*.17,v*18);
   const y=crest*(1-v)+toe*v+bedding;
   const edgeFade=Math.pow(Math.abs(rawBase)/24,2.2);
   const x=rawX+Math.sin(y*.105+rawX*.075)*1.45+vnoise(rawX*.12,y*.055)*1.0
@@ -172,14 +172,14 @@ function cliffSurface(){
   const ridgeA=1-Math.abs(vnoise(x*.105+8,y*.052-3));
   const ridgeB=1-Math.abs(vnoise(x*.245-5,y*.092+14));
   const verticalFracture=Math.pow(Math.max(0,vnoise(x*.23+5,y*.018-8)),7);
-  const horizontalBedding=vnoise(x*.035,y*.145);
+  const horizontalBedding=vnoise(x*.052,y*.092);
   // A narrow recessed alcove sits behind the buildings; the cliff shoulders
   // remain massive and irregular rather than forming a smooth bowl.
   const central=smooth(-13,-8,x)*(1-smooth(8,14,x))*smooth(5,10,y)*(1-smooth(23,29,y));
   const shoulderRib=Math.sin(x*.29+y*.025)*1.55+Math.sin(x*.115-y*.052)*1.10;
   const buttress=(Math.exp(-Math.pow((x+18.0)/3.7,2))*1.7+Math.exp(-Math.pow((x-16.0)/4.2,2))*1.45)*smooth(-2,5,y)*(1-smooth(31,38,y));
   const overhang=smooth(23,30,y)*(1-smooth(36,43,y))*(.5+.5*Math.cos((x+5)*.19));
-  const strataCut=Math.pow(Math.max(0,Math.sin(y*.54+vnoise(x*.055,y*.026)*1.4)),14);
+  const strataCut=Math.pow(Math.max(0,Math.sin(y*.39+vnoise(x*.055,y*.026)*1.4)),12);
   const jointA=Math.pow(Math.max(0,Math.sin(x*.43+Math.sin(y*.075)*1.4)),22);
   const jointB=Math.pow(Math.max(0,Math.sin(x*.19-y*.12+vnoise(x*.05,y*.04))),18);
   let z=backSide?-10.0+1.05*broad+1.15*medium+.35*shoulderRib:6.0;
@@ -187,8 +187,8 @@ function cliffSurface(){
   z+=buttress+overhang*4.6; // projecting granite brow above the recessed buildings
   z-=central*4.6; // deep recessed sanctuary alcove, carved into solid rock
   z-=verticalFracture*(backSide?.15:1.65);
-  z+=horizontalBedding*.95;
-  z+=ridgeA*.82+ridgeB*.58-strataCut*.42;
+  z+=horizontalBedding*.38;
+  z+=ridgeA*.72+ridgeB*.52-strataCut*.16;
   z-=jointA*(.45+smooth(4,12,y)*.8)+jointB*.42;
   return [x,y,z];
  }
@@ -198,12 +198,12 @@ function cliffSurface(){
   const fracture=Math.pow(Math.max(0,vnoise(a[0]*.34+12,a[1]*.028)),4);
   const warm= vnoise(a[0]*.072+17,a[1]*.061-9);
   let c=new THREE.Color(0x66645e).lerp(new THREE.Color(0xaaa397),.24+geology*.15+strata*.11);
-  c.lerp(new THREE.Color(0x343a37),fracture*.25);
+  c.lerp(new THREE.Color(0x414542),fracture*.17);
   c.lerp(new THREE.Color(0x8d806d),Math.max(0,warm)*.065);
   c.lerp(new THREE.Color(0x7b827e),Math.max(0,geology)*.12);
   colors.push(c.r,c.g,c.b)}}
  const count=(nx+1)*(ny+1);
- // V223: NO through-hole. The reference shows a massive overhanging escarpment
+ // V225: retain the V223 no-through-hole cliff composition; refine geology only. The reference shows a massive overhanging escarpment
  // with a deep recessed alcove beneath it; the valley remains open on the right.
  // Keep every cliff face cell and build the recess into the rock's depth profile.
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
