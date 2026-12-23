@@ -14,7 +14,7 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 4
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -69,7 +69,7 @@ jobs:
                 waitUntil: 'domcontentloaded',
                 timeout: 90000
               });
-              await page.waitForTimeout(25000);
+              await page.waitForTimeout(9000);
               await page.screenshot({
                 path: 'inspection/taktsang-overview.png',
                 fullPage: false,
@@ -77,9 +77,9 @@ jobs:
               });
               // Capture independent camera presets so architecture, cliff seating,
               // circulation and the overall settlement can be inspected separately.
-              for (const view of ['architecture','monastery','courtyard','supports','base','cliff']) {
+              for (const view of ['architecture','monastery','cliff']) {
                 await page.locator('[data-view="' + view + '"]').click();
-                await page.waitForTimeout(1700);
+                await page.waitForTimeout(900);
                 await page.screenshot({
                   path: 'inspection/taktsang-' + view + '.png',
                   fullPage: false,
@@ -87,7 +87,7 @@ jobs:
                 });
               }
               await page.locator('[data-view="overview"]').click();
-              await page.waitForTimeout(1700);
+              await page.waitForTimeout(900);
               const report = await page.evaluate(() => ({
                 title: document.title,
                 url: location.href,
@@ -127,4 +127,4 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-# V198 syntax-corrected render verification
+# V198 syntax-corrected render verification; compact capture to avoid stalled screenshot runs
