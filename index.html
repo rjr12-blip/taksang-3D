@@ -48,7 +48,7 @@ function showError(e){
 try{
 const THREE=await import('https://esm.sh/three@0.180.0');
 const {OrbitControls}=await import('https://esm.sh/three@0.180.0/examples/jsm/controls/OrbitControls.js');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xb4b2a5);scene.fog=new THREE.FogExp2(0xbac3c9,.0025);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc3cbd0);scene.fog=new THREE.FogExp2(0xc3cbd0,.0025);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,500);camera.position.set(30,22,48);
 const mobile=matchMedia('(max-width:700px)').matches;
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -144,7 +144,7 @@ const plan=[
 terrain();
 function cliffSurface(){
  const group=new THREE.Group();scene.add(group);
- const nx=144,ny=72,front=[],back=[],colors=[],indices=[];
+ const nx=200,ny=130,front=[],back=[],colors=[],indices=[];
  function vnoise(x,y){
   const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
   const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
