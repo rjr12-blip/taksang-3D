@@ -3,7 +3,7 @@ name: Visual inspection
 on:
   workflow_dispatch:
   push:
-    branches: [main, v182-architecture-placement, v187-reference-architecture, v188-upper-shrine, v189-real-taktsang-composition, v190-recognisable-taktsang-silhouette, v191-cliff-attached-terraces, v192-cliff-embedded-settlement, v197-natural-cliff-integration]
+    branches: [main, v182-architecture-placement, v187-reference-architecture, v188-upper-shrine, v189-real-taktsang-composition, v190-recognisable-taktsang-silhouette, v191-cliff-attached-terraces, v192-cliff-embedded-settlement, v197-natural-cliff-integration, v198-deep-cliff-landscape]
     paths:
       - 'index.html'
       - '.github/workflows/visual-inspection.yml'
