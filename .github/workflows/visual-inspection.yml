@@ -3,7 +3,7 @@ name: Visual inspection
 on:
   workflow_dispatch:
   push:
-    branches: [main, v203-recovery-from-v200, v219-fractured-granite-promontory, v221-volumetric-taktsang-rebuild, v222-sculpted-open-granite-cleft, v223-overhang-no-through-hole, v236-integrated-monastery]
+    branches: [main, v203-recovery-from-v200, v219-fractured-granite-promontory, v221-volumetric-taktsang-rebuild, v222-sculpted-open-granite-cleft, v223-overhang-no-through-hole, v236-integrated-monastery, v237-rock-contact-correction]
     paths:
       - 'index.html'
       - '.github/workflows/visual-inspection.yml'
