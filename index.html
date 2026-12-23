@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Cliff-integrated reconstruction v199.0</title>
+<title>Paro Taktsang — Cliff-integrated reconstruction v201.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 199.0 · Natural fractured cliff and embedded shrine complex</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 201.0 · Irregular granite escarpment study</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V199.0 · FRACTURED CLIFF STUDY</div>
+<div id="status" aria-live="polite">V201.0 · IRREGULAR GRANITE STUDY</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -157,11 +157,17 @@ function cliffSurface(){
   const brow=3.0*Math.exp(-Math.pow((v-.065)/.10,2))*(0.78+.22*Math.cos(u*4.5));
   const spur=3.8*Math.exp(-Math.pow((u-.19)/.16,2))*smooth(.18,.72,v)+3.2*Math.exp(-Math.pow((u-.80)/.17,2))*smooth(.20,.78,v);
   const cleft=1.15*Math.exp(-Math.pow((u-.52)/.13,2))*smooth(.20,.68,v);
-  let z=(backSide?-15.5:6.2)+brow+spur-cleft+Math.sin(u*6.4+v*1.8)*.58+Math.sin(u*13.1-v*2.4)*.28+noise(x*.22,v*4.8)*.62-v*5.2;
-   // Restrained vertical fracture channels and multi-scale rock relief.
-   const fissure=Math.pow(Math.abs(Math.sin(x*.62+noise(x*.18,y*.035)*1.25+Math.sin(x*.11)*.7)),15);
-   z-=fissure*(backSide?.12:.48);
-   z+=noise(x*.78,y*.075)*.22+noise(x*1.65,y*.045)*.10;
+  // V201: broad, non-periodic granite relief. Remove the repeated sine ridges
+  // that made the cliff read as folded curtains rather than fractured bedrock.
+  let z=(backSide?-15.5:6.2)+brow+spur-cleft
+    +noise(x*.105,v*1.65)*1.75
+    +noise(x*.29,v*5.2)*.42
+    +noise(x*.72,v*11.5)*.12-v*5.2;
+  // Sparse irregular fracture grooves, driven by the analytic rock field rather
+  // than evenly spaced sine waves. Keep relief shallow so the face stays sheer.
+  const fissure=smooth(.69,.88,noise(x*.24+8,y*.022+3));
+  z-=fissure*(backSide?.08:.24);
+  z+=noise(x*.78,y*.075)*.16+noise(x*1.65,y*.045)*.07;
    // V192: a broad, irregular rock shoulder rises behind the monastery cluster.
    // This embeds rear wall lines into the cliff instead of leaving the buildings
    // perched several metres in front of a flat vertical backdrop.
