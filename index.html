@@ -38,7 +38,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
 </select>
-<button data-view="overview" aria-pressed="true">Overview</button><button data-view="birdseye" aria-pressed="false">Bird’s-eye plan</button><button data-view="approach" aria-pressed="false">Approach</button><button data-view="cliff" aria-pressed="false">Cliff face</button><button data-view="architecture" aria-pressed="false">Architecture</button><button data-view="detail" aria-pressed="false">Close detail</button><button data-view="valley" aria-pressed="false">Valley view</button><button data-view="courtyard" aria-pressed="false">Terraces</button><button data-view="roofline" aria-pressed="false">Roofline</button><button data-view="eaves" aria-pressed="false">Eaves detail</button><button data-view="entry" aria-pressed="false">Entrance detail</button><button data-view="supports" aria-pressed="false">Cliff supports</button><button data-view="base" aria-pressed="false">Rock foundations</button><button data-view="panorama" aria-pressed="false">Panorama</button><button data-view="forest" aria-pressed="false">Forest edge</button><button data-view="monastery" aria-pressed="false">Monastery composition</button><button id="reset">Reset view</button><button id="build">Build sequence</button><button id="grow">Grow forest</button><button id="fullSequence">Full sequence</button><button id="showAll">Show complete scene</button>
+<button data-view="overview" aria-pressed="true">Overview</button><button data-view="birdseye" aria-pressed="false">Bird’s-eye plan</button><button data-view="approach" aria-pressed="false">Approach</button><button data-view="cliff" aria-pressed="false">Cliff face</button><button data-view="architecture" aria-pressed="false">Architecture</button><button data-view="detail" aria-pressed="false">Close detail</button><button data-view="valley" aria-pressed="false">Valley view</button><button data-view="courtyard" aria-pressed="false">Terraces</button><button data-view="roofline" aria-pressed="false">Roofline</button><button data-view="eaves" aria-pressed="false">Eaves detail</button><button data-view="entry" aria-pressed="false">Entrance detail</button><button data-view="supports" aria-pressed="false">Cliff supports</button><button data-view="base" aria-pressed="false">Rock foundations</button><button data-view="panorama" aria-pressed="false">Panorama</button><button data-view="forest" aria-pressed="false">Forest edge</button><button data-view="monastery" aria-pressed="false">Monastery composition</button><button id="reset">Recenter</button><button id="build">Build sequence</button><button id="grow">Grow forest</button><button id="fullSequence">Full sequence</button><button id="showAll">Show complete scene</button>
 </div>
 <div id="err"></div>
 <script type="module">
@@ -60,8 +60,23 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V209 · NATURAL CLIFF LEDGES';
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=5;controls.maxDistance=240;controls.maxPolarAngle=Math.PI*.49;
+status.textContent='V211 · CAMERA RECOVERY';
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,11,3);
+controls.enableDamping=true;controls.dampingFactor=.075;
+controls.enableZoom=true;controls.zoomSpeed=1.0;controls.zoomToCursor=false;
+controls.enablePan=true;controls.screenSpacePanning=true;controls.panSpeed=.75;
+controls.rotateSpeed=.8;controls.minDistance=6;controls.maxDistance=185;
+const targetBounds={minX:-22,maxX:22,minY:-22,maxY:38,minZ:-20,maxZ:18};
+function keepTargetNearScene(){
+ const t=controls.target;
+ const x=THREE.MathUtils.clamp(t.x,targetBounds.minX,targetBounds.maxX);
+ const y=THREE.MathUtils.clamp(t.y,targetBounds.minY,targetBounds.maxY);
+ const z=THREE.MathUtils.clamp(t.z,targetBounds.minZ,targetBounds.maxZ);
+ const dx=x-t.x,dy=y-t.y,dz=z-t.z;
+ if(dx||dy||dz){camera.position.x+=dx;camera.position.y+=dy;camera.position.z+=dz;t.set(x,y,z);}
+}
+controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xdce6ed,0x353b3c,1.48));
 const sun=new THREE.DirectionalLight(0xffe1c5,2.35);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
 const fill=new THREE.DirectionalLight(0xb7cbd8,1.05);fill.position.set(30,20,-30);scene.add(fill);
@@ -1197,12 +1212,16 @@ const views={overview:{p:[58,43,132],t:[0,7.0,1.5]},birdseye:{p:[0,46,48],t:[0,1
 let move=null;
 function setView(name){const v=views[name];if(!v)return;camera.up.set(...(v.up||[0,1,0]));document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));if(viewSelect)viewSelect.value=name;controls.enabled=false;move={start:performance.now(),duration:1150,fromP:camera.position.clone(),toP:new THREE.Vector3(...v.p),fromT:controls.target.clone(),toT:new THREE.Vector3(...v.t)}}
 function cancelCameraMove(){if(move){move=null;controls.enabled=true;controls.update()}}
-renderer.domElement.addEventListener('pointerdown',cancelCameraMove,{passive:true});
+// Capture before OrbitControls receives the same pointer event. This makes the
+// first touch/drag interrupt a preset transition and immediately start orbiting.
+renderer.domElement.addEventListener('pointerdown',cancelCameraMove,{capture:true,passive:true});
+renderer.domElement.addEventListener('wheel',cancelCameraMove,{capture:true,passive:true});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 const viewSelect=document.getElementById('viewSelect');viewSelect.addEventListener('change',()=>setView(viewSelect.value));
 document.getElementById('reset').addEventListener('click',()=>setView('overview'));setView('overview');
 function animate(now){updateSequence(now);
  if(move){const t=Math.min(1,(now-move.start)/move.duration),e=t*t*(3-2*t);camera.position.lerpVectors(move.fromP,move.toP,e);controls.target.lerpVectors(move.fromT,move.toT,e);if(t===1){move=null;controls.enabled=true;controls.update()}}else controls.update();
+ keepTargetNearScene();
  const seconds=now*.001;
  clouds.forEach((c,i)=>{const b=c.userData.base,phase=c.userData.phase||0;c.position.x=b.x+Math.sin(seconds*.10+i*.8+phase)*1.15;c.position.z=b.z+Math.cos(seconds*.08+i+phase)*.55;c.position.y=b.y+Math.sin(seconds*.18+i*1.3+phase)*.18});
  cliffPlants.forEach((p,i)=>{p.rotation.z=Math.sin(seconds*.75+i*.7)*.035});
