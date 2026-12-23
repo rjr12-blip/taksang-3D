@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Authentic cliff placement V217</title>
+<title>Paro Taktsang — Integrated mountain mass V218</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -33,7 +33,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 <div id="scene"></div>
 <div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 217 · Asymmetric cliff mass and authentic cliffside placement</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V217 · AUTHENTIC CLIFF PLACEMENT</div>
+<div id="status" aria-live="polite">V218 · AUTHENTIC CLIFF PLACEMENT</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -60,7 +60,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V216 · NATURAL CLIFF SILHOUETTE';
+status.textContent='V218 · INTEGRATED MOUNTAIN MASS';
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.set(0,11,3);
 controls.enableDamping=true;controls.dampingFactor=.075;
@@ -197,10 +197,38 @@ function cliffSurface(){
   colors.push(c.r,c.g,c.b)}}
  const count=(nx+1)*(ny+1);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d)}
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
- let rim=[];for(let i=0;i<=nx;i++)rim.push(i);for(let j=1;j<=ny;j++)rim.push(j*(nx+1)+nx);for(let i=nx-1;i>=0;i--)rim.push(ny*(nx+1)+i);for(let j=ny-1;j>0;j--)rim.push(j*(nx+1));
- let wp=[],wi=[];for(let id of rim)wp.push(front[id*3],front[id*3+1],front[id*3+2],back[id*3],back[id*3+1],back[id*3+2]);
- for(let i=0;i<rim.length;i++){let a=i*2,b=a+1,c=((i+1)%rim.length)*2,d=c+1;wi.push(a,c,b,b,c,d)}
- g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));g.setIndex(wi);g.computeVertexNormals();add(g,rock[0],group,false);
+ // V218: remove the exposed perimeter shell that made the escarpment read as a
+ // cut-out slab. Two broad, irregular mountain shoulders now flow away from the
+ // cliff edges and descend into the forested mountain mass behind the face.
+ function buildShoulder(side){
+  const sx=44,sy=ny,verts=[],cols=[],ids=[];
+  for(let j=0;j<=sy;j++){
+   const v=j/sy;
+   for(let i=0;i<=sx;i++){
+    const u=i/sx,edge=j*(nx+1)+(side<0?0:nx);
+    const ex=front[edge*3],ey=front[edge*3+1],ez=front[edge*3+2];
+    const x=ex+side*(u*(15+9*Math.sin(v*Math.PI)) + u*u*4.5*Math.sin(v*9+side));
+    const z=ez-u*(20+8*Math.sin(v*Math.PI)+3*Math.sin(v*13+side));
+    const ground=terrainHeight(x,z)+.8;
+    const ridge=4.2*Math.sin(Math.PI*u)*Math.sin(Math.PI*v)+2.2*Math.sin(v*8+u*5)*u*(1-u);
+    const y=ey*(1-u)+ground*u+ridge;
+    verts.push(x,y,z);
+    const shade=.72+.12*Math.sin(v*17+u*8)+.08*Math.sin(v*39-u*13);
+    const c=new THREE.Color(0x535a58).lerp(new THREE.Color(0x858d88),shade*.32);
+    cols.push(c.r,c.g,c.b);
+   }
+  }
+  for(let j=0;j<sy;j++)for(let i=0;i<sx;i++){
+   const a=j*(sx+1)+i,b=a+1,c=a+sx+1,d=c+1;
+   if(side<0)ids.push(a,c,b,b,c,d);else ids.push(a,b,c,b,d,c);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
+  geo.setIndex(ids);geo.computeVertexNormals();
+  add(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
+ }
+ buildShoulder(-1);buildShoulder(1);
  // Natural crest is part of the continuous cliff mesh; no separate ridge overlay.
   // V203: remove decorative capstone chain; the crest is defined by continuous natural rock geometry.
  // V198: one continuous deeply fractured cliff face; no detached podiums or decorative overlays. Visual-inspection capture enabled.
@@ -965,17 +993,8 @@ const shrineShelves=new THREE.Group();geologyDetails.add(shrineShelves);
  const taktsangRoute=new THREE.Group();complex.add(taktsangRoute);
  const routeStone=[rock[0],rock[1],rock[2],rock[4]];
  const entries=plan.map((p)=>{const [x,y,z,scale,rot,type]=p,depth=(type===0?3.35:type===1?2.75:3.15)*scale,localZ=depth*.5+.30;return new THREE.Vector3(x+Math.sin(rot)*localZ,y+.10,z+Math.cos(rot)*localZ)});
- entries.forEach((entry,i)=>{
-  const [x,y,z,scale,rot,type]=plan[i],width=(type===0?4.25:type===1?3.55:4.65)*scale;
-  const landing=box(taktsangRoute,Math.max(1.25,width*.42),.18,1.05*scale,routeStone[(i+1)%4],entry.x,entry.y-.02,entry.z);
-  landing.rotation.y=rot;
-  // Low cheek stones make the entrance landing feel cut into the rock, not railed like a bridge.
-  for(const side of [-1,1]){
-   const cheek=box(taktsangRoute,.18,.30,.78*scale,routeStone[(i+2)%4],
-    entry.x+Math.cos(rot)*side*Math.max(.62,width*.22),entry.y+.10,entry.z-Math.sin(rot)*side*Math.max(.62,width*.22));
-   cheek.rotation.y=rot;
-  }
- });
+ // V218: no rectangular entrance shelves or cheek-stone platforms. Doorways
+ // meet the natural rock directly; the continuous approach stair is the route spine.
  // V216: the old dotted inter-building stair experiment is disabled.
 if(false){
 for(let i=0;i<entries.length-1;i++){
@@ -1017,12 +1036,12 @@ for(let i=0;i<39;i++){
 }
 // Short, separate stone spur joins the lower approach stair to the detached
 // auxiliary house entrance; it does not merge the house with the main cluster.
-for(let i=0;i<5;i++){
- const t=(i+.5)/5;
- const x=-12.75-t*1.25,y=7.65+t*.72,z=9.55-t*1.55;
- const step=add(new THREE.BoxGeometry(.82,.18,.58),[rock[0],rock[3],rock[5]][i%3],approachStones);
+for(let i=0;i<7;i++){
+ const t=(i+.5)/7;
+ const x=-13.9+t*1.72,y=8.48+t*.08,z=7.55+t*2.38;
+ const step=add(new THREE.BoxGeometry(.78,.16,.52),[rock[0],rock[3],rock[5]][i%3],approachStones);
  step.position.set(x,y,z);
- step.rotation.set(.025,-.55,-.035);
+ step.rotation.set(.02,-.16,-.025);
 }
 // V209: small irregular granite shoulders merge the building feet into the cliff.
 // Each is staggered and partly buried; there is no continuous podium or support pier.
@@ -1227,7 +1246,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V217 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V218 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
