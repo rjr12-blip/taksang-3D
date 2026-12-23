@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 195.0 · Connected shrine stairways and cliff-cut terraces</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 196.0 · Three-tier sanctuary and rock-cut shrine ledges</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V195.0 · CONNECTED CLIFFSIDE SHRINE ROUTE</div>
+<div id="status" aria-live="polite">V196.0 · THREE-TIER SANCTUARY</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V194.0 · CLIFF-CUT SETTLEMENT';
+status.textContent='V196.0 · THREE-TIER SANCTUARY';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -302,19 +302,26 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
  const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=rot;root.scale.setScalar(s);parent.add(root);
  const baseW=type===0?4.25:type===1?3.55:4.65,baseD=type===0?3.35:type===1?2.75:3.15;
  const w=baseW*(type===0?.852:type===1?.86:.84),d=baseD*(type===0?.701:type===1?.72:.74);
- const h=type===0?4.15:type===1?2.42:2.58,baseY=.62;
- const mainLowerH=2.48,mainUpperH=h-mainLowerH,mainUpperW=w*.84,mainUpperD=d*.84;
+ const h=type===0?4.50:type===1?2.42:2.58,baseY=.62;
+ const mainLowerH=2.00,mainMiddleH=1.35,mainUpperH=h-mainLowerH-mainMiddleH;
+ const mainMiddleW=w*.86,mainMiddleD=d*.86,mainUpperW=w*.74,mainUpperD=d*.74;
  box(root,baseW,.62,baseD,rock[1],0,.31,0);
  if(type===0){
-  // The principal hall is now two real, stepped masonry storeys rather than
-  // one tall rectangular wall with a decorative belt painted across it.
-  wallPrism(root,[[-w*.43,-d*.50],[w*.43,-d*.50],[w*.50,-d*.40],[w*.50,d*.40],[w*.43,d*.50],[-w*.43,d*.50],[-w*.50,d*.40],[-w*.50,-d*.40]],mainLowerH,wall,baseY);
-  wallPrism(root,[[-mainUpperW*.42,-mainUpperD*.50],[mainUpperW*.42,-mainUpperD*.50],[mainUpperW*.50,-mainUpperD*.38],[mainUpperW*.50,mainUpperD*.38],[mainUpperW*.42,mainUpperD*.50],[-mainUpperW*.42,mainUpperD*.50],[-mainUpperW*.50,mainUpperD*.38],[-mainUpperW*.50,-mainUpperD*.38]],mainUpperH,wall,baseY+mainLowerH);
+  // Three stepped masonry levels: lower dubkhang, middle hall and upper shrine tier.
+  const lowerPoly=[[-w*.43,-d*.50],[w*.43,-d*.50],[w*.50,-d*.40],[w*.50,d*.40],[w*.43,d*.50],[-w*.43,d*.50],[-w*.50,d*.40],[-w*.50,-d*.40]];
+  const middlePoly=[[-mainMiddleW*.42,-mainMiddleD*.50],[mainMiddleW*.42,-mainMiddleD*.50],[mainMiddleW*.50,-mainMiddleD*.38],[mainMiddleW*.50,mainMiddleD*.38],[mainMiddleW*.42,mainMiddleD*.50],[-mainMiddleW*.42,mainMiddleD*.50],[-mainMiddleW*.50,mainMiddleD*.38],[-mainMiddleW*.50,-mainMiddleD*.38]];
+  const upperPoly=[[-mainUpperW*.42,-mainUpperD*.50],[mainUpperW*.42,-mainUpperD*.50],[mainUpperW*.50,-mainUpperD*.38],[mainUpperW*.50,mainUpperD*.38],[mainUpperW*.42,mainUpperD*.50],[-mainUpperW*.42,mainUpperD*.50],[-mainUpperW*.50,mainUpperD*.38],[-mainUpperW*.50,-mainUpperD*.38]];
+  wallPrism(root,lowerPoly,mainLowerH,wall,baseY);
+  wallPrism(root,middlePoly,mainMiddleH,wall,baseY+mainLowerH);
+  wallPrism(root,upperPoly,mainUpperH,wall,baseY+mainLowerH+mainMiddleH);
   for(const xx of [-w*.48,w*.48])for(const zz of [-d*.48,d*.48])box(root,.17,mainLowerH+.10,.17,wood,xx,baseY+mainLowerH/2,zz);
-  for(const xx of [-mainUpperW*.48,mainUpperW*.48])for(const zz of [-mainUpperD*.48,mainUpperD*.48])box(root,.15,mainUpperH+.10,.15,wood,xx,baseY+mainLowerH+mainUpperH/2,zz);
-  // A substantial timber floor band marks the actual storey transition.
-  box(root,w+.22,.20,.19,wood2,0,baseY+mainLowerH,d/2+.015);box(root,w+.22,.20,.19,wood2,0,baseY+mainLowerH,-d/2-.015);
-  box(root,.19,.20,d+.22,wood2,w/2+.015,baseY+mainLowerH,0);box(root,.19,.20,d+.22,wood2,-w/2-.015,baseY+mainLowerH,0);
+  for(const xx of [-mainMiddleW*.48,mainMiddleW*.48])for(const zz of [-mainMiddleD*.48,mainMiddleD*.48])box(root,.15,mainMiddleH+.10,.15,wood,xx,baseY+mainLowerH+mainMiddleH/2,zz);
+  for(const xx of [-mainUpperW*.48,mainUpperW*.48])for(const zz of [-mainUpperD*.48,mainUpperD*.48])box(root,.14,mainUpperH+.10,.14,wood,xx,baseY+mainLowerH+mainMiddleH+mainUpperH/2,zz);
+  for(const levelY of [baseY+mainLowerH,baseY+mainLowerH+mainMiddleH]){
+   const levelW=levelY<baseY+mainLowerH+.01?w:mainMiddleW,levelD=levelY<baseY+mainLowerH+.01?d:mainMiddleD;
+   box(root,levelW+.22,.18,.19,wood2,0,levelY,d/2+.015);box(root,levelW+.22,.18,.19,wood2,0,levelY,-d/2-.015);
+   box(root,.19,.18,levelD+.22,wood2,levelW/2+.015,levelY,0);box(root,.19,.18,levelD+.22,wood2,-levelW/2-.015,levelY,0);
+  }
  }else{
   if(type===1){wallPrism(root,[[-w*.36,-d*.50],[w*.36,-d*.50],[w*.50,-d*.32],[w*.50,d*.32],[w*.36,d*.50],[-w*.36,d*.50],[-w*.50,d*.32],[-w*.50,-d*.32]],h,wall,baseY)}else{wallPrism(root,[[-w*.50,-d*.50],[w*.50,-d*.50],[w*.50,d*.50],[w*.22,d*.50],[w*.22,d*.10],[-w*.22,d*.10],[-w*.22,d*.50],[-w*.50,d*.50]],h,wall,baseY)}
   for(const xx of [-w*.48,w*.48])for(const zz of [-d*.48,d*.48])box(root,.17,h+.12,.17,wood,xx,baseY+h/2,zz);
@@ -325,21 +332,19 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
   box(root,fw+.08,.14,.14,wood,0,yy,-fd/2-.015);box(root,fw+.08,.14,.14,wood,0,yy,fd/2+.015);
   box(root,.14,.14,fd+.08,wood,-fw/2-.015,yy,0);box(root,.14,.14,fd+.08,wood,fw/2+.015,yy,0);
  }
- function windowBay(axis,side,cx,cy,width=.62,height=.92){const zFace=axis==='z',depth=.105,upper=type===0&&cy>baseY+mainLowerH,fw=upper?mainUpperW:w,fd=upper?mainUpperD:d,face=(zFace?fd/2:fw/2)*side;if(zFace){box(root,width,height,depth,wood,cx,cy,face);box(root,width*.76,height*.78,.035,dark,cx,cy,face+side*.065);box(root,.065,height*.76,.045,wood2,cx,cy,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy-height*.27,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy+height*.27,face+side*.09);box(root,.045,height*.64,.045,wood2,cx-width*.23,cy,face+side*.09);box(root,.045,height*.64,.045,wood2,cx+width*.23,cy,face+side*.09)}else{box(root,depth,height,width,wood,face,cy,cx);box(root,.035,height*.78,width*.76,dark,face+side*.065,cy,cx);box(root,.045,height*.76,.065,wood2,face+side*.09,cy,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy-height*.27,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy+height*.27,cx);box(root,.045,height*.64,.045,wood2,face+side*.09,cy,cx-width*.23);box(root,.045,height*.64,.045,wood2,face+side*.09,cy,cx+width*.23)}}
- const winY=type===0?baseY+1.42:baseY+1.58;
- for(const side of [-1,1]){for(let i=0;i<3;i++){const cx=(i-1)*.98;if(!(side===1&&i===1))windowBay('z',side,cx,winY,type===1?.56:.64,type===0?1.02:.9)}for(let i=0;i<2;i++)windowBay('x',side,(i-.5)*.82,winY,.58,.88)}
- // V60: the principal hall is modelled as a three-level volume, distinct from
- // the smaller one- and two-level chapels. Upper openings and a timber floor
- // belt make the added storey legible from the distant composition view.
+ function windowBay(axis,side,cx,cy,width=.62,height=.92){const zFace=axis==='z',depth=.105,tier=type===0?(cy>baseY+mainLowerH+mainMiddleH?2:cy>baseY+mainLowerH?1:0):0,fw=tier===2?mainUpperW:tier===1?mainMiddleW:w,fd=tier===2?mainUpperD:tier===1?mainMiddleD:d,face=(zFace?fd/2:fw/2)*side;if(zFace){box(root,width,height,depth,wood,cx,cy,face);box(root,width*.76,height*.78,.035,dark,cx,cy,face+side*.065);box(root,.065,height*.76,.045,wood2,cx,cy,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy-height*.27,face+side*.09);box(root,width*.72,.055,.045,wood2,cx,cy+height*.27,face+side*.09);box(root,.045,height*.64,.045,wood2,cx-width*.23,cy,face+side*.09);box(root,.045,height*.64,.045,wood2,cx+width*.23,cy,face+side*.09)}else{box(root,depth,height,width,wood,face,cy,cx);box(root,.035,height*.78,width*.76,dark,face+side*.065,cy,cx);box(root,.045,height*.76,.065,wood2,face+side*.09,cy,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy-height*.27,cx);box(root,.045,.055,width*.72,wood2,face+side*.09,cy+height*.27,cx);box(root,.045,height*.64,.045,wood2,face+side*.09,cy,cx-width*.23);box(root,.045,height*.64,.045,wood2,face+side*.09,cy,cx+width*.23)}}
+ const winY=type===0?baseY+1.30:baseY+1.58;
+ for(const side of [-1,1]){
+  for(let i=0;i<3;i++){const cx=(i-1)*.98;if(!(side===1&&i===1))windowBay('z',side,cx,winY,type===1?.56:.64,type===0?.82:.9)}
+  for(let i=0;i<2;i++)windowBay('x',side,(i-.5)*.82,winY,.58,.82);
+ }
  if(type===0){
-  const upperY=baseY+2.48+.82;
+  const middleY=baseY+mainLowerH+.70,upperY=baseY+mainLowerH+mainMiddleH+.57;
   for(const side of [-1,1]){
-   for(let i=0;i<3;i++)windowBay('z',side,(i-1)*.82,upperY,.52,.72);
-   for(let i=0;i<2;i++)windowBay('x',side,(i-.5)*.68,upperY,.46,.68);
-   box(root,w+.16,.14,.16,wood2,0,baseY+mainLowerH,side*(d/2+.025));
-   box(root,.16,.14,d+.16,wood2,side*(w/2+.025),baseY+mainLowerH,0);
-   box(root,w+.08,.055,.10,roofTrim,0,baseY+mainLowerH+.10,side*(d/2+.04));
-   box(root,.10,.055,d+.08,roofTrim,side*(w/2+.04),baseY+mainLowerH+.10,0);
+   for(let i=0;i<3;i++)windowBay('z',side,(i-1)*.78,middleY,.52,.66);
+   for(let i=0;i<2;i++)windowBay('x',side,(i-.5)*.66,middleY,.46,.62);
+   for(let i=0;i<2;i++)windowBay('z',side,(i-.5)*.72,upperY,.46,.56);
+   for(let i=0;i<2;i++)windowBay('x',side,(i-.5)*.60,upperY,.42,.54);
   }
  }
  const doorW=type===0?1.02:.82,doorH=1.82,doorY=baseY+doorH*.5;
@@ -1008,14 +1013,17 @@ plan.forEach((p,i)=>{
  const [x,y,z,scale,rot,type]=p;
  const width=(type===0?4.2:type===1?3.55:4.45)*scale;
  const depth=(type===0?3.1:type===1?2.65:3.0)*scale;
- const shelf=add(new THREE.DodecahedronGeometry(1,2),buttressMat[(i+1)%4],shrineShelves);
- shelf.position.set(x,y-.48,z-depth*.42);
- shelf.scale.set(width*.72,.48,depth*.78);
- shelf.rotation.set(.08,rot,-.035);
+ // Angular broken ledges replace the rounded boulder podiums.
+ const pts=[[-width*.66,-depth*.78],[-width*.42,-depth*.94],[width*.34,-depth*.90],[width*.63,-depth*.58],[width*.68,depth*.28],[width*.46,depth*.58],[-width*.38,depth*.54],[-width*.70,depth*.18]];
+ const shape=new THREE.Shape();shape.moveTo(pts[0][0],pts[0][1]);
+ pts.slice(1).forEach((q,j)=>shape.lineTo(q[0]+Math.sin((i+2)*(j+1))*.035,q[1]+Math.cos((i+1)*(j+2))*.035));
+ shape.closePath();
+ const ledge=add(new THREE.ExtrudeGeometry(shape,{depth:.82,bevelEnabled:true,bevelSegments:2,bevelSize:.10,bevelThickness:.08}),buttressMat[(i+1)%4],shrineShelves);
+ ledge.rotation.set(-Math.PI/2,0,rot);ledge.position.set(x,y-.82,z-depth*.34);
+ const cap=add(new THREE.ShapeGeometry(shape,1),buttressMat[(i+2)%4],shrineShelves);
+ cap.rotation.set(-Math.PI/2,0,rot);cap.position.set(x,y+.015,z-depth*.34);
  const rear=add(new THREE.DodecahedronGeometry(1,1),buttressMat[(i+2)%4],shrineShelves);
- rear.position.set(x,y+.15,z-depth*.78);
- rear.scale.set(width*.55,.82,depth*.50);
- rear.rotation.set(.12,rot,.04);
+ rear.position.set(x,y-.02,z-depth*.92);rear.scale.set(width*.48,.68,depth*.38);rear.rotation.set(.10,rot,.04);
 });
 // V195 — build one readable, stepped circulation spine between shrine entrances.
  // Older experimental courts and gallery bridges stay disabled; the new path is
@@ -1329,7 +1337,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V190.0 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V196.0 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1378,7 +1386,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V189.0 · REFERENCE-LED ARCHITECTURAL REFINEMENT'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V196.0 · REFERENCE-LED ARCHITECTURE'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
