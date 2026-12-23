@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Fractured granite promontory V219</title>
+<title>Paro Taktsang — Twin escarpment and open chasm V220</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -60,7 +60,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V219 · FRACTURED GRANITE PROMONTORY';
+status.textContent='V220 · FRACTURED GRANITE PROMONTORY';
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.set(0,11,3);
 controls.enableDamping=true;controls.dampingFactor=.075;
@@ -189,6 +189,9 @@ function cliffSurface(){
   z+=horizontalBedding*.95;
   z+=ridgeA*.82+ridgeB*.58-strataCut*.42;
   z-=jointA*(.45+smooth(4,12,y)*.8)+jointB*.42;
+  // Broken granite lips frame the opening without bridging across it.
+  const openingRim=Math.exp(-Math.pow((openingSDF(x,y)-.15)/1.45,2));
+  z+=openingRim*(backSide?.45:2.15);
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,x=-24+u*48,y=38*(1-v)-26*v,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
@@ -201,8 +204,46 @@ function cliffSurface(){
   c.lerp(new THREE.Color(0x9a8063),Math.max(0,warm)*.12);
   c.lerp(new THREE.Color(0x777d78),Math.max(0,geology)*.10);
   colors.push(c.r,c.g,c.b)}}
- const count=(nx+1)*(ny+1);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d)}
+ const count=(nx+1)*(ny+1);
+ // V220: a true through-opening separates the main monastery-bearing escarpment
+ // from the outer granite buttress. This is a geometric void, not a dark decal.
+ // Its rounded, broken rectangular outline follows the fractured rock planes.
+ function openingSDF(x,y){
+  const qx=Math.abs(x-14.45)-2.95,qy=Math.abs(y-18.25)-5.15;
+  return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-.95;
+ }
+ const masked=new Uint8Array(nx*ny);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const k=j*nx+i,a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;
+  const cx=(front[a*3]+front[b*3]+front[c*3]+front[d*3])*.25;
+  const cy=(front[a*3+1]+front[b*3+1]+front[c*3+1]+front[d*3+1])*.25;
+  const hole=openingSDF(cx,cy)<0;
+  masked[k]=hole?1:0;
+  if(!hole)indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d);
+ }
+ // Close the exposed thickness around the opening, leaving its centre genuinely empty.
+ const rimPositions=[],rimIndices=[];
+ function rimQuad(a,b){
+  const base=rimPositions.length/3;
+  rimPositions.push(front[a*3],front[a*3+1],front[a*3+2],front[b*3],front[b*3+1],front[b*3+2],
+   back[b*3],back[b*3+1],back[b*3+2],back[a*3],back[a*3+1],back[a*3+2]);
+  rimIndices.push(base,base+1,base+2,base,base+2,base+3);
+ }
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  if(masked[j*nx+i])continue;
+  const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;
+  if(i+1<nx&&masked[j*nx+i+1])rimQuad(b,d);
+  if(i>0&&masked[j*nx+i-1])rimQuad(c,a);
+  if(j>0&&masked[(j-1)*nx+i])rimQuad(a,b);
+  if(j+1<ny&&masked[(j+1)*nx+i])rimQuad(d,c);
+ }
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
+ if(rimPositions.length){
+  const rg=new THREE.BufferGeometry();
+  rg.setAttribute('position',new THREE.Float32BufferAttribute(rimPositions,3));
+  rg.setIndex(rimIndices);rg.computeVertexNormals();
+  add(rg,new THREE.MeshStandardMaterial({color:0x494943,roughness:1,side:THREE.DoubleSide}),group,false);
+ }
  // V219: the cliff is a single irregular granite promontory. The previous
  // lateral sheet-shoulders are deliberately removed; the exposed face now
  // narrows into a broken lower buttress and blends into the forested mountain.
@@ -1223,7 +1264,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V219 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V220 · TWIN ESCARPMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1276,7 +1317,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V216 · NATURAL CLIFF SILHOUETTE'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V220 · TWIN ESCARPMENT'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
