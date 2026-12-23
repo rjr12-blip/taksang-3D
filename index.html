@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Sanctuary timber galleries V212</title>
+<title>Paro Taktsang — Recessed granite escarpment V213</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -31,9 +31,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 210 · Fractured cliff and connected approach</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 213 · Recessed granite escarpment and rock-cut approach</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V210 · FRACTURED CLIFF</div>
+<div id="status" aria-live="polite">V213 · RECONSTRUCTED GRANITE</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -60,7 +60,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V211 · CAMERA RECOVERY';
+status.textContent='V213 · RECONSTRUCTED GRANITE';
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.set(0,11,3);
 controls.enableDamping=true;controls.dampingFactor=.075;
@@ -177,25 +177,34 @@ function cliffSurface(){
  }
  function point(u,v,backSide=false){
   const rawX=-24+u*48;
-  const crest=36.5+4.8*vnoise(rawX*.075,2.7)+2.1*vnoise(rawX*.19,7.1);
-  const toe=-25+4.2*vnoise(rawX*.065,-3.2)+1.7*vnoise(rawX*.17,-8.4);
-  const bedding=.72*vnoise(rawX*.055,v*7.5+4)+.28*vnoise(rawX*.17,v*18);
+  // V213: an irregular, deeply cut granite escarpment. The skyline and
+  // side profile now break independently; the central monastery sits within
+  // a recessed rock amphitheatre framed by projecting natural ribs.
+  const crest=36.5+6.2*vnoise(rawX*.075,2.7)+3.0*vnoise(rawX*.19,7.1)+1.25*Math.sin(rawX*.31);
+  const toe=-25+5.2*vnoise(rawX*.065,-3.2)+2.2*vnoise(rawX*.17,-8.4);
+  const bedding=.88*vnoise(rawX*.055,v*7.5+4)+.36*vnoise(rawX*.17,v*18);
   const y=crest*(1-v)+toe*v+bedding;
-  // V210: broken granite massing with broad ribs, fractured faces and a
-  // recessed central shoulder behind the monastery, not a flat textured wall.
-  const x=rawX+Math.sin(y*.105+rawX*.075)*1.05+vnoise(rawX*.12,y*.055)*.75;
+  const edgeFade=Math.pow(Math.abs(rawX)/24,2.2);
+  const x=rawX+Math.sin(y*.105+rawX*.075)*1.45+vnoise(rawX*.12,y*.055)*1.0
+    +Math.sign(rawX)*edgeFade*(1.1+1.7*vnoise(rawX*.08,y*.045));
   const broad=rockFbm(x*.095,y*.060);
   const medium=rockFbm(x*.23+31,y*.16-7);
   const fine=rockFbm(x*.58-13,y*.39+19);
   const verticalFracture=Math.pow(Math.max(0,vnoise(x*.31+5,y*.026-8)),5);
   const horizontalBedding=vnoise(x*.045,y*.21);
-  const central=smooth(-15,-7,x)*(1-smooth(11,19,x))*smooth(5,11,y)*(1-smooth(24,31,y));
-  const shoulderRib=Math.sin(x*.34+y*.018)*.72+Math.sin(x*.16-y*.045)*.48;
+  const central=smooth(-16,-8,x)*(1-smooth(12,20,x))*smooth(4,10,y)*(1-smooth(25,32,y));
+  const shoulderRib=Math.sin(x*.34+y*.018)*1.15+Math.sin(x*.16-y*.045)*.82;
+  const sideRibs=(Math.exp(-Math.pow((x+17.5)/3.2,2))+Math.exp(-Math.pow((x-17.0)/3.8,2)))*smooth(2,8,y)*(1-smooth(29,36,y));
+  const overhang=smooth(25,33,y)*(1-smooth(36,42,y))*(.5+.5*Math.cos(x*.19));
   let z=backSide?-16.0:6.0;
-  z+=broad*1.85+medium*1.25+fine*.42+shoulderRib*(.45+central*.65);
-  z-=central*.72;
-  z-=verticalFracture*(backSide?.10:.62);
-  z+=horizontalBedding*.42;
+  z+=broad*3.15+medium*2.05+fine*.58+shoulderRib*(.72+central*.55);
+  z+=sideRibs*2.15+overhang*1.15;
+  z-=central*2.85;
+  z-=verticalFracture*(backSide?.18:1.05);
+  z+=horizontalBedding*.72;
+  // Deep, narrow joints interrupt the broad colour field with real relief.
+  const joint=Math.pow(Math.max(0,Math.sin(x*.82+Math.sin(y*.11)*1.7)),18);
+  z-=joint*(.18+smooth(5,13,y)*.62);
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,x=-24+u*48,y=38*(1-v)-26*v,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
@@ -996,16 +1005,20 @@ const shrineShelves=new THREE.Group();geologyDetails.add(shrineShelves);
    stone.scale.set(.34,.23,.30);stone.rotation.y=Math.atan2(tan.x,tan.z);
   }
  }
-// V210: continuous narrow approach stair reaching the lower shrine.
+// V213: replace isolated stepping-stone dots with a continuous, irregular
+// rock-cut stair that follows the rising cliff contour into the lower shrine.
 const approachStones=new THREE.Group();complex.add(approachStones);
-for(let i=0;i<36;i++){
- const t=i/35,x=-15.0+t*4.55+Math.sin(i*1.37)*.10;
- const y=1.25+t*11.45+Math.sin(i*.53)*.075;
- const z=12.35-t*3.75+Math.sin(i*.67)*.08;
- const slab=add(new THREE.DodecahedronGeometry(1,1),[rock[0],rock[3],rock[5]][i%3],approachStones);
+for(let i=0;i<29;i++){
+ const t=i/28,x=-15.0+t*4.55+Math.sin(i*1.37)*.075;
+ const y=1.55+t*10.95+Math.sin(i*.53)*.045;
+ const z=12.15-t*3.35+Math.sin(i*.67)*.055;
+ const width=1.02+(i%4)*.045,depth=.76+(i%3)*.035;
+ const slab=add(new THREE.BoxGeometry(width,.24,depth),[rock[0],rock[3],rock[5]][i%3],approachStones);
  slab.position.set(x,y,z);
- slab.scale.set(.29+(i%3)*.025,.105,.25+(i%4)*.018);
  slab.rotation.set(.025,(i%2?-.10:.07),-.045);
+ const nosing=add(new THREE.BoxGeometry(width*.96,.075,.10),rock[3],approachStones,false);
+ nosing.position.set(x,y+.115,z+depth*.43);
+ nosing.rotation.copy(slab.rotation);
 }
 // V209: small irregular granite shoulders merge the building feet into the cliff.
 // Each is staggered and partly buried; there is no continuous podium or support pier.
@@ -1278,7 +1291,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V212 · SANCTUARY GALLERIES'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V213 · RECONSTRUCTED GRANITE'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
