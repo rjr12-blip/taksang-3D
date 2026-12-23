@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Lower auxiliary shrine V216</title>
+<title>Paro Taktsang — Authentic cliff placement V217</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -31,9 +31,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 216 · Natural cliff silhouette and integrated cliffside architecture</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 217 · Asymmetric cliff mass and authentic cliffside placement</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V216 · NATURAL CLIFF SILHOUETTE</div>
+<div id="status" aria-live="polite">V217 · AUTHENTIC CLIFF PLACEMENT</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -144,8 +144,13 @@ function cliffSurface(){
   return .58*vnoise(x,y)+.27*vnoise(x*2.13+17,y*2.13-9)+.15*vnoise(x*4.4-23,y*4.4+11);
  }
  function point(u,v,backSide=false){
-  const spread=.86+.28*smooth(.05,.82,v)+.06*Math.sin(v*9+(-24+u*48)*.09);
-  const rawX=(-24+u*48)*spread;
+  const rawBase=-24+u*48;
+  // The real Taktsang escarpment is asymmetric: the lower rock mass
+  // narrows and shifts toward the monastery, while the upper cliff stays
+  // broad and overhanging above the shrine roofs.
+  const taper=1-.22*smooth(.12,.92,v);
+  const centerShift=-2.8*smooth(.18,.95,v);
+  const rawX=rawBase*taper+centerShift;
   // V213: an irregular, deeply cut granite escarpment. The skyline and
   // side profile now break independently; the central monastery sits within
   // a recessed rock amphitheatre framed by projecting natural ribs.
@@ -153,32 +158,33 @@ function cliffSurface(){
   const toe=-25+5.2*vnoise(rawX*.065,-3.2)+2.2*vnoise(rawX*.17,-8.4);
   const bedding=.88*vnoise(rawX*.055,v*7.5+4)+.36*vnoise(rawX*.17,v*18);
   const y=crest*(1-v)+toe*v+bedding;
-  const edgeFade=Math.pow(Math.abs(rawX)/(24*spread),2.2);
+  const edgeFade=Math.pow(Math.abs(rawBase)/24,2.2);
   const x=rawX+Math.sin(y*.105+rawX*.075)*1.45+vnoise(rawX*.12,y*.055)*1.0
     +Math.sign(rawX)*edgeFade*(1.8+2.8*vnoise(rawX*.08,y*.045)+.85*Math.sin(y*.34+rawX*.27));
-  const broad=rockFbm(x*.095,y*.060);
-  const medium=rockFbm(x*.23+31,y*.16-7);
+  const broad=rockFbm(x*.075,y*.052);
+  const medium=rockFbm(x*.20+31,y*.13-7);
   const fine=rockFbm(x*.58-13,y*.39+19);
   const verticalFracture=Math.pow(Math.max(0,vnoise(x*.31+5,y*.026-8)),5);
   const horizontalBedding=vnoise(x*.045,y*.21);
-  const central=smooth(-16,-8,x)*(1-smooth(12,20,x))*smooth(4,10,y)*(1-smooth(25,32,y));
+  const central=smooth(-17,-9,x)*(1-smooth(10,18,x))*smooth(3,9,y)*(1-smooth(27,34,y));
   const shoulderRib=Math.sin(x*.34+y*.018)*1.15+Math.sin(x*.16-y*.045)*.82;
-  const sideRibs=(Math.exp(-Math.pow((x+17.5)/3.2,2))+Math.exp(-Math.pow((x-17.0)/3.8,2)))*smooth(2,8,y)*(1-smooth(29,36,y));
-  const overhang=smooth(25,33,y)*(1-smooth(36,42,y))*(.5+.5*Math.cos(x*.19));
+  const sideRibs=(Math.exp(-Math.pow((x+17.5)/2.8,2))+Math.exp(-Math.pow((x-15.0)/3.1,2)))*smooth(1,7,y)*(1-smooth(30,37,y));
+  // A heavy, broken rock brow hangs over the monastery, as at the real site.
+  const overhang=smooth(22,30,y)*(1-smooth(36,43,y))*(.5+.5*Math.cos((x+5)*.15));
   // Ridged fracture field: narrow angular joints, not soft cloudy marbling.
   const fractureA=1-Math.abs(vnoise(x*.19+8,y*.11-3));
   const fractureB=1-Math.abs(vnoise(x*.43-5,y*.075+14));
   const strataCut=Math.pow(Math.max(0,Math.sin(y*.72+vnoise(x*.08,y*.035)*1.6)),10);
   let z=backSide?-6.5:6.0;
-  z+=broad*2.55+medium*1.72+fine*.48+shoulderRib*(.72+central*.55);
-  z+=sideRibs*2.15+overhang*1.15;
-  z-=central*2.85;
+  z+=broad*2.85+medium*1.85+fine*.38+shoulderRib*(.92+central*.65);
+  z+=sideRibs*2.75+overhang*2.65;
+  z-=central*4.15;
   z-=verticalFracture*(backSide?.18:1.30);
   z+=horizontalBedding*.62;
   z+=fractureA*.58+fractureB*.32-strataCut*.24;
   // Deep, narrow joints interrupt the broad rock ribs.
   const joint=Math.pow(Math.max(0,Math.sin(x*.82+Math.sin(y*.11)*1.7)),18);
-  z-=joint*(.18+smooth(5,13,y)*.62);
+  z-=joint*(.28+smooth(5,13,y)*.92);
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,x=-24+u*48,y=38*(1-v)-26*v,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
@@ -997,15 +1003,15 @@ for(let i=0;i<entries.length-1;i++){
 // V213: replace isolated stepping-stone dots with a continuous, irregular
 // rock-cut stair that follows the rising cliff contour into the lower shrine.
 const approachStones=new THREE.Group();complex.add(approachStones);
-for(let i=0;i<29;i++){
- const t=i/28,x=-15.0+t*4.55+Math.sin(i*1.37)*.075;
- const y=1.55+t*10.95+Math.sin(i*.53)*.045;
- const z=12.15-t*3.35+Math.sin(i*.67)*.055;
- const width=1.02+(i%4)*.045,depth=.76+(i%3)*.035;
- const slab=add(new THREE.BoxGeometry(width,.24,depth),[rock[0],rock[3],rock[5]][i%3],approachStones);
+for(let i=0;i<39;i++){
+ const t=i/38,x=-15.0+t*4.55+Math.sin(i*1.37)*.055;
+ const y=1.55+t*10.95+Math.sin(i*.53)*.035;
+ const z=12.15-t*3.35+Math.sin(i*.67)*.04;
+ const width=.94+(i%4)*.04,depth=.66+(i%3)*.03;
+ const slab=add(new THREE.BoxGeometry(width,.30,depth),[rock[0],rock[3],rock[5]][i%3],approachStones);
  slab.position.set(x,y,z);
  slab.rotation.set(.025,(i%2?-.10:.07),-.045);
- const nosing=add(new THREE.BoxGeometry(width*.96,.075,.10),rock[3],approachStones,false);
+ const nosing=add(new THREE.BoxGeometry(width*.96,.045,.075),rock[3],approachStones,false);
  nosing.position.set(x,y+.115,z+depth*.43);
  nosing.rotation.copy(slab.rotation);
 }
@@ -1221,7 +1227,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V216 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V217 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
