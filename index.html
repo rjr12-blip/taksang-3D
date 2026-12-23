@@ -29,7 +29,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 199.0 · Natural fractured cliff and embedded shrine complex</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 203.0 · Natural fractured cliff and embedded shrine complex</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
 <div id="status" aria-live="polite">V203.0 · FRACTURED CLIFF STUDY</div>
 <div id="controls">
@@ -219,26 +219,7 @@ function cliffSurface(){
  // V203: remove decorative capstone chain; the crest is defined by continuous natural rock geometry.
  // V198: one continuous deeply fractured cliff face; no detached podiums or decorative overlays. Visual-inspection capture enabled.
 // Two small cave/shrine recesses are set into the outer cliff margins.
- // Their dark mouths and irregular stone voussoirs read as openings, not windows.
- const caveSpecs=[{x:-11.35,y:11.0,w:2.15,h:2.75},{x:10.85,y:10.0,w:1.72,h:2.15}];
- caveSpecs.forEach((c,ci)=>{
-  const u=(c.x+24)/48, sample=point(u,.58-ci*.035), z=sample[2]+.42;
-  const sh=new THREE.Shape();sh.moveTo(-c.w*.5,0);sh.lineTo(-c.w*.5,c.h*.57);sh.quadraticCurveTo(-c.w*.5,c.h,0,c.h);sh.quadraticCurveTo(c.w*.5,c.h,c.w*.5,c.h*.57);sh.lineTo(c.w*.5,0);sh.closePath();
-  const mouth=add(new THREE.ShapeGeometry(sh,18),new THREE.MeshStandardMaterial({color:0x171714,roughness:1,side:THREE.DoubleSide}),group,false);
-  mouth.position.set(c.x,c.y,z);
-  const archPts=[];
-  for(let q=0;q<=18;q++){const a=Math.PI-(q/18)*Math.PI;archPts.push(new THREE.Vector3(c.x+Math.cos(a)*c.w*.53,c.y+c.h*.57+Math.sin(a)*c.h*.43,z+.10));}
-  const archCurve=new THREE.CatmullRomCurve3(archPts);add(new THREE.TubeGeometry(archCurve,28,.115,6,false),rock[(ci+2)%rock.length],group,false);
-  for(let q=0;q<7;q++){
-   const a=Math.PI-(q/6)*Math.PI,stone=add(new THREE.BoxGeometry(.34,.23,.24),rock[(q+ci+1)%rock.length],group,false);
-   stone.position.set(c.x+Math.cos(a)*c.w*.53,c.y+c.h*.57+Math.sin(a)*c.h*.43,z+.13);stone.rotation.z=a-Math.PI/2;
-  }
-  for(let side of [-1,1])for(let q=0;q<3;q++){
-   const stone=add(new THREE.BoxGeometry(.28,.43,.24),rock[(q+ci+3)%rock.length],group,false);
-   stone.position.set(c.x+side*c.w*.54,c.y+.28+q*.42,z+.12);stone.rotation.z=side*.035;
-  }
- });
- // V198: leave the lower cliff face open so its full descent remains visible.
+ // No cave mouths, arches or artificial openings on the exposed cliff.\n // V198: leave the lower cliff face open so its full descent remains visible.
   return group;
 }
 cliffSurface();
