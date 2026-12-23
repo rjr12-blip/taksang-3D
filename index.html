@@ -498,21 +498,44 @@ const complex=new THREE.Group();scene.add(complex);
 
 const buildingRoots=plan.map(p=>building(complex,...p));
 
-// V189 — Namsey is a separate narrow, two-storey tapered shrine.
+// V193 — Namsey is a narrow rectangular two-storey shrine, not a polygonal tower.
+// Its stepped masonry footprint, timber storey band and low hipped roof follow
+// the compact Bhutanese cliff-shrine language visible in Taktsang references.
 {
  const oldNamsey=buildingRoots[6];oldNamsey.visible=false;
- const namsey=new THREE.Group();namsey.position.copy(oldNamsey.position);namsey.rotation.y=oldNamsey.rotation.y;namsey.scale.set(.84,1.18,.84);complex.add(namsey);
- const base=add(new THREE.BoxGeometry(1.72,.34,1.58),rock[2],namsey);base.position.y=.17;
- const lower=add(new THREE.CylinderGeometry(.64,.82,1.48,4,1),wall,namsey);lower.rotation.y=Math.PI/4;lower.position.y=1.06;
- const lowerBand=add(new THREE.CylinderGeometry(.68,.78,.13,4,1),wood2,namsey);lowerBand.rotation.y=Math.PI/4;lowerBand.position.y=1.80;
- const upper=add(new THREE.CylinderGeometry(.50,.66,1.12,4,1),wall,namsey);upper.rotation.y=Math.PI/4;upper.position.y=2.42;
- const upperBand=add(new THREE.CylinderGeometry(.55,.66,.12,4,1),wood2,namsey);upperBand.rotation.y=Math.PI/4;upperBand.position.y=2.99;
- const r1=add(new THREE.ConeGeometry(.98,.42,4),roof,namsey);r1.rotation.y=Math.PI/4;r1.position.y=2.02;
- const r2=add(new THREE.ConeGeometry(.78,.38,4),roof,namsey);r2.rotation.y=Math.PI/4;r2.position.y=3.22;
- for(const yy of [.92,2.43]){box(namsey,.28,.40,.06,wood,0,yy,.66);box(namsey,.20,.30,.025,dark,0,yy,.70);for(const sx of [-1,1])box(namsey,.055,.48,.07,wood2,sx*.18,yy,.71);box(namsey,.42,.055,.07,wood2,0,yy+.24,.71);box(namsey,.42,.055,.07,wood2,0,yy-.24,.71)}
- box(namsey,.52,1.05,.09,maroon,0,.88,.79);for(const sx of [-1,1])box(namsey,.07,1.16,.10,wood2,sx*.31,.88,.83);
- cylinder(namsey,.075,.025,.32,gold,0,3.57,0,8);const orb=add(new THREE.SphereGeometry(.07,8,6),gold,namsey,false);orb.position.y=3.76;
- for(let i=0;i<3;i++)box(namsey,.78-i*.12,.12,.32,rock[2],0,.12+i*.12,1.00+i*.18);
+ const namsey=new THREE.Group();namsey.position.copy(oldNamsey.position);namsey.rotation.y=oldNamsey.rotation.y;namsey.scale.set(.88,1.08,.88);complex.add(namsey);
+ const base=box(namsey,1.95,.34,1.48,rock[2],0,.17,0);
+ const lowerPoly=[[-.78,-.57],[.78,-.57],[.88,-.45],[.88,.45],[.78,.57],[-.78,.57],[-.88,.45],[-.88,-.45]];
+ wallPrism(namsey,lowerPoly,1.52,wall,.34);
+ // Timber sill and continuous floor band visibly separate the two storeys.
+ box(namsey,1.92,.13,.12,wood2,0,1.87,.61);box(namsey,1.92,.13,.12,wood2,0,1.87,-.61);
+ box(namsey,.12,.13,1.34,wood2,.91,1.87,0);box(namsey,.12,.13,1.34,wood2,-.91,1.87,0);
+ const upperPoly=[[-.61,-.45],[.61,-.45],[.68,-.36],[.68,.36],[.61,.45],[-.61,.45],[-.68,.36],[-.68,-.36]];
+ wallPrism(namsey,upperPoly,1.05,wall,2.00);
+ // Dark red timber cornices and restrained carved window frames.
+ for(const y of [1.94,3.08]){
+  box(namsey,1.56,.075,.09,wood2,0,y,.49);box(namsey,1.56,.075,.09,wood2,0,y,-.49);
+  box(namsey,.09,.075,1.05,wood2,.70,y,0);box(namsey,.09,.075,1.05,wood2,-.70,y,0);
+ }
+ for(const x of [-.39,.39]){
+  box(namsey,.25,.42,.055,wood,x,.98,.59);box(namsey,.18,.32,.025,dark,x,.98,.625);
+  box(namsey,.31,.055,.07,wood2,x,1.20,.62);box(namsey,.31,.055,.07,wood2,x,.76,.62);
+  box(namsey,.22,.38,.05,wood,x,2.50,.47);box(namsey,.15,.28,.025,dark,x,2.50,.50);
+ }
+ // Recessed entrance and short stone threshold face the approach.
+ box(namsey,.42,.82,.07,wood,0,.79,.61);box(namsey,.30,.68,.035,maroon,0,.79,.655);
+ box(namsey,.58,.10,.22,wood2,0,1.25,.65);
+ // Compact hipped roof: four sloping planes over a rectangular eave footprint.
+ const roofBase=3.16,rx=.98,rz=.76,peakY=3.82;
+ const verts=[-rx,roofBase,-rz,rx,roofBase,-rz,rx,roofBase,rz,-rx,roofBase,rz,0,peakY,0];
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+ geo.setIndex([0,1,4,1,2,4,2,3,4,3,0,4]);geo.computeVertexNormals();
+ add(geo,roof,namsey);
+ box(namsey,2.02,.12,.14,roofDark,0,roofBase-.04,0);
+ box(namsey,1.98,.055,.08,roofTrim,0,roofBase-.12,0);
+ for(const x of [-.95,.95])box(namsey,.10,.13,1.50,wood2,x,roofBase-.05,0);
+ cylinder(namsey,.055,.022,.26,gold,0,3.96,0,8);
+ const fin=add(new THREE.SphereGeometry(.055,8,6),gold,namsey,false);fin.position.y=4.12;
 }
 // V40 architectural identity pass. These additions are local to each original
 // building group, so the eight-building plan, individual scales and rotations remain unchanged.
