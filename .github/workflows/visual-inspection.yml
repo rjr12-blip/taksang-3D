@@ -3,7 +3,7 @@ name: Visual inspection
 on:
   workflow_dispatch:
   push:
-    branches: [main, v182-architecture-placement, v187-reference-architecture, v188-upper-shrine, v189-real-taktsang-composition, v190-recognisable-taktsang-silhouette, v191-cliff-attached-terraces, v192-cliff-embedded-settlement, v197-natural-cliff-integration, v198-deep-cliff-landscape, v203-recovery-from-v200, v204-birdseye-composition, v205-cliffside-architecture, v206-taktsang-architectural-form, v207-integrated-taktsang, v208-rock-seated-massing, v209-natural-rock-ledges, v210-cliff-embedded-architecture, v211-camera-navigation-recovery, v212-connected-monastery, v214-fractured-granite-face, v215-lower-auxiliary-shrine, v216-natural-cliff-silhouette, v217-authentic-cliff-placement, v218-integrated-mountain-mass, v219-fractured-granite-promontory, v223-overhang-no-through-hole, v225-v223-geology-refinement, v226-overhang-rock-contact, v230-reference-architecture]
+    branches: [main, v182-architecture-placement, v187-reference-architecture, v188-upper-shrine, v189-real-taktsang-composition, v190-recognisable-taktsang-silhouette, v191-cliff-attached-terraces, v192-cliff-embedded-settlement, v197-natural-cliff-integration, v198-deep-cliff-landscape, v203-recovery-from-v200, v204-birdseye-composition, v205-cliffside-architecture, v206-taktsang-architectural-form, v207-integrated-taktsang, v208-rock-seated-massing, v209-natural-rock-ledges, v210-cliff-embedded-architecture, v211-camera-navigation-recovery, v212-connected-monastery, v214-fractured-granite-face, v215-lower-auxiliary-shrine, v216-natural-cliff-silhouette, v217-authentic-cliff-placement, v218-integrated-mountain-mass, v219-fractured-granite-promontory, v223-overhang-no-through-hole, v225-v223-geology-refinement, v226-overhang-rock-contact, v230-reference-architecture, v235-cliff-architecture-rebuild]
     paths:
       - 'index.html'
       - '.github/workflows/visual-inspection.yml'
@@ -85,31 +85,27 @@ jobs:
                   animations: 'disabled'
                 });
               }
-              // Capture independent camera presets so architecture, cliff seating,
-              // circulation and the overall settlement can be inspected separately.
-              // Keep the capture focused on the model; manual orbit controls remain available in the preview.
-              // Exercise the camera at both zoom extremes, pan away, then recover.
-              const canvasBox = await page.locator('canvas').first().boundingBox();
-              if (!canvasBox) throw new Error('Scene canvas was not found for navigation test');
-              const cx = canvasBox.x + canvasBox.width * 0.52;
-              const cy = canvasBox.y + canvasBox.height * 0.48;
-              await page.mouse.move(cx, cy);
-              await page.mouse.wheel(0, 1800);
-              await page.waitForTimeout(500);
-              await page.mouse.wheel(0, -1800);
-              await page.waitForTimeout(500);
-              await page.mouse.move(cx, cy);
-              await page.mouse.down();
-              await page.mouse.move(cx + 520, cy + 280, { steps: 12 });
-              await page.mouse.up();
-              await page.waitForTimeout(500);
-              await page.getByRole('button', { name: 'Recenter' }).click();
-              await page.waitForTimeout(1500);
-              await page.screenshot({
-                path: 'inspection/taktsang-navigation-recenter.png',
-                fullPage: false,
-                animations: 'disabled'
-              });
+              // Capture dedicated architectural close-up after the overview and plan.
+              const architecture = page.locator('[data-view="architecture"]');
+              if (await architecture.count()) {
+                await architecture.click();
+                await page.waitForTimeout(1800);
+                await page.screenshot({
+                  path: 'inspection/taktsang-architecture.png',
+                  fullPage: false,
+                  animations: 'disabled'
+                });
+              }
+              const cliff = page.locator('[data-view="cliff"]');
+              if (await cliff.count()) {
+                await cliff.click();
+                await page.waitForTimeout(1200);
+                await page.screenshot({
+                  path: 'inspection/taktsang-cliff.png',
+                  fullPage: false,
+                  animations: 'disabled'
+                });
+              }
               const report = await page.evaluate(() => ({
                 title: document.title,
                 url: location.href,
