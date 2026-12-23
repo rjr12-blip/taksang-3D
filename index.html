@@ -928,8 +928,9 @@ const walls=[
  [6.15,19.05,4.45,1.95],[4.15,18.55,3.95,2.10]
 ];
 walls.forEach((w,i)=>{const [x,y,z,len]=w,m=box(circulation,len,.48,.48,rock[(i+1)%rock.length],x,y,z);m.rotation.z=(i%2?-.055:.035);box(circulation,len*.94,.10,.52,wall2,x,y+.27,z);});
-for(let i=0;i<25;i++){const t=i/24,x=-12+t*6.5,y=3.1+t*7,z=10.9-t*2,st=box(circulation,.72,.18,.62,rock[(i+2)%rock.length],x,y,z);st.rotation.y=-.22;st.rotation.z=-.08}
-for(let i=0;i<5;i++){const t=i/4,x=-6.4+t*2.8,y=9.9+t*.65,z=8.8-t*.25;box(complex,.82,.12,.72,wood,x,y,z);box(complex,.09,.62,.09,wood2,x-.36,y+.34,z);box(complex,.09,.62,.09,wood2,x+.36,y+.34,z)}
+// V215: removed an inherited detached stair-and-post run that sat below the
+// monastery without reaching an entrance. The continuous left approach stair
+// remains the only lower approach flight.
 const greens=[0x405b45,0x526b4d,0x647654,0x3c5545],greenMats=greens.map(c=>mat(c)),canopyMats=[0x53694b,0x667653,0x75805a,0x4c634a].map(c=>mat(c)),shrubMats=[mat(0x65704f),mat(0x7a795d)];
 const treeRoots=[],growthParts=[];
 function registerGrowthPart(mesh,bottomY,halfExtent,delay,duration=760){const baseScale=mesh.scale.clone();growthParts.push({mesh,bottomY,halfExtent,delay,duration,baseScale});mesh.scale.y=baseScale.y*.015;mesh.position.y=bottomY+halfExtent*mesh.scale.y}
@@ -1033,6 +1034,15 @@ for(let i=0;i<29;i++){
  const nosing=add(new THREE.BoxGeometry(width*.96,.075,.10),rock[3],approachStones,false);
  nosing.position.set(x,y+.115,z+depth*.43);
  nosing.rotation.copy(slab.rotation);
+}
+// Short, separate stone spur joins the lower approach stair to the detached
+// auxiliary house entrance; it does not merge the house with the main cluster.
+for(let i=0;i<5;i++){
+ const t=(i+.5)/5;
+ const x=-12.75-t*1.25,y=7.65+t*.72,z=9.55-t*1.55;
+ const step=add(new THREE.BoxGeometry(.82,.18,.58),[rock[0],rock[3],rock[5]][i%3],approachStones);
+ step.position.set(x,y,z);
+ step.rotation.set(.025,-.55,-.035);
 }
 // V209: small irregular granite shoulders merge the building feet into the cliff.
 // Each is staggered and partly buried; there is no continuous podium or support pier.
