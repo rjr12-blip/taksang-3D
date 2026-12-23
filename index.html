@@ -29,7 +29,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 192.0 · Cliff-embedded Taktsang settlement</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 194.0 · Cliff-cut terraces and authentic shrine forms</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
 <div id="status" aria-live="polite">V192.0 · CLIFF-EMBEDDED TAKTSANG SETTLEMENT</div>
 <div id="controls">
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V190.0 · REAL TAKTSANG COMPOSITION';
+status.textContent='V194.0 · CLIFF-CUT SETTLEMENT';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -212,12 +212,21 @@ function cliffSurface(){
   cap.position.set(p0[0],p0[1]+.28,p0[2]+(seeded(k+3300)-.5)*1.35);
   cap.scale.set(s*1.35,s*.58,s*.72);cap.rotation.set(seeded(k+3350)*.22,seeded(k+3400),seeded(k+3450)*.18);
  }
- // V182: terrace slabs are lowered so their finished cap sits just beneath
- // each building's plinth instead of burying the lower storey in the rock shelf.
- const shelves=plan.map(p=>{const [x,y,z,scale,rot,type]=p,bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;return [x,y-.48,z,bw*scale*1.28,bd*scale*1.42]});
- // V186: no shared platform. The monastery is carried by separate ledges
- // whose spacing and elevation follow the individual building footprints.
-  shelves.forEach((d,i)=>{let [x,y,z,w,dep]=d;const rot=plan[i][4],sh=new THREE.Shape(),pts=[];for(let q=0;q<13;q++){let a=q/13*Math.PI*2,r=.76+seeded(i*20+q)*.3;pts.push([Math.cos(a)*w*.5*r,Math.sin(a)*dep*.5*r])}sh.moveTo(...pts[0]);pts.slice(1).forEach(p=>sh.lineTo(...p));sh.closePath();let eg=new THREE.ExtrudeGeometry(sh,{depth:.55,bevelEnabled:true,bevelSegments:2,bevelSize:.16,bevelThickness:.12});let m=add(eg,rock[(i+1)%rock.length],group);m.rotation.set(-Math.PI/2,0,rot);m.position.set(x,y,z);let cap=add(new THREE.ShapeGeometry(sh,2),grass,group,false);cap.rotation.set(-Math.PI/2,0,rot);cap.position.set(x,y+.42,z)});
+ // V194 — replace isolated round podiums with narrow, broken rectangular
+ // rock ledges that follow each building footprint and read as cliff-cut terraces.
+ const shelves=plan.map(p=>{const [x,y,z,scale,rot,type]=p,bw=type===0?4.25:type===1?3.55:4.65,bd=type===0?3.35:type===1?2.75:3.15;return [x,y-.42,z,bw*scale*1.13,bd*scale*1.20,rot]});
+ shelves.forEach((d,i)=>{
+  const [x,y,z,w,dep,rot]=d;
+  const pts=[[-w*.42,-dep*.50],[-w*.12,-dep*.53],[w*.31,-dep*.49],[w*.49,-dep*.30],[w*.53,dep*.13],[w*.39,dep*.48],[w*.05,dep*.52],[-w*.34,dep*.46],[-w*.51,dep*.22],[-w*.50,-dep*.18]];
+  const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);
+  pts.slice(1).forEach((p,j)=>sh.lineTo(p[0]+Math.sin((i+1)*(j+2))*w*.012,p[1]+Math.cos((i+2)*(j+1))*dep*.012));
+  sh.closePath();
+  const eg=new THREE.ExtrudeGeometry(sh,{depth:.44,bevelEnabled:true,bevelSegments:2,bevelSize:.10,bevelThickness:.07,curveSegments:1});
+  const ledge=add(eg,rock[(i+2)%rock.length],group);
+  ledge.rotation.set(-Math.PI/2,0,rot);ledge.position.set(x,y,z);
+  const cap=add(new THREE.ShapeGeometry(sh,1),rock[(i+1)%rock.length],group,false);
+  cap.rotation.set(-Math.PI/2,0,rot);cap.position.set(x,y+.012,z);
+ });
  for(let k=0;k<58;k++){const v0=.16+seeded(k+610)*.68,u0=.025+seeded(k+630)*.91,len=.045+seeded(k+650)*.16;const pts=[];for(let q=0;q<5;q++){const t=q/4,u=Math.min(.97,u0+len*t),v=Math.max(.12,Math.min(.91,v0+Math.sin(t*Math.PI*1.7+k)*.012));const p0=point(u,v);pts.push(new THREE.Vector3(p0[0],p0[1],p0[2]+.10))}const curve=new THREE.CatmullRomCurve3(pts);add(new THREE.TubeGeometry(curve,10,.026+seeded(k+670)*.018,4,false),rock[(k+3)%rock.length],group,false)}
  for(let k=0;k<72;k++){const u=.035+seeded(k+700)*.93,v=.22+seeded(k+730)*.64,p0=point(u,v);const plate=add(new THREE.DodecahedronGeometry(1,1),rock[(k+2)%rock.length],group,false);plate.position.set(p0[0],p0[1],p0[2]+.10);const s=.28+seeded(k+760)*.48;plate.scale.set(s*.95,s*1.15,.20+seeded(k+790)*.22);plate.rotation.set(seeded(k+810)*.5,seeded(k+830)*.8,(seeded(k+850)-.5)*.6)}
  for(let i=0;i<34;i++){let x=-20+seeded(i+70)*40,z=2+seeded(i+90)*9,y=-1+seeded(i+110)*2.5;let b=add(new THREE.IcosahedronGeometry(1,1),rock[i%rock.length],group);b.position.set(x,y,z);b.scale.set(.9+seeded(i+130)*2,.7+seeded(i+150)*1.4,.7+seeded(i+170)*1.6);b.rotation.set(seeded(i+190),seeded(i+210),seeded(i+230))}
