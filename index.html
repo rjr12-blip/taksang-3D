@@ -316,7 +316,7 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
   0,base-.025,-half, e,base-.025,0, 0,base-.025,half, -e,base-.025,0,
   -ridge,peak,0, ridge,peak,0
  ];
- const ii=[0,4,8,4,1,8,1,5,9,5,2,9,2,6,8,6,3,8,3,7,8,7,0,8];
+ const ii=[0,4,9,4,1,9,1,5,9,5,2,9,2,6,8,6,3,8,3,7,8,7,0,8];
  const rg=new THREE.BufferGeometry();
  rg.setAttribute('position',new THREE.Float32BufferAttribute(vv,3));
  rg.setIndex(ii);
