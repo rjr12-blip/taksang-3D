@@ -1,4 +1,4 @@
-name: Visual inspection
+name: Visual inspection — V220 candidate capture
 
 on:
   workflow_dispatch:
