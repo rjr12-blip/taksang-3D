@@ -369,24 +369,7 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
   }
  }
 
- // V16 architectural refinement: make the building read as assembled masonry
- // and timber construction, rather than a smooth block with applied decoration.
- // A restrained stone plinth course articulates the base without changing its footprint.
- const plinthY=.33,plinthH=.24,blockW=.56;
- for(const side of [-1,1]){
-  const count=Math.max(4,Math.ceil(baseW/blockW));
-  for(let k=0;k<count;k++){
-   const xx=-baseW*.46+(k/(count-1))*baseW*.92;
-   const block=box(root,blockW*.94,plinthH,.10,rock[(k+(type*2))%rock.length],xx,plinthY,side*(baseD*.5+.025));
-   block.rotation.y=(k%2?-.012:.012);
-  }
-  const sideCount=Math.max(3,Math.ceil(baseD/blockW));
-  for(let k=0;k<sideCount;k++){
-   const zz=-baseD*.42+(k/(sideCount-1))*baseD*.84;
-   box(root,.10,plinthH,blockW*.92,rock[(k+type+3)%rock.length],side*(baseW*.5+.025),plinthY,zz);
-  }
- }
- // Two thin horizontal courses distinguish the limewashed wall mass from its
+ // Flush cliff contact: omit the projecting stone perimeter course.\n // Two thin horizontal courses distinguish the limewashed wall mass from its
  // timber frame; these sit just proud of the wall and remain within the eaves.
  for(const side of [-1,1]){
   box(root,w+.025,.055,.075,wall2,0,baseY+.23,side*(d*.5+.018));
@@ -527,15 +510,7 @@ buildingRoots.forEach((root,i)=>{
  const bd=type===0?3.35:type===1?2.75:3.15;
  const w=bw*(type===0?.852:type===1?.86:.84),d=bd*(type===0?.701:type===1?.72:.74);
  const h=type===0?4.15:type===1?2.42:2.58,baseY=.62;
- // Exposed stone plinth courses clarify how the whitewashed walls sit on rock.
- for(let course=0;course<2;course++){
-  const yy=.12+course*.20,th=.075;
-  box(root,bw+.10,th,.10,rock[(i+course+1)%rock.length],0,yy,-bd*.5-.025);
-  box(root,bw+.10,th,.10,rock[(i+course+2)%rock.length],0,yy,bd*.5+.025);
-  box(root,.10,th,bd+.10,rock[(i+course+3)%rock.length],-bw*.5-.025,yy,0);
-  box(root,.10,th,bd+.10,rock[(i+course+4)%rock.length],bw*.5+.025,yy,0);
- }
- // Fine timber lintel and sill lines make the repeated window bays read at distance.
+ // No extra perimeter plinth or platform border around the buildings.\n // Fine timber lintel and sill lines make the repeated window bays read at distance.
  const winY=baseY+1.58;
  for(const side of [-1,1]){
   const face=side*(d*.5+.105);
