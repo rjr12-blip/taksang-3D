@@ -29,7 +29,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 204.0 · Cliff-embedded architecture study</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 204.2 · Reduced platforms and cliff attachment</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
 <div id="status" aria-live="polite">V203.3 · GREY GRANITE CLIFF</div>
 <div id="controls">
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V204.0 · ARCHITECTURE AND CLIFF CORRECTION';
+status.textContent='V204.2 · CLIFF ATTACHMENT STUDY';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xdce6ed,0x353b3c,1.48));
 const sun=new THREE.DirectionalLight(0xffe1c5,2.35);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -836,7 +836,7 @@ const walls=[
 ];
 walls.forEach((w,i)=>{const [x,y,z,len]=w,m=box(circulation,len,.48,.48,rock[(i+1)%rock.length],x,y,z);m.rotation.z=(i%2?-.055:.035);box(circulation,len*.94,.10,.52,wall2,x,y+.27,z);});
 for(let i=0;i<25;i++){const t=i/24,x=-12+t*6.5,y=3.1+t*7,z=10.9-t*2,st=box(circulation,.72,.18,.62,rock[(i+2)%rock.length],x,y,z);st.rotation.y=-.22;st.rotation.z=-.08}
-for(let i=0;i<5;i++){const t=i/4,x=-6.4+t*2.8,y=9.9+t*.65,z=8.8-t*.25;box(complex,.82,.12,.72,wood,x,y,z);box(complex,.09,.62,.09,wood2,x-.36,y+.34,z);box(complex,.09,.62,.09,wood2,x+.36,y+.34,z)}
+// Removed: freestanding timber stair/bridge below the monastery.
 const greens=[0x405b45,0x526b4d,0x647654,0x3c5545],greenMats=greens.map(c=>mat(c)),canopyMats=[0x53694b,0x667653,0x75805a,0x4c634a].map(c=>mat(c)),shrubMats=[mat(0x65704f),mat(0x7a795d)];
 const treeRoots=[],growthParts=[];
 function registerGrowthPart(mesh,bottomY,halfExtent,delay,duration=760){const baseScale=mesh.scale.clone();growthParts.push({mesh,bottomY,halfExtent,delay,duration,baseScale});mesh.scale.y=baseScale.y*.015;mesh.position.y=bottomY+halfExtent*mesh.scale.y}
