@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Exposed granite recovery v203.0</title>
+<title>Paro Taktsang — Integrated architectural massing V207</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -27,13 +27,13 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 @media(orientation:landscape) and (max-height:520px){#controls{max-height:25vh;right:10px;bottom:8px}#hud{top:9px;left:10px}#status{bottom:42px}}
 </style>
 <!-- V204.1: bird's-eye composition inspection build -->
-<!-- V205 accepted baseline; V206 comma-shaped architectural massing study -->
+<!-- V207: reference-led building relationships, reduced plinths, cliff-seated massing -->
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 206 · Taktsang architectural form</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 207 · Integrated Taktsang architecture</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V206 · TAKTSANG ARCHITECTURAL FORM</div>
+<div id="status" aria-live="polite">V207 · INTEGRATED TAKTSANG ARCHITECTURE</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -60,7 +60,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V203.0 · CLIFF-INTEGRATED SITE';
+status.textContent='V207 · INTEGRATED TAKTSANG ARCHITECTURE';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=5;controls.maxDistance=240;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xdce6ed,0x353b3c,1.48));
 const sun=new THREE.DirectionalLight(0xffe1c5,2.35);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -133,19 +133,18 @@ function terrain(){
   }
  }
 const plan=[
- // V206: Taktsang's comma-shaped architectural body.
- // The lower "head" is a broad, overlapping cluster around the dominant
- // three-level sanctuary; the upper tail bends back toward the exposed Namsey
- // and the tucked-in Tshepamed. Depth offsets make the group read as a place,
- // not as eight façades pinned to one flat line.
- [-9.30,10.70,8.20,1.08,-.20,1], // Langchen Pelgye Tsengay: lower head
- [-5.40,14.00,7.30,1.50,-.08,0], // principal three-level sanctuary
- [-.90,11.30,8.40,1.12,.12,2],   // Drolo-side lower hall
- [-1.30,16.40,6.90,1.02,.18,1],  // butter-lamp / middle shrine
- [3.00,14.40,7.80,.95,-.15,2],   // linked side hall
- [5.30,17.30,6.70,.94,.20,1],    // upper approach shrine
- [8.00,20.00,6.20,.90,.22,1],    // Namsey at the exposed upper edge
- [6.10,19.30,7.40,.92,-.10,1]    // Tshepamed tucked behind Namsey
+ // V207: seven/eight distinct volumes arranged as Taktsang's rising comma.
+ // The lower head pairs Langchen Pelgye Tsengay against the dominant three-level
+ // sanctuary. Drolo and the butter-lamp hall turn the route uphill; the narrow
+ // Namsey occupies the exposed upper tip, with Tshepamed tucked behind it.
+ [-10.60,13.30,6.65,1.04,-.24,1], // Langchen Pelgye Tsengay, against the rock
+ [-5.35,14.10,6.95,1.52,-.08,0],  // principal three-level sanctuary
+ [-.45,12.80,7.10,1.08,.12,2],    // Drolo Lhakhang, around the curved stair
+ [1.25,15.70,6.60,.98,.18,1],     // butter-lamp hall, immediately uphill
+ [4.20,15.80,6.25,.94,-.15,2],    // connected middle shrine
+ [6.10,18.20,6.00,.92,.20,1],     // upper approach shrine
+ [9.00,20.70,5.80,.86,.22,1],     // Namsey, narrow and exposed at the tip
+ [7.10,20.00,7.05,.90,-.10,1]     // Tshepamed, tucked behind Namsey
 ];
 terrain();
 function cliffSurface(){
@@ -222,10 +221,10 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
  const root=new THREE.Group();root.position.set(x,y,z);root.rotation.y=rot;root.scale.setScalar(s);parent.add(root);
  const baseW=type===0?4.25:type===1?3.55:4.65,baseD=type===0?3.35:type===1?2.75:3.15;
  const w=baseW*(type===0?.852:type===1?.86:.84),d=baseD*(type===0?.701:type===1?.72:.74);
- const h=type===0?4.50:type===1?2.42:2.58,baseY=.62;
+ const h=type===0?4.50:type===1?2.42:2.58,baseY=.22;
  const mainLowerH=2.00,mainMiddleH=1.35,mainUpperH=h-mainLowerH-mainMiddleH;
  const mainMiddleW=w*.86,mainMiddleD=d*.86,mainUpperW=w*.74,mainUpperD=d*.74;
- box(root,baseW,.62,baseD,rock[1],0,.31,0);
+ box(root,baseW,.22,baseD,rock[0],0,.11,0);
  if(type===0){
   // Three stepped masonry levels: lower dubkhang, middle hall and upper shrine tier.
   const lowerPoly=[[-w*.43,-d*.50],[w*.43,-d*.50],[w*.50,-d*.40],[w*.50,d*.40],[w*.43,d*.50],[-w*.43,d*.50],[-w*.50,d*.40],[-w*.50,-d*.40]];
@@ -371,23 +370,8 @@ function building(parent,x,y,z,s=1,rot=0,type=0){
   }
  }
 
- // V16 architectural refinement: make the building read as assembled masonry
- // and timber construction, rather than a smooth block with applied decoration.
- // A restrained stone plinth course articulates the base without changing its footprint.
- const plinthY=.33,plinthH=.24,blockW=.56;
- for(const side of [-1,1]){
-  const count=Math.max(4,Math.ceil(baseW/blockW));
-  for(let k=0;k<count;k++){
-   const xx=-baseW*.46+(k/(count-1))*baseW*.92;
-   const block=box(root,blockW*.94,plinthH,.10,rock[(k+(type*2))%rock.length],xx,plinthY,side*(baseD*.5+.025));
-   block.rotation.y=(k%2?-.012:.012);
-  }
-  const sideCount=Math.max(3,Math.ceil(baseD/blockW));
-  for(let k=0;k<sideCount;k++){
-   const zz=-baseD*.42+(k/(sideCount-1))*baseD*.84;
-   box(root,.10,plinthH,blockW*.92,rock[(k+type+3)%rock.length],side*(baseW*.5+.025),plinthY,zz);
-  }
- }
+ // V207: remove the projecting block-by-block plinth course.
+ // The reduced dark stone footing now meets the cliff directly; avoid a pale podium.
  // Two thin horizontal courses distinguish the limewashed wall mass from its
  // timber frame; these sit just proud of the wall and remain within the eaves.
  for(const side of [-1,1]){
@@ -438,9 +422,9 @@ const buildingRoots=plan.map(p=>building(complex,...p));
 {
  const oldNamsey=buildingRoots[6];oldNamsey.visible=false;
  const namsey=new THREE.Group();namsey.position.copy(oldNamsey.position);namsey.rotation.y=oldNamsey.rotation.y;namsey.scale.set(.88,1.08,.88);complex.add(namsey);
- const base=box(namsey,1.95,.34,1.48,rock[2],0,.17,0);
+ const base=box(namsey,1.95,.16,1.48,rock[0],0,.08,0);
  const lowerPoly=[[-.78,-.57],[.78,-.57],[.88,-.45],[.88,.45],[.78,.57],[-.78,.57],[-.88,.45],[-.88,-.45]];
- wallPrism(namsey,lowerPoly,1.52,wall,.34);
+ wallPrism(namsey,lowerPoly,1.70,wall,.16);
  // Timber sill and continuous floor band visibly separate the two storeys.
  box(namsey,1.92,.13,.12,wood2,0,1.87,.61);box(namsey,1.92,.13,.12,wood2,0,1.87,-.61);
  box(namsey,.12,.13,1.34,wood2,.91,1.87,0);box(namsey,.12,.13,1.34,wood2,-.91,1.87,0);
@@ -1163,7 +1147,7 @@ function resetBuildPose(){
 function restoreBuildings(){buildingRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalBuildingScales[i]);o.position.y=originalBuildingY[i]})}
 function resetGrowthPose(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,0)});v40Forest.scale.copy(originalInstancedForestScale).multiplyScalar(.015);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i]).multiplyScalar(.015)})}
 function restoreGrowth(){treeRoots.forEach(o=>{o.visible=true});growthParts.forEach(p=>{p.mesh.visible=true;setGrowthPart(p,1)});v40Forest.scale.copy(originalInstancedForestScale);shrubRoots.forEach((o,i)=>{o.visible=true;o.scale.copy(originalShrubScales[i])})}
-function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V206 · COMPLETE ENVIRONMENT'}
+function showCompleteScene(){sequenceState.active=false;sequenceState.mode='complete';restoreAssembly();restoreBuildings();restoreGrowth();status.textContent='V207 · COMPLETE ENVIRONMENT'}
 function startSequence(mode){
  sequenceState.mode=mode;sequenceState.start=performance.now();sequenceState.active=true;
  if(mode==='build'||mode==='full')resetBuildPose();else{restoreAssembly();restoreBuildings()}
@@ -1212,7 +1196,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V206 · TAKTSANG ARCHITECTURAL FORM'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V207 · INTEGRATED TAKTSANG ARCHITECTURE'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
