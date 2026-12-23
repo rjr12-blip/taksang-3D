@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Cliff-cut terraces and shrine architecture v194.0</title>
+<title>Paro Taktsang — Connected cliffside shrine route v195.0</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -29,9 +29,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 194.0 · Cliff-cut terraces and authentic shrine forms</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 195.0 · Connected shrine stairways and cliff-cut terraces</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V194.0 · CLIFF-CUT TERRACES</div>
+<div id="status" aria-live="polite">V195.0 · CONNECTED CLIFFSIDE SHRINE ROUTE</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -1017,32 +1017,45 @@ plan.forEach((p,i)=>{
  rear.scale.set(width*.55,.82,depth*.50);
  rear.rotation.set(.12,rot,.04);
 });
-// V189 — continuous, entrance-aligned route replaces disconnected platform fragments.
-forecourts.visible=false;circulation.visible=false;v180Ledges.visible=false;
-const taktsangRoute=new THREE.Group();complex.add(taktsangRoute);
-const routeStone=[rock[1],rock[2],rock[4],rock[5]];
-const entries=plan.map((p)=>{const [x,y,z,scale,rot,type]=p,depth=(type===0?3.35:type===1?2.75:3.15)*scale,localZ=depth*.5+.34;return new THREE.Vector3(x+Math.sin(rot)*localZ,y+.10,z+Math.cos(rot)*localZ)});
-entries.forEach((entry,i)=>{
- const [x,y,z,scale,rot,type]=plan[i];
- const width=(type===0?4.25:type===1?3.55:4.65)*scale;
- const g=new THREE.Group();g.position.copy(entry);g.rotation.y=rot;taktsangRoute.add(g);
- // Small irregular entrance landing, deliberately flush with the local rock.
- const landing=add(new THREE.DodecahedronGeometry(1,1),routeStone[i%4],g,false);
- landing.scale.set(Math.max(.72,width*.27),.12,.58);landing.position.y=-.04;
-});
-for(let i=0;i<entries.length-1;i++){
- const A=entries[i],B=entries[i+1],control=A.clone().add(B).multiplyScalar(.5);
- control.z+=.35+(i%2)*.22;control.x+=(i%2===0?-.20:.20);
- const curve=new THREE.QuadraticBezierCurve3(A,control,B);
- const count=Math.max(7,Math.ceil(curve.getLength()/.62));
- for(let k=0;k<count;k++){
-  const t=(k+.5)/count,p=curve.getPoint(t),tan=curve.getTangent(t);
-  const yaw=Math.atan2(tan.x,tan.z);
-  const step=add(new THREE.DodecahedronGeometry(1,0),routeStone[(i+k)%4],taktsangRoute,false);
-  step.position.set(p.x,p.y-.13,p.z);
-  step.scale.set(.43,.105,.31);step.rotation.set(.04,yaw,.015);
+// V195 — build one readable, stepped circulation spine between shrine entrances.
+ // Older experimental courts and gallery bridges stay disabled; the new path is
+ // a sequence of broad stone treads, narrow landings and short retaining cheeks.
+ forecourts.visible=false;circulation.visible=false;v180Ledges.visible=false;
+ const taktsangRoute=new THREE.Group();complex.add(taktsangRoute);
+ const routeStone=[rock[0],rock[1],rock[2],rock[4]];
+ const entries=plan.map((p)=>{const [x,y,z,scale,rot,type]=p,depth=(type===0?3.35:type===1?2.75:3.15)*scale,localZ=depth*.5+.30;return new THREE.Vector3(x+Math.sin(rot)*localZ,y+.10,z+Math.cos(rot)*localZ)});
+ entries.forEach((entry,i)=>{
+  const [x,y,z,scale,rot,type]=plan[i],width=(type===0?4.25:type===1?3.55:4.65)*scale;
+  const landing=box(taktsangRoute,Math.max(1.25,width*.42),.18,1.05*scale,routeStone[(i+1)%4],entry.x,entry.y-.02,entry.z);
+  landing.rotation.y=rot;
+  // Low cheek stones make the entrance landing feel cut into the rock, not railed like a bridge.
+  for(const side of [-1,1]){
+   const cheek=box(taktsangRoute,.18,.30,.78*scale,routeStone[(i+2)%4],
+    entry.x+Math.cos(rot)*side*Math.max(.62,width*.22),entry.y+.10,entry.z-Math.sin(rot)*side*Math.max(.62,width*.22));
+   cheek.rotation.y=rot;
+  }
+ });
+ for(let i=0;i<entries.length-1;i++){
+  const A=entries[i],B=entries[i+1],control=A.clone().add(B).multiplyScalar(.5);
+  control.x+=(i%2===0?-.30:.30);control.z+=(i%2===0?.38:-.22);
+  const curve=new THREE.QuadraticBezierCurve3(A,control,B);
+  const length=curve.getLength(),count=Math.max(5,Math.ceil(length/.58));
+  for(let k=0;k<count;k++){
+   const t=(k+.5)/count,p=curve.getPoint(t),tan=curve.getTangent(t),yaw=Math.atan2(tan.x,tan.z);
+   const tread=box(taktsangRoute,.98,.18,.48,routeStone[(i+k)%4],p.x,p.y-.08,p.z);
+   tread.rotation.y=yaw;
+   // A darker nosing gives each tread a legible front edge without bright bridge-like trim.
+   const nosing=box(taktsangRoute,.90,.045,.075,rock[3],p.x,p.y+.025,p.z+.19*Math.cos(yaw));
+   nosing.rotation.y=yaw;
+  }
+  // A few irregular retaining stones sit against the uphill side of each flight.
+  for(let k=1;k<4;k++){
+   const t=k/4,p=curve.getPoint(t),tan=curve.getTangent(t),side=new THREE.Vector3(tan.z,0,-tan.x).normalize();
+   const stone=add(new THREE.DodecahedronGeometry(1,0),routeStone[(i+k+2)%4],taktsangRoute,false);
+   stone.position.set(p.x+side.x*.72,p.y-.02,p.z+side.z*.72);
+   stone.scale.set(.34,.23,.30);stone.rotation.y=Math.atan2(tan.x,tan.z);
+  }
  }
-}
 // V191: retain the approach as a narrow, irregular stair cut into the slope.
 // Avoid paired bright edging that made the former path look like a floating bridge.
 const approachStones=new THREE.Group();complex.add(approachStones);
