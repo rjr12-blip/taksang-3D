@@ -29,7 +29,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 203.4 · Reference-fractured granite face</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 203.5 · Multi-scale natural granite</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
 <div id="status" aria-live="polite">V203.3 · GREY GRANITE CLIFF</div>
 <div id="controls">
@@ -164,26 +164,29 @@ function cliffSurface(){
   const toe=-25+3.6*vnoise(x*.065,-3.2)+1.2*vnoise(x*.17,-8.4);
   const bedding=.48*vnoise(x*.055,v*7.5+4)+.18*vnoise(x*.17,v*18);
   const y=crest*(1-v)+toe*v+bedding;
-  // Use the supplied reference's multi-scale fractured-granite relief.
-  const broad=noise(x*.105,v*1.65)*1.75;
-  const medium=noise(x*.29,v*5.2)*.42;
-  const fine=noise(x*.72,v*11.5)*.12;
-  const fractures=Math.pow(Math.max(0,noise(x*.31+17,v*5.4+9)),5);
+  // Multi-scale, non-periodic granite relief. Higher spatial frequencies
+  // prevent the broad smears and repeated curtain-like vertical bands.
+  const broad=rockFbm(x*.22,y*.20);
+  const medium=rockFbm(x*.56+31,y*.49-7);
+  const fine=rockFbm(x*1.38-13,y*1.20+19);
+  const grain=vnoise(x*2.35+7,y*2.05-12);
+  const crackField=vnoise(x*.34+17,y*.075+9);
+  const fractures=Math.pow(Math.max(0,.16-Math.abs(crackField)),2);
   let z=backSide?-16.0:6.15;
-  z+=broad+medium+fine-v*5.2;
-  z-=fractures*(backSide?.08:.24);
-  z+=noise(x*.78,v*14.5)*.16+noise(x*1.65,v*8.5)*.07;
+  z+=broad*.78+medium*.38+fine*.15+grain*.035;
+  z-=fractures*(backSide?.10:.34);
   // Keep the monastery's wall-facing rock nearly planar and exposed.
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,x=-24+u*48,y=38*(1-v)-26*v,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
-  const geology=noise(a[0]*.22+8,v*7.8-4);
-  const strata=noise(a[0]*.065,v*17.5);
-  const fracture=Math.pow(Math.max(0,noise(a[0]*.31+17,v*5.4+9)),5);
-  const grain=noise(a[0]*.95-4,v*31+16);
-  let c=new THREE.Color(0x62686a).lerp(new THREE.Color(0xa4a8a3),.31+geology*.15+strata*.045);
-  c.lerp(new THREE.Color(0x444b4e),fracture*.14);
-  c.lerp(new THREE.Color(0x8c918e),grain*.055);
+  const geology=rockFbm(a[0]*.24+8,a[1]*.22-4);
+  const strata=vnoise(a[0]*.09,a[1]*.18);
+  const crackField=vnoise(a[0]*.34+17,a[1]*.075+9);
+  const fracture=Math.pow(Math.max(0,.16-Math.abs(crackField)),2);
+  const grain=rockFbm(a[0]*.86-4,a[1]*.78+16);
+  let c=new THREE.Color(0x62686a).lerp(new THREE.Color(0xa4a8a3),.31+geology*.16+strata*.045);
+  c.lerp(new THREE.Color(0x444b4e),fracture*.20);
+  c.lerp(new THREE.Color(0x8c918e),grain*.07);
   colors.push(c.r,c.g,c.b)}}
  const count=(nx+1)*(ny+1);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d)}
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
