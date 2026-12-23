@@ -29,7 +29,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 204.2 · Reduced platforms and cliff attachment</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 204.3 · Rock shoulders integrated into cliff mesh</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
 <div id="status" aria-live="polite">V203.3 · GREY GRANITE CLIFF</div>
 <div id="controls">
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V204.2 · CLIFF ATTACHMENT STUDY';
+status.textContent='V204.3 · INTEGRATED CLIFF SHOULDERS';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xdce6ed,0x353b3c,1.48));
 const sun=new THREE.DirectionalLight(0xffe1c5,2.35);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -175,7 +175,19 @@ function cliffSurface(){
   let z=backSide?-16.0:6.15;
   z+=broad*.58+medium*.42+fine*.23+grain*.07;
   z-=fractures*(backSide?.10:.34);
-  // Keep the monastery's wall-facing rock nearly planar and exposed.
+  // Shallow rock shoulders are displaced from the continuous cliff mesh itself.
+  // They rise directly beneath each footprint: no separate podium, boulder pile,
+  // retaining border or hollow recess is created.
+  if(!backSide){
+   let seat=0;
+   for(const p of plan){
+    const [bx,by,bz,scale,rot,type]=p;
+    const bw=(type===0?4.25:type===1?3.55:4.65)*scale;
+    const dx=(x-bx)/(bw*.78),dy=(y-(by-.16))/(.78*scale);
+    seat=Math.max(seat,.82*Math.exp(-2.1*dx*dx-2.8*dy*dy));
+   }
+   z+=seat;
+  }
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,x=-24+u*48,y=38*(1-v)-26*v,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
