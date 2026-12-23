@@ -31,7 +31,7 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 <div id="scene"></div>
 <div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 199.0 · Natural fractured cliff and embedded shrine complex</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V199.0 · FRACTURED CLIFF STUDY</div>
+<div id="status" aria-live="polite">V203.0 · FRACTURED CLIFF STUDY</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -58,7 +58,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;r
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
 document.getElementById('scene').appendChild(renderer.domElement);
 const status=document.getElementById('status');
-status.textContent='V199.0 · CLIFF-INTEGRATED SITE';
+status.textContent='V203.0 · CLIFF-INTEGRATED SITE';
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,11,3);controls.enableDamping=true;controls.dampingFactor=.06;controls.minDistance=13;controls.maxDistance=100;controls.maxPolarAngle=Math.PI*.49;
 scene.add(new THREE.HemisphereLight(0xe9e6d9,0x51483d,1.28));
 const sun=new THREE.DirectionalLight(0xffd39b,3.55);sun.position.set(-27,43,24);sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.camera.left=-43;sun.shadow.camera.right=43;sun.shadow.camera.top=43;sun.shadow.camera.bottom=-43;sun.shadow.bias=-.0003;sun.shadow.normalBias=.015;scene.add(sun);
@@ -146,42 +146,50 @@ terrain();
 function cliffSurface(){
  const group=new THREE.Group();scene.add(group);
  const nx=144,ny=72,front=[],back=[],colors=[],indices=[];
+ function vnoise(x,y){
+  const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+  const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+  const h=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return (n-Math.floor(n))*2-1};
+  const a=h(ix,iy),b=h(ix+1,iy),c=h(ix,iy+1),d=h(ix+1,iy+1);
+  const ab=a+(b-a)*sx,cd=c+(d-c)*sx;
+  return ab+(cd-ab)*sy;
+ }
+ function rockFbm(x,y){
+  return .58*vnoise(x,y)+.27*vnoise(x*2.13+17,y*2.13-9)+.15*vnoise(x*4.4-23,y*4.4+11);
+ }
  function point(u,v,backSide=false){
   const x=-24+u*48;
-  const crest=38+4.8*Math.sin(u*6.2)+3.0*Math.sin(u*17)+1.5*Math.sin(u*31)+noise(x*.3,1)*1.2;
-  const toe=-26+2.4*Math.sin(u*8.7)+noise(x*.25,2)*.65;
-  const bedding=noise(x*.19,v*3.1)*1.05+noise(x*.43,v*7.2)*.34;
-  const fracture=noise(x*.31+17,v*5.4+9)*.52;
-  const broadFace=2.1*Math.sin(u*4.7+v*.8)+1.05*Math.sin(u*9.3-v*1.7);
-  const y=crest*(1-v)+toe*v+bedding+fracture+broadFace*(.28+.72*v);
-  const brow=3.0*Math.exp(-Math.pow((v-.065)/.10,2))*(0.78+.22*Math.cos(u*4.5));
-  const spur=3.8*Math.exp(-Math.pow((u-.19)/.16,2))*smooth(.18,.72,v)+3.2*Math.exp(-Math.pow((u-.80)/.17,2))*smooth(.20,.78,v);
-  const cleft=1.15*Math.exp(-Math.pow((u-.52)/.13,2))*smooth(.20,.68,v);
-  let z=(backSide?-15.5:6.2)+brow+spur-cleft+Math.sin(u*6.4+v*1.8)*.58+Math.sin(u*13.1-v*2.4)*.28+noise(x*.22,v*4.8)*.62-v*5.2;
-   // Restrained vertical fracture channels and multi-scale rock relief.
-   const fissure=Math.pow(Math.abs(Math.sin(x*.62+noise(x*.18,y*.035)*1.25+Math.sin(x*.11)*.7)),15);
-   z-=fissure*(backSide?.12:.48);
-   z+=noise(x*.78,y*.075)*.22+noise(x*1.65,y*.045)*.10;
-   // V192: a broad, irregular rock shoulder rises behind the monastery cluster.
-   // This embeds rear wall lines into the cliff instead of leaving the buildings
-   // perched several metres in front of a flat vertical backdrop.
-   if(!backSide) z+=2.7*Math.exp(-Math.pow((u-.52)/.34,2))*Math.exp(-Math.pow((v-.57)/.28,2));
+  const crest=38+2.4*vnoise(x*.075,2.7)+1.0*vnoise(x*.19,7.1);
+  const toe=-26+1.4*vnoise(x*.10,-3.2);
+  const bedding=.48*vnoise(x*.055,v*7.5+4)+.18*vnoise(x*.17,v*18);
+  const y=crest*(1-v)+toe*v+bedding;
+  // A broad, exposed granite wall: irregular protrusions, not a hollow or cave.
+  const broad=rockFbm(x*.095,y*.060);
+  const medium=rockFbm(x*.23+31,y*.16-7);
+  const fine=rockFbm(x*.58-13,y*.39+19);
+  const verticalFracture=Math.pow(Math.max(0,vnoise(x*.31+5,y*.026-8)),5);
+  const horizontalBedding=vnoise(x*.045,y*.21);
+  let z=backSide?-15.5:5.9;
+  z+=broad*1.05+medium*.38+fine*.10;
+  z-=verticalFracture*(backSide?.08:.20);
+  z+=horizontalBedding*.16;
+  // Keep the monastery's wall-facing rock nearly planar and exposed.
   return [x,y,z];
  }
  for(let j=0;j<=ny;j++){let v=j/ny;for(let i=0;i<=nx;i++){let u=i/nx,a=point(u,v),b=point(u,v,true);front.push(...a);back.push(...b);
-  const bedding=.5+.5*Math.sin(v*25+Math.sin(u*18)*1.35);
-  const verticalFracture=Math.pow(Math.abs(Math.sin((u*48-24)*.72+noise(u*8,v*1.7)*1.1)),9);
-  const mottling=.5+.5*noise(u*37,v*31);
-  let c=new THREE.Color(0x6e6c66).lerp(new THREE.Color(0xa6a49b),bedding*.24+(1-v)*.12);
-  c.lerp(new THREE.Color(0x4e504f),verticalFracture*.19);
-  c.lerp(new THREE.Color(0x85847e),(mottling-.5)*.18);
+  const geology=rockFbm(x*.12+8,y*.11-4);
+  const strata=vnoise(x*.045,y*.23);
+  const fracture=Math.pow(Math.max(0,vnoise(x*.34+12,y*.028)),4);
+  let c=new THREE.Color(0x686b68).lerp(new THREE.Color(0xa2a39a),.27+geology*.13+strata*.07);
+  c.lerp(new THREE.Color(0x4e5352),fracture*.10);
+  c.lerp(new THREE.Color(0x888b84),Math.max(0,geology)*.08);
   colors.push(c.r,c.g,c.b)}}
  const count=(nx+1)*(ny+1);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;indices.push(a,b,c,b,d,c,count+a,count+c,count+b,count+b,count+c,count+d)}
- let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group);
+ let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...front,...back],3));g.setAttribute('color',new THREE.Float32BufferAttribute([...colors,...colors],3));g.setIndex(indices);g.computeVertexNormals();add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
  let rim=[];for(let i=0;i<=nx;i++)rim.push(i);for(let j=1;j<=ny;j++)rim.push(j*(nx+1)+nx);for(let i=nx-1;i>=0;i--)rim.push(ny*(nx+1)+i);for(let j=ny-1;j>0;j--)rim.push(j*(nx+1));
  let wp=[],wi=[];for(let id of rim)wp.push(front[id*3],front[id*3+1],front[id*3+2],back[id*3],back[id*3+1],back[id*3+2]);
  for(let i=0;i<rim.length;i++){let a=i*2,b=a+1,c=((i+1)%rim.length)*2,d=c+1;wi.push(a,c,b,b,c,d)}
- g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));g.setIndex(wi);g.computeVertexNormals();add(g,rock[0],group);
+ g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(wp,3));g.setIndex(wi);g.computeVertexNormals();add(g,rock[0],group,false);
  // V30 ridge treatment: a narrow, irregular rock crest follows the cliff top.
  // This replaces the old broad extruded crown plate, which could read as a floating slab.
  const ridgeNX=128,ridgeNZ=12,ridgePos=[],ridgeCol=[],ridgeIdx=[];
@@ -207,8 +215,8 @@ function cliffSurface(){
  ridgeGeo.setAttribute('position',new THREE.Float32BufferAttribute(ridgePos,3));
  ridgeGeo.setAttribute('color',new THREE.Float32BufferAttribute(ridgeCol,3));
  ridgeGeo.setIndex(ridgeIdx);ridgeGeo.computeVertexNormals();
- add(ridgeGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group);
- // V199: remove decorative capstone chain; the crest is defined by continuous natural rock geometry.
+ add(ridgeGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
+ // V203: remove decorative capstone chain; the crest is defined by continuous natural rock geometry.
  // V198: one continuous deeply fractured cliff face; no detached podiums or decorative overlays. Visual-inspection capture enabled.
 // Two small cave/shrine recesses are set into the outer cliff margins.
  // Their dark mouths and irregular stone voussoirs read as openings, not windows.
@@ -1070,22 +1078,7 @@ for(let batch=0;batch<underMats.length;batch++){
  }
  mesh.instanceMatrix.needsUpdate=true;understory.add(mesh);
 }
-// V153: low, scattered talus fragments at the foot of the mountain.
-// These remain small and irregular; no oversized spherical boulder clusters.
-const talusGeo=new THREE.IcosahedronGeometry(1,2);
-for(let side of [-1,1]){
- const talus=new THREE.InstancedMesh(talusGeo,rock[side<0?1:4],18);
- talus.castShadow=false;talus.receiveShadow=true;
- for(let i=0;i<18;i++){
-  const x=side*(16.8+seeded(i+2700+(side+1)*50)*7.5),z=2+seeded(i+2750+(side+1)*50)*18;
-  const scale=.28+seeded(i+2830)*.58;
-  dummy.position.set(x,-25.0+scale*.28,z);
-  dummy.rotation.set(seeded(i+2800)*.4,seeded(i+2810)*Math.PI,seeded(i+2820)*.3);
-  dummy.scale.set(scale*1.25,scale*.48,scale*.92);dummy.updateMatrix();talus.setMatrixAt(i,dummy.matrix);
- }
- talus.instanceMatrix.needsUpdate=true;scene.add(talus);
-}
-// Layered cloud puffs create a softer valley atmosphere while remaining subtle.
+// Keep the lower cliff foot clear: no decorative talus or boulder piles.\n// Layered cloud puffs create a softer valley atmosphere while remaining subtle.
 for(let i=0;i<3;i++){
  const cloudGroup=new THREE.Group();scene.add(cloudGroup);
  const puffMat=new THREE.MeshStandardMaterial({color:0xe4e5df,transparent:true,opacity:.025,roughness:1,depthWrite:false});
@@ -1100,20 +1093,7 @@ for(let i=0;i<3;i++){
 }
 
 
-// V40 — geological transition pass. Irregular talus clusters soften the lower cliff edge
-// and break up the repeated silhouette while remaining outside the monastery footprint.
-const v30Talus=new THREE.Group();scene.add(v30Talus);
-for(let i=0;i<46;i++){
- const side=i%2===0?-1:1;
- const x=side*(10.8+seeded(i+4100)*10.5);
- const z=4.0+seeded(i+4150)*13.0;
- const y=-24.8+seeded(i+4200)*2.0;
- const b=add(new THREE.DodecahedronGeometry(1,1),rock[(i+1)%rock.length],v30Talus,false);
- const sx=.55+seeded(i+4250)*1.35,sy=.35+seeded(i+4300)*.85,sz=.65+seeded(i+4350)*1.45;
- b.position.set(x,y,z);b.scale.set(sx,sy,sz);
- b.rotation.set(seeded(i+4400)*.5,seeded(i+4450)*Math.PI,seeded(i+4500)*.45);
-}
-// A restrained secondary vegetation band lives on the far shoulders; the central
+// Lower cliff remains free of scattered boulder decorations.\n// A restrained secondary vegetation band lives on the far shoulders; the central
 // approach, monastery roofs and primary sightline remain intentionally unobstructed.
 for(let i=0;i<18;i++){
  const side=i%2===0?-1:1;
