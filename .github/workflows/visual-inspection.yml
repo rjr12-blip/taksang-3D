@@ -3,7 +3,7 @@ name: Visual inspection
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, v203-recovery-from-v200]
     paths:
       - 'index.html'
       - '.github/workflows/visual-inspection.yml'
@@ -32,9 +32,15 @@ jobs:
 
       - name: Capture the live GitHub Pages scene
         env:
-          SITE_URL: https://rjr12-blip.github.io/taksang-3D/index.html?visual-check=${{ github.run_id }}
+          SITE_URL: ${{ github.ref == 'refs/heads/main' && format('https://rjr12-blip.github.io/taksang-3D/index.html?visual-check={0}', github.run_id) || format('http://127.0.0.1:4173/index.html?visual-check={0}', github.run_id) }}
         run: |
           mkdir -p inspection
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/taktsang-http.log 2>&1 &
+            SERVER_PID=$!
+            trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+            sleep 2
+          fi
           cat > inspection/capture.cjs <<'EOF'
           const { chromium } = require('playwright');
           const fs = require('fs');
