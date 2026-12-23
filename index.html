@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Lower auxiliary shrine V215</title>
+<title>Paro Taktsang — Lower auxiliary shrine V216</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -31,9 +31,9 @@ button[aria-pressed="true"]{background:rgba(128,99,68,.94);border-color:#e0c293}
 </head>
 <body>
 <div id="scene"></div>
-<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 215 · Lower auxiliary shrine integrated into the cliffside group</div></div>
+<div id="hud"><div class="kicker">Bhutan · Cliffside reconstruction</div><h1>Paro Taktsang</h1><div id="sub">Version 215 · Natural cliff silhouette and integrated cliffside architecture</div></div>
 <div id="hint">DRAG TO ORBIT · PINCH TO ZOOM</div>
-<div id="status" aria-live="polite">V215 · LOWER AUXILIARY SHRINE</div>
+<div id="status" aria-live="polite">V215 · NATURAL CLIFF SILHOUETTE</div>
 <div id="controls">
 <select id="viewSelect" aria-label="Choose camera view">
 <option value="overview">Overview</option><option value="birdseye">Bird’s-eye plan</option><option value="approach">Approach</option><option value="cliff">Cliff face</option><option value="architecture">Architecture</option><option value="detail">Close detail</option><option value="valley">Valley view</option><option value="courtyard">Terraces</option><option value="roofline">Roofline</option><option value="eaves">Eaves detail</option><option value="entry">Entrance detail</option><option value="supports">Cliff supports</option><option value="base">Rock foundations</option><option value="panorama">Panorama</option><option value="forest">Forest edge</option><option value="monastery">Monastery composition</option>
@@ -110,43 +110,11 @@ function terrain(){
  }}
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;idx.push(a,c,b,b,c,d)}
  let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
- add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,side:THREE.DoubleSide}),group,false);
+ add(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
  for(let l=0;l<3;l++){const s=new THREE.Shape();s.moveTo(-75,-9);for(let i=0;i<=75;i++){let x=-75+i*2;s.lineTo(x,19+l*5+Math.sin(i*.37+l*1.4)*3.5+Math.sin(i*.14+l)*5)}s.lineTo(75,-9);s.closePath();let m=add(new THREE.ShapeGeometry(s,64),mat([0x77877e,0x89968b,0xa2aa9e][l]),group,false);m.position.z=-67-l*3;m.material.side=THREE.DoubleSide}
- // V153: replace the oversized ellipsoid-like side masses with irregular
- // mountain flanks. Each flank is a displaced, triangulated rock face with
- // a broken skyline and layered colour variation; it is not a smooth boulder.
- for(let side of [-1,1]){
-  const nx=52,nz=34,positions=[],colors=[],indices=[];
-  for(let j=0;j<=nz;j++){
-   const v=j/nz;
-   for(let i=0;i<=nx;i++){
-    const u=i/nx;
-    const along=u*1.0;
-    const x=side*(22.0+along*29.0);
-    const z=-21+u*42+(v-.5)*4.8+Math.sin(u*8.5+side)*1.5;
-    const skyline=22.5+7.2*Math.sin(u*5.2+side*.7)+3.8*Math.sin(u*13.4+1.1)+2.0*Math.sin(u*29+side);
-    const toe=-25.0+2.2*Math.sin(u*9+side*1.4);
-    const y=toe+(skyline-toe)*v + (Math.sin(u*21+v*8+side)*.78+Math.sin(u*47-v*15)*.32+Math.sin(u*11+v*27)*.24)*(.35+.65*v);
-    const ledgeNoise=Math.sin(v*31+u*7)*.24+Math.sin(v*12-u*24)*.19;
-    positions.push(x,y,z+ledgeNoise);
-    const band=.5+.5*Math.sin(v*18+Math.sin(u*12)*1.6);
-    const c=new THREE.Color(0x55594f).lerp(new THREE.Color(0x92907b),band*.27+v*.13);
-    colors.push(c.r,c.g,c.b);
-   }
-  }
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
-   const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;
-   if(side<0)indices.push(a,c,b,b,c,d);else indices.push(a,b,c,b,d,c);
-  }
-  const flankGeo=new THREE.BufferGeometry();
-  flankGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-  flankGeo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
-  flankGeo.setIndex(indices);flankGeo.computeVertexNormals();
-  add(flankGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),group,false);
-  // Mesh relief carries the geology; no wire-like strata overlays.
+ // V216: remove the detached side-wall meshes. The cliff is one continuous
+ // widening rock body with a broken natural perimeter, not a slab flanked by walls.
 
-  }
- }
 const plan=[
  // V208: a lower paired head, a stepped middle turn, and a tight upper tip.
  // Every building is moved into the granite plane so the cliff masks its rear
@@ -176,7 +144,7 @@ function cliffSurface(){
   return .58*vnoise(x,y)+.27*vnoise(x*2.13+17,y*2.13-9)+.15*vnoise(x*4.4-23,y*4.4+11);
  }
  function point(u,v,backSide=false){
-  const rawX=-24+u*48;
+  const spread=.86+.28*smooth(.05,.82,v)+.06*Math.sin(v*9+(-24+u*48)*.09);\n  const rawX=(-24+u*48)*spread;
   // V213: an irregular, deeply cut granite escarpment. The skyline and
   // side profile now break independently; the central monastery sits within
   // a recessed rock amphitheatre framed by projecting natural ribs.
@@ -184,9 +152,9 @@ function cliffSurface(){
   const toe=-25+5.2*vnoise(rawX*.065,-3.2)+2.2*vnoise(rawX*.17,-8.4);
   const bedding=.88*vnoise(rawX*.055,v*7.5+4)+.36*vnoise(rawX*.17,v*18);
   const y=crest*(1-v)+toe*v+bedding;
-  const edgeFade=Math.pow(Math.abs(rawX)/24,2.2);
+  const edgeFade=Math.pow(Math.abs(rawX)/(24*spread),2.2);
   const x=rawX+Math.sin(y*.105+rawX*.075)*1.45+vnoise(rawX*.12,y*.055)*1.0
-    +Math.sign(rawX)*edgeFade*(1.1+1.7*vnoise(rawX*.08,y*.045));
+    +Math.sign(rawX)*edgeFade*(1.8+2.8*vnoise(rawX*.08,y*.045)+.85*Math.sin(y*.34+rawX*.27));
   const broad=rockFbm(x*.095,y*.060);
   const medium=rockFbm(x*.23+31,y*.16-7);
   const fine=rockFbm(x*.58-13,y*.39+19);
@@ -201,7 +169,7 @@ function cliffSurface(){
   const fractureB=1-Math.abs(vnoise(x*.43-5,y*.075+14));
   const strataCut=Math.pow(Math.max(0,Math.sin(y*.72+vnoise(x*.08,y*.035)*1.6)),10);
   let z=backSide?-16.0:6.0;
-  z+=broad*2.25+medium*1.65+fine*.82+shoulderRib*(.72+central*.55);
+  z+=broad*2.55+medium*1.72+fine*.48+shoulderRib*(.72+central*.55);
   z+=sideRibs*2.15+overhang*1.15;
   z-=central*2.85;
   z-=verticalFracture*(backSide?.18:1.30);
@@ -1296,7 +1264,7 @@ document.getElementById('build').addEventListener('click',()=>startSequence('bui
 // Terrain grounding uses terrainHeight(); V150 rebuilds the principal hall massing and adds visible masonry supports while preserving the established plan coordinates.
 // V40 — final camera composition and stability consolidation. Preserve the existing camera interaction model.
 // Camera transitions are cancellable: direct user orbit/zoom input takes control immediately.
-const views={overview:{p:[58,43,132],t:[0,7.0,1.5]},birdseye:{p:[0,46,48],t:[0,15.0,7.0]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[2,8,70],t:[0,7,4]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[52,12,100],t:[0,-7,-8]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-58,37,102],t:[0,5,-8]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[32,27,76],t:[0,14.5,7.2]}};
+const views={overview:{p:[49,36,111],t:[0,9.5,2.5]},birdseye:{p:[0,46,48],t:[0,15.0,7.0]},approach:{p:[-27,22,38],t:[-1,14,7]},cliff:{p:[2,8,70],t:[0,7,4]},architecture:{p:[18,27,34],t:[0,17,8]},detail:{p:[10.5,18.8,22.5],t:[-.5,15.2,8.2]},valley:{p:[52,12,100],t:[0,-7,-8]},courtyard:{p:[-12,18,25],t:[-1.0,13.2,8.7]},roofline:{p:[9.5,30,24],t:[-.3,20.2,8.0]},eaves:{p:[-1.8,20.5,18.5],t:[-.4,17.2,8.3]},entry:{p:[-7.5,16.8,18.5],t:[-4.1,16.1,8.7]},supports:{p:[16.5,11.5,29],t:[0,7.0,8.4]},base:{p:[-17.5,8.5,25],t:[-4.5,4.5,8.0]},panorama:{p:[-58,37,102],t:[0,5,-8]},forest:{p:[-31,15,34],t:[-20,7,5]},monastery:{p:[32,27,76],t:[0,14.5,7.2]}};
 let move=null;
 function setView(name){const v=views[name];if(!v)return;camera.up.set(...(v.up||[0,1,0]));document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===name)));if(viewSelect)viewSelect.value=name;controls.enabled=false;move={start:performance.now(),duration:1150,fromP:camera.position.clone(),toP:new THREE.Vector3(...v.p),fromT:controls.target.clone(),toT:new THREE.Vector3(...v.t)}}
 function cancelCameraMove(){if(move){move=null;controls.enabled=true;controls.update()}}
