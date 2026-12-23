@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171b1b">
 <meta name="description" content="An evolving, reference-led 3D reconstruction of Paro Taktsang, Bhutan, with distinct cliffside shrines, Bhutanese architecture and rock-cut terraces.">
-<title>Paro Taktsang — Natural rock ledges V209</title>
+<title>Paro Taktsang — Sanctuary timber galleries V212</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#171b1b;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
@@ -472,6 +472,55 @@ const buildingRoots=plan.map(p=>building(complex,...p));
  cylinder(namsey,.055,.022,.26,gold,0,3.96,0,8);
  const fin=add(new THREE.SphereGeometry(.055,8,6),gold,namsey,false);fin.position.y=4.12;
 }
+// V212 — principal sanctuary rabsel: projecting timber window galleries.
+ // The two restrained galleries sit directly on the upper and middle sanctuary
+ // facades, with open balustrades, carved-looking posts and visible support braces.
+ {
+  const hall=buildingRoots[1];
+  const w=4.25*.852,d=3.35*.701;
+  const middleW=w*.86,middleD=d*.86,upperW=w*.74,upperD=d*.74;
+  function rabsel(width,depth,floorY,frontZ,postCount){
+   const g=new THREE.Group();hall.add(g);
+   const projection=.42,railH=.48;
+   box(g,width,.105,projection,wood2,0,floorY,frontZ+projection*.42);
+   box(g,width+.10,.075,.10,wood,0,floorY+.12,frontZ+projection*.88);
+   box(g,width+.12,.095,.10,wood2,0,floorY+railH,frontZ+projection*.88);
+   for(let i=0;i<postCount;i++){
+    const x=-width*.46+i*(width*.92/(postCount-1));
+    box(g,.075,railH,.075,wood,x,floorY+railH*.5,frontZ+projection*.88);
+    box(g,.12,.075,.12,roofTrim,x,floorY+railH+.045,frontZ+projection*.88);
+   }
+   for(const side of [-1,1]){
+    const x=side*width*.5;
+    box(g,.085,railH,.085,wood,x,floorY+railH*.5,frontZ+projection*.43);
+    const brace=box(g,.10,.48,.10,wood2,x*.91,floorY-.17,frontZ+.08);
+    brace.rotation.x=-.55;
+   }
+   // A shallow carved fascia makes the projecting gallery read as timberwork.
+   box(g,width+.20,.105,.12,maroon,0,floorY+railH+.10,frontZ+projection*.90);
+   for(let i=0;i<Math.max(5,postCount-1);i++){
+    const x=-width*.42+i*(width*.84/(Math.max(5,postCount-1)-1));
+    box(g,.035,.12,.035,gold,x,floorY+railH+.11,frontZ+projection*.91);
+   }
+  }
+  rabsel(middleW*.76,.42,3.02,middleD*.5+.035,7);
+  rabsel(upperW*.86,.42,4.10,upperD*.5+.035,6);
+ }
+ // V212 — a compact timber entry canopy marks Drolo Lhakhang without enlarging
+ // its footprint or turning the separate shrine into another generic block.
+ {
+  const shrine=buildingRoots[2],depth=3.15*.74,width=4.65*.84;
+  const z=depth*.5+.18,y=2.12,span=1.38;
+  for(const x of [-span*.5,span*.5]){
+   box(shrine,.105,1.48,.105,wood,x,y-.45,z+.08);
+   box(shrine,.16,.10,.16,roofTrim,x,y+.30,z+.08);
+   const brace=box(shrine,.09,.48,.09,wood2,x*.91,y+.18,z-.02);brace.rotation.x=-.55;
+  }
+  box(shrine,span+.30,.12,.78,wood2,0,y+.34,z+.12);
+  box(shrine,span+.42,.09,.86,roofDark,0,y+.42,z+.12);
+  box(shrine,span+.18,.045,.70,roofTrim,0,y+.49,z+.12);
+ }
+ 
 // V40 architectural identity pass. These additions are local to each original
 // building group, so the eight-building plan, individual scales and rotations remain unchanged.
 buildingRoots.forEach((root,i)=>{
@@ -1229,7 +1278,7 @@ function animate(now){updateSequence(now);
  renderer.render(scene,camera)}
 let contextLost=false;
 renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;status.textContent='Graphics paused · restoring WebGL context'});
-renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V209 · NATURAL CLIFF LEDGES'});
+renderer.domElement.addEventListener('webglcontextrestored',()=>{contextLost=false;status.textContent='V212 · SANCTUARY GALLERIES'});
 renderer.setAnimationLoop(now=>{if(!contextLost&&!document.hidden)animate(now)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!contextLost)renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(renderDPR());renderer.setSize(innerWidth,innerHeight)});
